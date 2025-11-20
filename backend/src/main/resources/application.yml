@@ -14,14 +14,12 @@ spring:
       hibernate.id.new_generator_mappings: false
   sql:
     init:
-      mode: always
-      schema-locations: classpath:schema.sql
-      data-locations: classpath:data.sql
+      mode: never
 
 server:
   port: 8080
 
 app:
   jwt:
-    secret: ${JWT_SECRET:change_me_secret}
+    secret: ${JWT_SECRET:vendingMachineSecretKeyvendingMachineSecretKey1234567890abcdefghijklmnopqrstuvwxyz}
     expiration-ms: 3600000

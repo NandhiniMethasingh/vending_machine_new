@@ -38,11 +38,13 @@ class _LoginScreenState extends State<LoginScreen> {
                   labelText: 'Email',
                   border: OutlineInputBorder(),
                 ),
+                keyboardType: TextInputType.emailAddress,
                 validator: (value) {
                   if (value == null || value.isEmpty) {
                     return 'Please enter your email';
                   }
-                  if (!value.contains('@')) {
+                  // Simple email validation - just check for @ and .
+                  if (!value.contains('@') || !value.contains('.')) {
                     return 'Please enter a valid email';
                   }
                   return null;
@@ -80,9 +82,23 @@ class _LoginScreenState extends State<LoginScreen> {
                                   Navigator.pushReplacementNamed(context, '/home');
                                 }
                               } else if (auth.error != null) {
+                                print('❌ Login error: ${auth.error}');
                                 if (mounted) {
                                   ScaffoldMessenger.of(context).showSnackBar(
-                                    SnackBar(content: Text(auth.error!)),
+                                    SnackBar(
+                                      content: Text(auth.error!),
+                                      backgroundColor: Colors.red,
+                                    ),
+                                  );
+                                }
+                              } else {
+                                print('❌ Login failed without specific error');
+                                if (mounted) {
+                                  ScaffoldMessenger.of(context).showSnackBar(
+                                    const SnackBar(
+                                      content: Text('Login failed. Please try again.'),
+                                      backgroundColor: Colors.red,
+                                    ),
                                   );
                                 }
                               }

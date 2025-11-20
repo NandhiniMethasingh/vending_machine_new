@@ -33,6 +33,7 @@ public class AuthService {
         user.setName(request.getName());
         user.setEmail(request.getEmail());
         user.setPasswordHash(passwordEncoder.encode(request.getPassword()));
+        user.setRole("CUSTOMER"); // Set default role for new users
         user = userRepository.save(user);
 
         String token = jwtUtil.generateToken(user.getEmail());

@@ -14,6 +14,9 @@ class ApiClient {
       {Map<String, dynamic>? body, Map<String, String>? headers}) async {
     final uri = Uri.http(_baseHost, '${AppConstants.apiVersion}$path');
 
+    print('🌐 API Request: POST $uri');
+    print('📦 Request Body: ${jsonEncode(body ?? {})}');
+
     try {
       final response = await http.post(
         uri,
@@ -23,9 +26,15 @@ class ApiClient {
         },
         body: jsonEncode(body ?? <String, dynamic>{}),
       );
+      print('✅ Response Status: ${response.statusCode}');
+      print('📄 Response Body: ${response.body}');
       return _handleResponse(response);
-    } on SocketException {
+    } on SocketException catch (e) {
+      print('❌ Connection Error: $e');
       throw Exception(AppConstants.connectionError);
+    } catch (e) {
+      print('❌ Unexpected Error: $e');
+      rethrow;
     }
   }
 

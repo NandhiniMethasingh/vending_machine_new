@@ -26,21 +26,37 @@ class AuthRepositoryImpl implements AuthRepository {
       );
 
       // Expected shape from intermediate-server:
-      // { success: true, data: { id, name, email, role, token } }
-      if (response is Map<String, dynamic> && response['success'] == true) {
-        final data = response['data'] as Map<String, dynamic>;
-        final user = UserEntity(
-          id: (data['id'] ?? '').toString(),
-          name: data['name'] as String? ?? '',
-          email: data['email'] as String? ?? '',
-          token: data['token'] as String?,
-        );
-        await _persistUser(user);
-        return Right(user);
+      // { id, name, email, role, token }
+      if (response is Map<String, dynamic>) {
+        // Check if this is a direct response (not wrapped in success/data)
+        if (response.containsKey('token') && response.containsKey('email')) {
+          final user = UserEntity(
+            id: (response['id'] ?? '').toString(),
+            name: response['name'] as String? ?? '',
+            email: response['email'] as String? ?? '',
+            token: response['token'] as String?,
+          );
+          await _persistUser(user);
+          return Right(user);
+        }
+        // Check if this is a wrapped response (success/data)
+        else if (response['success'] == true) {
+          final data = response['data'] as Map<String, dynamic>;
+          final user = UserEntity(
+            id: (data['id'] ?? '').toString(),
+            name: data['name'] as String? ?? '',
+            email: data['email'] as String? ?? '',
+            token: data['token'] as String?,
+          );
+          await _persistUser(user);
+          return Right(user);
+        }
       }
 
       final message = (response is Map<String, dynamic>)
-          ? (response['message'] as String? ?? AppConstants.unexpectedError)
+          ? (response['message'] as String? ??
+              response['error'] as String? ??
+              AppConstants.unexpectedError)
           : AppConstants.unexpectedError;
       return Left(message);
     } catch (e) {
@@ -64,20 +80,36 @@ class AuthRepositoryImpl implements AuthRepository {
         },
       );
 
-      if (response is Map<String, dynamic> && response['success'] == true) {
-        final data = response['data'] as Map<String, dynamic>;
-        final user = UserEntity(
-          id: (data['id'] ?? '').toString(),
-          name: data['name'] as String? ?? '',
-          email: data['email'] as String? ?? '',
-          token: data['token'] as String?,
-        );
-        await _persistUser(user);
-        return Right(user);
+      if (response is Map<String, dynamic>) {
+        // Check if this is a direct response (not wrapped in success/data)
+        if (response.containsKey('token') && response.containsKey('email')) {
+          final user = UserEntity(
+            id: (response['id'] ?? '').toString(),
+            name: response['name'] as String? ?? '',
+            email: response['email'] as String? ?? '',
+            token: response['token'] as String?,
+          );
+          await _persistUser(user);
+          return Right(user);
+        }
+        // Check if this is a wrapped response (success/data)
+        else if (response['success'] == true) {
+          final data = response['data'] as Map<String, dynamic>;
+          final user = UserEntity(
+            id: (data['id'] ?? '').toString(),
+            name: data['name'] as String? ?? '',
+            email: data['email'] as String? ?? '',
+            token: data['token'] as String?,
+          );
+          await _persistUser(user);
+          return Right(user);
+        }
       }
 
       final message = (response is Map<String, dynamic>)
-          ? (response['message'] as String? ?? AppConstants.unexpectedError)
+          ? (response['message'] as String? ??
+              response['error'] as String? ??
+              AppConstants.unexpectedError)
           : AppConstants.unexpectedError;
       return Left(message);
     } catch (e) {

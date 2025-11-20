@@ -23,6 +23,7 @@ class AuthProvider with ChangeNotifier {
   bool get isLoggedIn => _user != null;
 
   Future<bool> login(String email, String password) async {
+    print('🔑 Login attempt: $email');
     _isLoading = true;
     _error = null;
     notifyListeners();
@@ -30,11 +31,13 @@ class AuthProvider with ChangeNotifier {
     final result = await loginUserUseCase(email: email, password: password);
 
     return result.fold((l) {
+      print('❌ Login failed: $l');
       _error = l;
       _isLoading = false;
       notifyListeners();
       return false;
     }, (r) {
+      print('✅ Login success: ${r.email}');
       _user = r;
       _isLoading = false;
       notifyListeners();

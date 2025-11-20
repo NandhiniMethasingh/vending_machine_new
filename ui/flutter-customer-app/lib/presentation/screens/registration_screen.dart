@@ -1,4 +1,6 @@
 import 'package:flutter/material.dart';
+import 'package:provider/provider.dart';
+import 'package:vending_machine_customer/presentation/providers/auth_provider.dart';
 
 class RegistrationScreen extends StatefulWidget {
   const RegistrationScreen({super.key});
@@ -58,7 +60,8 @@ class _RegistrationScreenState extends State<RegistrationScreen> {
                   if (value == null || value.isEmpty) {
                     return 'Please enter your email';
                   }
-                  if (!value.contains('@')) {
+                  // Simple email validation - just check for @ and .
+                  if (!value.contains('@') || !value.contains('.')) {
                     return 'Please enter a valid email';
                   }
                   return null;
@@ -101,19 +104,54 @@ class _RegistrationScreenState extends State<RegistrationScreen> {
                 },
               ),
               const SizedBox(height: 24),
-              ElevatedButton(
-                onPressed: () {
-                  if (_formKey.currentState!.validate()) {
-                    // For demo, just go back to login
-                    Navigator.pop(context);
-                    ScaffoldMessenger.of(context).showSnackBar(
-                      const SnackBar(
-                        content: Text('Registration successful! Please login.'),
-                      ),
-                    );
-                  }
+              Consumer<AuthProvider>(
+                builder: (context, auth, _) {
+                  return auth.isLoading
+                      ? const CircularProgressIndicator()
+                      : ElevatedButton(
+                          onPressed: () async {
+                            if (_formKey.currentState!.validate()) {
+                              final success = await auth.register(
+                                _nameController.text,
+                                _emailController.text,
+                                _passwordController.text,
+                              );
+                              if (success) {
+                                if (mounted) {
+                                  Navigator.pop(context);
+                                  ScaffoldMessenger.of(context).showSnackBar(
+                                    const SnackBar(
+                                      content: Text('Registration successful! Please login.'),
+                                      backgroundColor: Colors.green,
+                                    ),
+                                  );
+                                }
+                              } else if (auth.error != null) {
+                                print('❌ Registration error: ${auth.error}');
+                                if (mounted) {
+                                  ScaffoldMessenger.of(context).showSnackBar(
+                                    SnackBar(
+                                      content: Text(auth.error!),
+                                      backgroundColor: Colors.red,
+                                    ),
+                                  );
+                                }
+                              } else {
+                                print('❌ Registration failed without specific error');
+                                if (mounted) {
+                                  ScaffoldMessenger.of(context).showSnackBar(
+                                    const SnackBar(
+                                      content: Text('Registration failed. Please try again.'),
+                                      backgroundColor: Colors.red,
+                                    ),
+                                  );
+                                }
+                              }
+                            }
+                          },
+                          child: const Text('Register'),
+                        );
                 },
-                child: const Text('Register'),
               ),
               TextButton(
                 onPressed: () {

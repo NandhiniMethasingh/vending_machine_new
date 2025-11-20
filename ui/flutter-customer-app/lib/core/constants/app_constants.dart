@@ -1,8 +1,8 @@
 class AppConstants {
   // API configuration
   // For Android emulator, 10.0.2.2 points to host machine.
-  // Adjust to 'localhost:3000' if running on same machine as browser/desktop.
-  static const String baseUrl = '10.0.2.2:3000';
+  // For web/desktop, use localhost:3000
+  static const String baseUrl = 'localhost:3000';
   static const String apiVersion = '/v1';
 
   // Endpoints
