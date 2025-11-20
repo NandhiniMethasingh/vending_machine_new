@@ -1,17 +1,27 @@
-# vending_machine
+###  Need to start 3 servers :
 
-A new Flutter project.
+## Server 1: Backend Server
+cd "c:/Users/frl/Music/prominous/vending machine/vending-machine/backend"
+java -jar target/vending-backend-0.0.1-SNAPSHOT.jar
 
-## Getting Started
+# build command (if JAR not present)
+mvn clean install
 
 
-This project is a starting point for a Flutter application.
+## Server 2: Intermediate Server
+cd "c:/Users/frl/Music/prominous/vending machine/vending-machine/intermediate"
+java -jar target/vending-intermediate-0.0.1-SNAPSHOT.jar
 
-A few resources to get you started if this is your first Flutter project:
+# build command (if JAR not present)
+mvn clean install
 
-- [Lab: Write your first Flutter app](https://docs.flutter.dev/get-started/codelab)
-- [Cookbook: Useful Flutter samples](https://docs.flutter.dev/cookbook)
+# alternative (Maven)
+mvn spring-boot:run
 
-For help getting started with Flutter development, view the
-[online documentation](https://docs.flutter.dev/), which offers tutorials,
-samples, guidance on mobile development, and a full API reference.
+
+
+## Server 3: Frontend Server
+cd "c:\Users\frl\Music\prominous\vending machine\vending-machine\ui\flutter-customer-app"
+flutter pub get
+flutter run
+
