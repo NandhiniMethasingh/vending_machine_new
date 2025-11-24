@@ -1,0 +1,62 @@
+<app-auth-shell>
+  <div class="auth-card">
+    <div class="auth-card-header">
+      <h2>Sign in</h2>
+      <p>Access your vending account</p>
+    </div>
+
+    <form [formGroup]="vm.form" (ngSubmit)="vm.submit()" class="auth-form">
+      <div class="field-group">
+        <label for="username">Username</label>
+        <input
+          id="username"
+          type="text"
+          formControlName="username"
+          placeholder="Enter your username"
+        />
+        <div class="field-error" *ngIf="vm.form.controls['username'].touched && vm.form.controls['username'].invalid">
+          Username is required.
+        </div>
+      </div>
+
+      <div class="field-group">
+        <label for="password">Password</label>
+        <input
+          id="password"
+          type="password"
+          formControlName="password"
+          placeholder="Enter your password"
+        />
+        <div class="field-error" *ngIf="vm.form.controls['password'].touched && vm.form.controls['password'].invalid">
+          Password must be at least 6 characters.
+        </div>
+      </div>
+
+      <div class="auth-links-row">
+        <div class="left">
+          <span class="muted">Not registered?</span>
+          <a routerLink="/auth/register">Sign up</a>
+        </div>
+
+        <div class="right">
+          <a routerLink="/auth/forgot-password">Forgot password?</a>
+          <!-- you can create this route later -->
+        </div>
+      </div>
+
+      <button type="submit" [disabled]="vm.isSubmitting">
+        <span *ngIf="!vm.isSubmitting">Sign in</span>
+        <span *ngIf="vm.isSubmitting">Signing in...</span>
+      </button>
+
+      <div class="submit-error" *ngIf="vm.errorMessage">
+        {{ vm.errorMessage }}
+      </div>
+    </form>
+  </div>
+</app-auth-shell>
+<!--
+  LoginComponent provides the user interface for users to sign in
+  to their vending accounts. It includes a form with fields for
+  username and password, along with validation messages and links
+  for registration and password recovery.

@@ -4,10 +4,9 @@ import io.jsonwebtoken.Claims;
 import io.jsonwebtoken.ExpiredJwtException;
 import io.jsonwebtoken.Jwts;
 import io.jsonwebtoken.MalformedJwtException;
-import io.jsonwebtoken.SignatureAlgorithm;
-import io.jsonwebtoken.SignatureException;
 import io.jsonwebtoken.UnsupportedJwtException;
 import io.jsonwebtoken.security.Keys;
+import io.jsonwebtoken.security.SecurityException;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Value;
@@ -27,9 +26,9 @@ import java.util.function.Function;
  */
 @Component
 public class JwtUtil {
-    
+
     private static final Logger logger = LoggerFactory.getLogger(JwtUtil.class);
-    
+
     @Value("${app.jwt.secret}")
     private String secret;
 
@@ -46,7 +45,8 @@ public class JwtUtil {
     }
 
     /**
-     * Generates a JWT token for the given username
+     * Generates a JWT token for the given username.
+     *
      * @param username the username to generate token for
      * @return JWT token as String
      */
@@ -56,7 +56,7 @@ public class JwtUtil {
     }
 
     /**
-     * Creates a JWT token with the specified claims and subject
+     * Creates a JWT token with the specified claims and subject.
      */
     private String createToken(Map<String, Object> claims, String subject) {
         return Jwts.builder()
@@ -64,22 +64,24 @@ public class JwtUtil {
                 .setSubject(subject)
                 .setIssuedAt(new Date(System.currentTimeMillis()))
                 .setExpiration(new Date(System.currentTimeMillis() + getExpirationInMillis()))
-                .signWith(getSigningKey())
+                .signWith(getSigningKey()) // uses HS256 by default for HMAC key
                 .compact();
     }
 
     /**
-     * Validates the JWT token against user details
-     * @param token the JWT token to validate
+     * Validates the JWT token against user details.
+     *
+     * @param token       the JWT token to validate
      * @param userDetails the user details to validate against
      * @return true if token is valid, false otherwise
      */
     public Boolean validateToken(String token, UserDetails userDetails) {
         try {
             final String username = extractUsername(token);
-            boolean isValid = (username != null && 
-                             username.equals(userDetails.getUsername()) && 
-                             !isTokenExpired(token));
+            boolean isValid = (username != null &&
+                    username.equals(userDetails.getUsername()) &&
+                    !isTokenExpired(token));
+
             if (!isValid) {
                 logger.warn("Invalid JWT token for user: {}", username);
             }
@@ -91,7 +93,8 @@ public class JwtUtil {
     }
 
     /**
-     * Extracts the username from the JWT token
+     * Extracts the username from the JWT token.
+     *
      * @param token the JWT token
      * @return the username
      */
@@ -100,7 +103,8 @@ public class JwtUtil {
     }
 
     /**
-     * Extracts the expiration date from the JWT token
+     * Extracts the expiration date from the JWT token.
+     *
      * @param token the JWT token
      * @return the expiration date
      */
@@ -109,8 +113,9 @@ public class JwtUtil {
     }
 
     /**
-     * Extracts a specific claim from the JWT token
-     * @param token the JWT token
+     * Extracts a specific claim from the JWT token.
+     *
+     * @param token          the JWT token
      * @param claimsResolver function to extract the claim
      * @return the claim value
      */
@@ -120,15 +125,17 @@ public class JwtUtil {
     }
 
     /**
-     * Extracts all claims from the JWT token
+     * Extracts all claims from the JWT token.
+     *
      * @param token the JWT token
      * @return the claims
      * @throws RuntimeException if the token is invalid or expired
      */
     private Claims extractAllClaims(String token) {
         try {
-            return Jwts.parser()
+            return Jwts.parserBuilder()
                     .setSigningKey(getSigningKey())
+                    .build()
                     .parseClaimsJws(token)
                     .getBody();
         } catch (ExpiredJwtException e) {
@@ -137,7 +144,7 @@ public class JwtUtil {
             throw new RuntimeException("Unsupported JWT token", e);
         } catch (MalformedJwtException e) {
             throw new RuntimeException("Invalid JWT token", e);
-        } catch (SignatureException e) {
+        } catch (SecurityException e) { // replacement for deprecated SignatureException
             throw new RuntimeException("JWT signature does not match", e);
         } catch (IllegalArgumentException e) {
             throw new RuntimeException("JWT claims string is empty", e);
@@ -145,7 +152,8 @@ public class JwtUtil {
     }
 
     /**
-     * Checks if the JWT token is expired
+     * Checks if the JWT token is expired.
+     *
      * @param token the JWT token
      * @return true if token is expired, false otherwise
      */

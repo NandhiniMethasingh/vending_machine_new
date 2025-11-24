@@ -1,0 +1,95 @@
+.auth-card {
+  width: 100%;
+  max-width: 420px;
+  background: var(--poseidon-card-bg);
+  border-radius: var(--poseidon-radius-xl);
+  box-shadow: var(--poseidon-shadow-soft);
+  padding: 2.25rem 2.4rem 2rem;
+  position: relative;
+  overflow: hidden;
+}
+
+.auth-card::before {
+  content: '';
+  position: absolute;
+  inset: -40%;
+  background: radial-gradient(circle at top right, rgba(48, 105, 255, 0.15), transparent 55%);
+  mix-blend-mode: multiply;
+  pointer-events: none;
+}
+
+.auth-card-header {
+  position: relative;
+  margin-bottom: 1.6rem;
+}
+
+.auth-card-header h2 {
+  margin: 0;
+  font-size: 1.7rem;
+}
+
+.auth-card-header p {
+  margin: 0.3rem 0 0;
+  color: var(--poseidon-text-muted);
+  font-size: 0.9rem;
+}
+
+.auth-form {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  gap: 1.1rem;
+}
+
+.field-group {
+  display: flex;
+  flex-direction: column;
+  gap: 0.35rem;
+}
+
+label {
+  font-size: 0.9rem;
+  font-weight: 600;
+  color: var(--poseidon-text-main);
+}
+
+.field-error {
+  font-size: 0.8rem;
+  color: #e05858;
+}
+
+.auth-links-row {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  font-size: 0.85rem;
+  margin-top: 0.25rem;
+}
+
+.auth-links-row .muted {
+  color: var(--poseidon-text-muted);
+  margin-right: 0.25rem;
+}
+
+button[type='submit'] {
+  margin-top: 0.5rem;
+  background: var(--poseidon-primary);
+  color: #fff;
+  box-shadow: 0 16px 30px rgba(48, 105, 255, 0.55);
+}
+
+button[type='submit']:hover:not(:disabled) {
+  background: var(--poseidon-primary-dark);
+  transform: translateY(-1px);
+}
+
+button[type='submit']:active:not(:disabled) {
+  transform: translateY(0);
+  box-shadow: 0 10px 20px rgba(48, 105, 255, 0.5);
+}
+
+.submit-error {
+  margin-top: 0.5rem;
+  font-size: 0.8rem;
+  color: #e05858;
+}

@@ -1,0 +1,35 @@
+<div class="poseidon-auth-page">
+  <header class="auth-header">
+    <div class="brand">
+      <div class="brand-icon">Ψ</div>
+      <span class="brand-name">Poseidon Vending</span>
+    </div>
+
+    <nav class="auth-nav">
+      <a routerLink="/auth/login" routerLinkActive="active" [routerLinkActiveOptions]="{ exact: true }">
+        Login
+      </a>
+      <a routerLink="/auth/register" routerLinkActive="active">Register</a>
+    </nav>
+  </header>
+
+  <main class="auth-main">
+    <section class="hero">
+      <h1>Smart Vending, Seamless Access.</h1>
+      <p>
+        Sign in to manage purchases, view transaction history, and unlock personalized vending
+        experiences.
+      </p>
+    </section>
+
+    <section class="auth-card-wrapper">
+      <!-- projection for login/register card -->
+      <ng-content></ng-content>
+    </section>
+  </main>
+</div>
+<!--
+  AuthShellComponent serves as the layout for authentication-related pages.
+  It includes a header with branding and navigation links, a hero section
+  with a welcome message, and a content area where login or registration
+  forms can be projected.
