@@ -4,9 +4,9 @@ import { ReactiveFormsModule } from '@angular/forms';
 import { HttpClientModule, HTTP_INTERCEPTORS } from '@angular/common/http';
 
 import { AppRoutingModule } from './app-routing.module';
-import { AppComponent } from './app/app.component';
 
-// Auth Components
+// Standalone components
+import { AppComponent } from './app.component';
 import { LoginComponent } from './auth/login/login.component';
 import { RegisterComponent } from './auth/register/register.component';
 
@@ -14,16 +14,18 @@ import { RegisterComponent } from './auth/register/register.component';
 import { AuthInterceptor } from './core/interceptors/auth.interceptor';
 
 @NgModule({
-  declarations: [
-    AppComponent,
-    LoginComponent,
-    RegisterComponent
-  ],
+  // ❌ no declarations for standalone components
+  declarations: [],
   imports: [
     BrowserModule,
     AppRoutingModule,
     ReactiveFormsModule,
-    HttpClientModule
+    HttpClientModule,
+
+    // ✅ standalone components go in imports
+    AppComponent,
+    LoginComponent,
+    RegisterComponent
   ],
   providers: [
     {
@@ -31,7 +33,8 @@ import { AuthInterceptor } from './core/interceptors/auth.interceptor';
       useClass: AuthInterceptor,
       multi: true
     }
-  ],
-  bootstrap: [AppComponent]
+  ]
+  // ❌ remove bootstrap array for standalone root
+  // bootstrap: [AppComponent]
 })
 export class AppModule {}
