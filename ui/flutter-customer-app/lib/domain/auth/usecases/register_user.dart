@@ -22,7 +22,9 @@ class RegisterUser {
       return const Left(AppConstants.emailRequired);
     }
 
-    final emailRegex = RegExp(r'^[\w\.-]+@[\w\.-]+\.[A-Za-z]{2,}\$');
+    final emailRegex = RegExp(r'^[\w\.-]+@[\w\.-]+\.[A-Za-z]{2,}$');
+    print('🔍 Debug: Email being validated: "$email"');
+    print('🔍 Debug: Regex match result: ${emailRegex.hasMatch(email)}');
     if (!emailRegex.hasMatch(email)) {
       return const Left(AppConstants.invalidEmail);
     }

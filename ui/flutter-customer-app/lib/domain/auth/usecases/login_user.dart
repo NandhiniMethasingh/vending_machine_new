@@ -17,7 +17,7 @@ class LoginUser {
       return const Left(AppConstants.emailRequired);
     }
 
-    final emailRegex = RegExp(r'^[\w\.-]+@[\w\.-]+\.[A-Za-z]{2,}\$');
+    final emailRegex = RegExp(r'^[\w\.-]+@[\w\.-]+\.[A-Za-z]{2,}$');
     if (!emailRegex.hasMatch(email)) {
       return const Left(AppConstants.invalidEmail);
     }
