@@ -7,7 +7,12 @@ import { LoginComponent } from './components/login/login.component';
 import { RegisterComponent } from './components/register/register.component';
 
 @NgModule({
-  declarations: [LoginComponent, RegisterComponent],
-  imports: [CommonModule, ReactiveFormsModule, AuthRoutingModule],
+  imports: [
+    CommonModule, 
+    ReactiveFormsModule, 
+    AuthRoutingModule,
+    LoginComponent,
+    RegisterComponent
+  ],
 })
 export class AuthModule {}

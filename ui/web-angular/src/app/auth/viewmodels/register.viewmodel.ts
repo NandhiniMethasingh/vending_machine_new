@@ -2,12 +2,14 @@ import { Injectable } from '@angular/core';
 import { FormBuilder, FormGroup, Validators } from '@angular/forms';
 import { Router } from '@angular/router';
 import { AuthService } from '../services/auth.service';
+import { User } from '../models/user.model';
 
 @Injectable()
 export class RegisterViewModel {
   form: FormGroup;
   isSubmitting = false;
   errorMessage: string | null = null;
+  currentUser: User | null = null;
 
   constructor(
     private fb: FormBuilder,
@@ -44,13 +46,14 @@ export class RegisterViewModel {
     this.isSubmitting = true;
 
     this.authService.register(this.form.value).subscribe({
-      next: () => {
+      next: (user: User) => {
         this.isSubmitting = false;
+        this.currentUser = user;
         this.router.navigateByUrl('/auth/login');
       },
       error: (err) => {
         this.isSubmitting = false;
-        this.errorMessage = err?.message ?? 'Signup failed. Please try again.';
+        this.errorMessage = typeof err === 'string' ? err : 'Signup failed. Please try again.';
       },
     });
   }
