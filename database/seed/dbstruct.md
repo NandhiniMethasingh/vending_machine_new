@@ -97,13 +97,14 @@
 
 ## 9. `tb_vending_machines` — Machines
 
-| Column | Suggested Type | Description | Keys / Relations |
-|--------|----------------|-------------|------------------|
-| `mch_id` | INT | Machine ID | **PK** |
-| `mch_location` | VARCHAR | Installation location |  |
-| `mch_status` | INT | Status code | **FK →** `code_list.cl_id` |
-| `mch_last_restocked` | DATETIME | Last restock timestamp |  |
-| `mch_last_maintained` | DATETIME | Last maintenance timestamp |  |
+| Column               | Suggested Type   | Description                          | Keys / Relations |
+|----------------------|------------------|--------------------------------------|------------------|
+| `mch_id`             | UUID             | Unique machine identifier            | **PK** |
+| `mch_secret`         | VARCHAR(128)     | Permanent secure token for QR access | **UNIQUE** |
+| `mch_location`       | VARCHAR(255)     | Physical installation location       |  |
+| `mch_status`         | INT              | Status code (ACTIVE, OFFLINE, etc.)  | **FK →** `code_list.cl_id` |
+| `mch_last_restocked` | DATETIME         | Last restock timestamp               |  |
+| `mch_last_maintained`| DATETIME         | Last maintenance timestamp           |  |
 
 ---
 

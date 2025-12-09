@@ -12,41 +12,59 @@ CREATE TABLE IF NOT EXISTS users_tb (
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
 -- Create products table
-CREATE TABLE IF NOT EXISTS products_tb (
-    product_id_prd BINARY(16) PRIMARY KEY,
-    name_prd VARCHAR(255) NOT NULL,
-    description_prd TEXT,
-    price_prd DECIMAL(10, 2) NOT NULL,
-    quantity_prd INT NOT NULL DEFAULT 0,
-    image_url_prd VARCHAR(512),
-    is_available_prd BOOLEAN DEFAULT true,
-    created_at_prd TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
-    updated_at_prd TIMESTAMP DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
-    INDEX idx_name_prd (name_prd),
-    INDEX idx_available_prd (is_available_prd)
+CREATE TABLE IF NOT EXISTS tb_products (
+    prd_id BINARY(16) PRIMARY KEY,
+    prd_name VARCHAR(255) NOT NULL,
+    prd_description TEXT,
+    prd_image_url VARCHAR(500),
+    prd_category INT,
+    prd_price DECIMAL(10, 2) NOT NULL,
+    created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
+    updated_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
+    INDEX idx_name_prd (prd_name)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+
+-- Create vending machines table
+CREATE TABLE IF NOT EXISTS tb_vending_machines (
+    mch_id BINARY(16) PRIMARY KEY,
+    mch_secret VARCHAR(128) NOT NULL UNIQUE,
+    mch_location VARCHAR(255),
+    mch_status INT NOT NULL DEFAULT 1,
+    mch_last_restocked TIMESTAMP NULL,
+    mch_last_maintained TIMESTAMP NULL,
+    created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
+    INDEX idx_secret_mch (mch_secret)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+
+-- Create machine slots table
+CREATE TABLE IF NOT EXISTS tb_machine_slots (
+    slt_id BINARY(16) PRIMARY KEY,
+    slt_machine_id BINARY(16) NOT NULL,
+    slt_product_id BINARY(16),
+    slt_slot_number INT NOT NULL,
+    slt_quantity INT NOT NULL DEFAULT 0,
+    slt_max_capacity INT NOT NULL DEFAULT 10,
+    created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
+    updated_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
+    FOREIGN KEY (slt_machine_id) REFERENCES tb_vending_machines(mch_id) ON DELETE CASCADE,
+    FOREIGN KEY (slt_product_id) REFERENCES tb_products(prd_id) ON DELETE SET NULL,
+    INDEX idx_machine_slt (slt_machine_id),
+    INDEX idx_product_slt (slt_product_id)
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
 -- Create orders table
-CREATE TABLE IF NOT EXISTS orders_tb (
-    order_id_ord BINARY(16) PRIMARY KEY,
-    user_id_ord BINARY(16) NOT NULL,
-    total_amount_ord DECIMAL(10, 2) NOT NULL,
-    status_ord VARCHAR(20) NOT NULL DEFAULT 'PENDING',
-    created_at_ord TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
-    updated_at_ord TIMESTAMP DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
-    FOREIGN KEY (user_id_ord) REFERENCES users_tb(user_id_usr) ON DELETE CASCADE,
-    INDEX idx_user_ord (user_id_ord),
-    INDEX idx_status_ord (status_ord)
-) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
-
--- Create order_items table
-CREATE TABLE IF NOT EXISTS order_items_tb (
-    order_item_id_oit BINARY(16) PRIMARY KEY,
-    order_id_oit BINARY(16) NOT NULL,
-    product_id_oit BINARY(16) NOT NULL,
-    quantity_oit INT NOT NULL,
-    price_oit DECIMAL(10, 2) NOT NULL,
-    FOREIGN KEY (order_id_oit) REFERENCES orders_tb(order_id_ord) ON DELETE CASCADE,
-    FOREIGN KEY (product_id_oit) REFERENCES products_tb(product_id_prd) ON DELETE CASCADE,
-    INDEX idx_order_oit (order_id_oit)
+CREATE TABLE IF NOT EXISTS tb_orders (
+    ord_id BINARY(16) PRIMARY KEY,
+    ord_user_id BINARY(16) NOT NULL,
+    ord_machine_id BINARY(16) NOT NULL,
+    ord_total_amount DECIMAL(10, 2) NOT NULL,
+    ord_status INT NOT NULL DEFAULT 1,
+    ord_payment_reference VARCHAR(255),
+    ord_created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
+    ord_updated_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
+    FOREIGN KEY (ord_user_id) REFERENCES users_tb(user_id_usr) ON DELETE CASCADE,
+    FOREIGN KEY (ord_machine_id) REFERENCES tb_vending_machines(mch_id) ON DELETE CASCADE,
+    INDEX idx_user_ord (ord_user_id),
+    INDEX idx_machine_ord (ord_machine_id),
+    INDEX idx_status_ord (ord_status)
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
