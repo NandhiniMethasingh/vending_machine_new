@@ -33,6 +33,8 @@
 | `stf_id` | INT | Staff identifier | **PK**, **FK →** `person_master.person_id` |
 | `stf_role` | INT | Staff role code | **FK →** `code_list.cl_id` |
 | `stf_org_id` | INT | Organization assignment | **FK →** `organization.org_id` |
+| `stf_gender` | VARCHAR | Gender value |  |
+| `stf_dob` | DATE | Date of birth |  |
 
 ---
 
@@ -53,6 +55,7 @@
 |--------|----------------|-------------|------------------|
 | `user_id` | INT | User account ID | **PK** |
 | `user_name` | VARCHAR | Login username |  |
+| `user_email_id` | VARCHAR | Login useremail |  |
 | `user_password` | VARCHAR | Password hash |  |
 | `user_person_id` | INT | Linked person | **FK →** `person_master.person_id` |
 
@@ -199,6 +202,7 @@
 | Column | Suggested Type | Description | Keys / Relations |
 |--------|----------------|-------------|------------------|
 | `th_id` | INT | Transaction record ID | **PK** |
+| `th_pay_id` | INT | Payment record ID | **FK→** `tb_payments.pay_id` |
 | `th_order_id` | INT | Related order | **FK →** `tb_orders.ord_id` |
 | `th_user_id` | INT | User who paid | **FK →** `person_master.person_id` |
 | `th_time_of_transaction` | DATETIME | Transaction timestamp |  |
