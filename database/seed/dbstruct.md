@@ -464,8 +464,13 @@ rcm_machine_id             INT(11) NOT NULL
 rcm_item_id             INT(11) NOT NULL
 rcm_item_price          DECIMAL(10,2) DEFAULT 0.00
 rcm_tax_rate            DECIMAL(5,2)  NOT NULL
-rcm_hsm                DECIMAL(10,2) NOT NULL
-rcm_gst_code            INT(11)      NOT NULL
+rcm_hsn                 VARCHAR(10) NOT NULL
+igst_rate               DECIMAL(5,2)
+igst_value              DECIMAL(10,2)
+cgst_rate               DECIMAL(5,2)
+cgst_value              DECIMAL(10,2)
+sgst_rate               DECIMAL(5,2)
+sgst_value              DECIMAL(10,2)
 rcm_effective_price_from   DATE DEFAULT NULL
 rcm_effective_price_to     DATE DEFAULT NULL
 rcm_created_at             DATETIME DEFAULT CURRENT_TIMESTAMP

@@ -216,22 +216,43 @@ CREATE TABLE tb_items (
 --Create tb_rate_card_master
 
 CREATE TABLE tb_rate_card_master (
-  rcm_id INT AUTO_INCREMENT PRIMARY KEY,
-  rcm_person_id INT NOT NULL,
-  rcm_machine_id INT NOT NULL,
-  rcm_item_id INT NOT NULL,
-  rcm_item_price DECIMAL(10,2),
-  rcm_tax_rate DECIMAL(5,2) NOT NULL,
-  rcm_hsm DECIMAL(10,2) NOT NULL,
-  rcm_gst_code INT NOT NULL,
-  rcm_effective_price_from DATE,
-  rcm_effective_price_to DATE,
-  rcm_created_at DATETIME DEFAULT CURRENT_TIMESTAMP,
-  rcm_updated_on DATETIME DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
-  FOREIGN KEY (rcm_person_id) REFERENCES tb_person_master(person_id),
-  FOREIGN KEY (rcm_machine_id) REFERENCES tb_vending_machines(mch_id),
-  FOREIGN KEY (rcm_item_id) REFERENCES tb_items(item_id),
-  FOREIGN KEY (rcm_gst_code) REFERENCES tb_code_list(cl_id)
+    rcm_id INT(11) NOT NULL AUTO_INCREMENT,
+    rcm_person_id INT(11) NOT NULL,
+    rcm_machine_id INT(11) NOT NULL,
+    rcm_item_id INT(11) NOT NULL,
+
+    rcm_item_price DECIMAL(10,2) DEFAULT 0.00,
+    rcm_tax_rate DECIMAL(5,2) NOT NULL,
+    rcm_hsn VARCHAR(10) NOT NULL,
+
+    igst_rate DECIMAL(5,2) DEFAULT NULL,
+    igst_value DECIMAL(10,2) DEFAULT NULL,
+
+    cgst_rate DECIMAL(5,2) DEFAULT NULL,
+    cgst_value DECIMAL(10,2) DEFAULT NULL,
+
+    sgst_rate DECIMAL(5,2) DEFAULT NULL,
+    sgst_value DECIMAL(10,2) DEFAULT NULL,
+
+    rcm_effective_price_from DATE DEFAULT NULL,
+    rcm_effective_price_to DATE DEFAULT NULL,
+
+    rcm_created_at DATETIME DEFAULT CURRENT_TIMESTAMP,
+    rcm_updated_on DATETIME DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
+
+    PRIMARY KEY (rcm_id),
+
+    CONSTRAINT fk_rcm_person
+        FOREIGN KEY (rcm_person_id)
+        REFERENCES tb_person_master(person_id),
+
+    CONSTRAINT fk_rcm_machine
+        FOREIGN KEY (rcm_machine_id)
+        REFERENCES tb_vending_machines(mch_id),
+
+    CONSTRAINT fk_rcm_item
+        FOREIGN KEY (rcm_item_id)
+        REFERENCES tb_items(item_id)
 ) ENGINE=InnoDB;
 
 --Create tb_machine_slots
