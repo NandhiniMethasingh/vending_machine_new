@@ -1,0 +1,392 @@
+.page {
+  padding: 1.5rem 2rem;
+  display: flex;
+  flex-direction: column;
+  gap: 1.5rem;
+  background: var(--bg);
+}
+
+.topbar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  background: var(--card-bg);
+  border-radius: 1rem;
+  padding: 1rem 1.5rem;
+  box-shadow: 0 8px 20px rgba(15, 23, 42, 0.05);
+}
+
+.topbar-left {
+  display: flex;
+  align-items: center;
+  gap: 1rem;
+}
+
+.logo-circle {
+  width: 40px;
+  height: 40px;
+  border-radius: 50%;
+  background: linear-gradient(135deg, var(--primary), var(--accent));
+  color: #fff;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-weight: 700;
+}
+
+.subtitle {
+  margin: 0.1rem 0 0;
+  font-size: 0.85rem;
+  color: #64748b;
+}
+
+.status-active {
+  color: #16a34a;
+}
+.status-inactive {
+  color: #ef4444;
+}
+
+.topbar-right {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+}
+
+.content {
+  display: flex;
+  flex-direction: column;
+  gap: 1.5rem;
+}
+
+.section-title {
+  margin: 0 0 0.75rem;
+  font-size: 1rem;
+  font-weight: 600;
+  color: var(--text-main);
+}
+
+/* PRODUCT GRID */
+
+.products-section {
+  background: transparent;
+}
+
+.product-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(220px, 1fr));
+  gap: 1rem;
+}
+
+.product-card ::ng-deep .p-card {
+  height: 100%;
+  border-radius: 1rem;
+  background: #ffffff;
+  box-shadow: 0 10px 25px rgba(15, 23, 42, 0.08);
+}
+
+.product-card-inner {
+  display: flex;
+  flex-direction: column;
+  height: 100%;
+  gap: 0.5rem;
+}
+
+.product-media img {
+  width: 100%;
+  border-radius: 0.75rem;
+  object-fit: cover;
+  aspect-ratio: 4 / 3;
+  background: #e3f0ff;
+}
+
+.product-info h4 {
+  margin: 0.35rem 0 0.1rem;
+  font-size: 0.95rem;
+  color: var(--text-main);
+}
+/* existing styles should remain; add these for the stepper */
+
+.product-actions {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  margin-top: 12px;
+}
+
+/* Add to cart button style (keeps prime look but slightly adjusted) */
+.add-btn-strong {
+  width: 100%;
+  padding: 10px 12px;
+  border-radius: 999px;
+  background: #ffffff;
+  text-transform: capitalize;
+  font-size: 18px;
+  box-shadow: 0 8px 25px rgba(0, 0, 0, 0.06);
+  cursor: pointer;
+  
+  font-weight: 600;
+  border: 2px solid #0b7a4b;
+  background: #ffffff; // keep white if you want plain white button or remove to use prime's style
+  box-shadow: 0 1px 6px rgba(0, 0, 0, 0.06);
+  color: #0b4d29; /* dark green text, optional */
+}
+
+/* pill wrapper centers the pill */
+.qty-pill-wrapper {
+  display: flex;
+  width: 100%;
+  justify-content: center;
+}
+
+/* the pill itself */
+.qty-pill {
+  display: inline-flex;
+  align-items: center;
+  background: #ffffff;
+  border-radius: 20px;
+  padding: 8px 12px;
+  box-shadow: 0 8px 28px rgba(40, 40, 71, 0.06);
+  min-width: 160px;
+  justify-content: space-between;
+  gap: 12px;
+}
+
+/* buttons inside pill */
+.qty-btn {
+  width: 40px;
+  height: 36px;
+  border: none;
+  background: transparent;
+  font-size: 20px;
+  line-height: 1;
+  cursor: pointer;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  user-select: none;
+}
+
+/* minus & plus colours */
+.qty-btn-minus,
+.qty-btn-plus {
+  color: #0b7a4b; /* green color for icons */
+  font-weight: 600;
+}
+
+/* quantity number */
+.qty-value {
+  min-width: 44px;
+  text-align: center;
+  font-weight: 700;
+  font-size: 18px;
+  color: #0b7a4b; /* teal/green same as icons */
+  background: transparent;
+  padding: 2px 6px;
+  border-radius: 6px;
+}
+
+/* Disabled state */
+.qty-btn[disabled] {
+  opacity: 0.45;
+  cursor: not-allowed;
+}
+
+/* small responsive tweak */
+@media (max-width: 480px) {
+  .qty-pill {
+    min-width: 140px;
+    padding: 6px 10px;
+  }
+
+  .qty-btn {
+    width: 36px;
+    height: 32px;
+    font-size: 18px;
+  }
+
+  .qty-value {
+    min-width: 36px;
+    font-size: 16px;
+  }
+}
+
+.price {
+  margin: 0;
+  font-weight: 700;
+  color: var(--primary);
+  font-size: 0.95rem;
+}
+
+.stock {
+  margin: 0.1rem 0 0;
+  font-size: 0.8rem;
+  color: #64748b;
+}
+
+.stock-low {
+  color: #f97316;
+}
+
+.stock-out {
+  color: #ef4444;
+}
+
+.product-actions {
+  margin-top: 0.75rem;
+  display: flex;
+  justify-content: flex-end;
+  gap: 0.5rem;
+}
+
+.circle-btn {
+  border-radius: 999px;
+  width: 2.25rem;
+  height: 2.25rem;
+  padding: 0;
+}
+
+.circle-btn.primary {
+  background: var(--primary);
+  border: none;
+}
+
+/* CART SUMMARY */
+
+.cart-summary-wrapper ::ng-deep .p-card {
+  border-radius: 1rem;
+  background: #ffffff;
+}
+
+.cart-summary {
+  display: flex;
+  justify-content: space-between;
+  gap: 1.5rem;
+  align-items: flex-start;
+}
+/* Bottom "Go to Cart" / "Pay Now" buttons */
+
+.cart-summary .buttons {
+  display: flex;
+  gap: 12px;
+  align-items: center;
+  justify-content: flex-end;
+}
+
+/* pill style similar to Add to cart */
+.footer-btn {
+  padding: 10px 22px;
+  border-radius: 999px;
+  background: #ffffff !important;
+  color: #0b7a4b !important;            /* green text */
+  border: 2px solid #0b7a4b !important;
+  font-weight: 700;
+  font-size: 14px;
+  letter-spacing: 0.5px;
+  text-transform: capitalize;
+  cursor: pointer;
+  box-shadow: 0 8px 22px rgba(0, 0, 0, 0.06) !important;
+  transition: all 0.15s ease-in-out !important;
+}
+
+/* hover – like Add to cart */
+.footer-btn:hover {
+  background: #0b7a4b !important;
+  color: #ffffff !important;
+  border-color: #0b7a4b !important;
+}
+
+/* press/touch – light navy blue */
+.footer-btn:active,
+.footer-btn.p-button:active,
+.footer-btn:focus:active {
+  background: #3B5BA9 !important;       /* light navy */
+  color: #ffffff !important;
+  border-color: #3B5BA9 !important;
+  transform: scale(0.96) !important;
+  box-shadow: 0 4px 14px rgba(59, 91, 169, 0.4) !important;
+}
+
+/* disabled safety, if you disable later */
+.footer-btn[disabled] {
+  opacity: 0.5;
+  cursor: not-allowed;
+}
+
+.items {
+  display: flex;
+  flex-direction: column;
+  gap: 0.25rem;
+}
+
+.item {
+  display: flex;
+  justify-content: space-between;
+  font-size: 0.9rem;
+}
+
+.empty {
+  color: #94a3b8;
+  font-size: 0.9rem;
+}
+
+.right {
+  min-width: 220px;
+  display: flex;
+  flex-direction: column;
+  gap: 0.75rem;
+}
+
+.total {
+  display: flex;
+  justify-content: space-between;
+  font-weight: 600;
+}
+
+.amount {
+  color: var(--primary);
+  font-size: 1.1rem;
+}
+
+.buttons {
+  display: flex;
+  gap: 0.5rem;
+  justify-content: flex-end;
+}
+.add-btn {
+  width: 100%;
+  padding: 8px 0;
+  border-radius: 999px;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.qty-stepper {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 12px;
+  margin-top: 8px;
+}
+
+.qty-btn {
+  width: 32px;
+  height: 32px;
+  border-radius: 50%;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.qty-value {
+  min-width: 24px;
+  text-align: center;
+  font-weight: 600;
+}
+
+@media (max-width: 768px) {
+  .product-grid {
+    grid-template-columns: repeat(2, 1fr);
+    gap: 0.75rem;
+  }
+}
+

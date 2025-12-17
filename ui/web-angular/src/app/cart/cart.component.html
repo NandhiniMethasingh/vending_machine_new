@@ -1,0 +1,47 @@
+<h2 class="page-heading">Item added to cart</h2>
+
+<!-- show empty state if cart empty -->
+<ng-container *ngIf="(cartService.getCartItems() || []).length > 0; else emptyState">
+  <div *ngFor="let item of cartService.getCartItems()" class="cart-card">
+
+    <!-- LEFT: product details (kept your original bindings) -->
+    <div class="card-left">
+      <div class="card-meta">By Dabba &amp; Co.</div>
+
+      <!-- original title -->
+      <h3 class="card-title">{{ item.name }}</h3>
+
+      <!-- original price -->
+      <p class="card-price">₹{{ item.price }}</p>
+
+      <!-- optional details button (kept markup minimal) -->
+      <button pButton class="details-btn" label="More Details"></button>
+    </div>
+
+    <!-- RIGHT: image + floating qty pill -->
+    <div class="card-right">
+      <!-- original image binding unchanged -->
+      <img [src]="item.image" class="cart-img" alt="{{ item.name }}" />
+
+      <!-- the qty pill uses your existing increase/decrease calls -->
+      <div class="qty-pill">
+        <!-- pass slotId because CartComponent increase/decrease methods use slotId -->
+        <button type="button" class="qty-btn" (click)="decrease(item.slotId)">−</button>
+        <div class="qty-value" aria-live="polite">{{ item.quantity }}</div>
+        <button type="button" class="qty-btn" (click)="increase(item.slotId)">+</button>
+      </div>
+    </div>
+
+  </div>
+
+  <hr class="divider" />
+
+  <!-- kept your total binding but styled -->
+  <div class="total-row">
+    <h3>Total: <span class="amount">₹{{ cartService.getTotal() }}</span></h3>
+  </div>
+</ng-container>
+
+<ng-template #emptyState>
+  <p class="empty">No items in cart.</p>
+</ng-template>
