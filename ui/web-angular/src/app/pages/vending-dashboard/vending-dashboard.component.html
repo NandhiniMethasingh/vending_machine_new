@@ -99,7 +99,18 @@
       </div>
 
       <!-- left as you had it -->
-      <div class="product-card" *ngFor="let product of vm.products"></div>
+      <div class="product-card" *ngFor="let product of vm.products"></div> 
+        <div class="product-grid" *ngIf="!loading"> 
+          <p-card class="product-card" *ngFor="let product of products">
+            <img [src]="product.image" class="product-img" />
+
+            <h4>{{ product.name }}</h4>
+            <p class="price">₹{{ product.price }}</p>
+            <p class="stock">Stock: {{ product.stock }}</p>
+
+            <button pButton label="Add" class="add-btn"></button>
+          </p-card>
+        </div>
 
       <ng-template #loadingState>
         <p class="empty">Loading machine slots...</p>
