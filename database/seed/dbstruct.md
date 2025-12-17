@@ -1,483 +1,355 @@
-# 🧩 Vending Machine System — Database Structure 
-# UPDATED DATABASE TABLES AND THEIR FIELDS:
+1. person_master
 
-1) person_master
-person_id                INT(11)      NOT NULL AUTO_INCREMENT
-person_type              INT(11)      NOT NULL
-person_title             INT(11)      NOT NULL DEFAULT 0
-person_fname             VARCHAR(100) DEFAULT NULL
-person_mname             VARCHAR(100) DEFAULT NULL
-person_lname             VARCHAR(100) DEFAULT NULL
-person_sex               INT(11)      NOT NULL DEFAULT 0
-person_dob               DATE         DEFAULT NULL
-person_uid               VARCHAR(40)  DEFAULT '0'
-person_age               INT(11)      NOT NULL DEFAULT 0
-person_active            INT(11)      NOT NULL DEFAULT 0
-person_location          INT(11)      NOT NULL DEFAULT 0
-person_company           INT(11)      NOT NULL DEFAULT 0
-person_datereg           DATETIME     NOT NULL DEFAULT '0000-00-00 00:00:00'
-person_org_id                   INT(11)      DEFAULT NULL
-person_company_id               INT(11)      DEFAULT '0'
-person_department_id            INT(11)      DEFAULT '0'
-person_marital_status    INT(11)      DEFAULT NULL
-person_user_id                  INT(11)      DEFAULT 0
-person_occupation               VARCHAR(45)  DEFAULT NULL
-person_image_path        VARCHAR(200) DEFAULT NULL
-person_country_uid       VARCHAR(45)  DEFAULT NULL
-person_created_at        DATETIME     DEFAULT CURRENT_TIMESTAMP
-person_updated_on        DATETIME     DEFAULT UPDATED_TIMESTAMP
+Fields:
 
+person_id
+
+person_name
+
+person_type
+
+person_status
+
+person_gender
+
+person_dob
+
+person_created_at
+
+person_last_login
+
+person_organization_id
 
 PK: person_id
+FK: person_type → code_list.cl_id
+FK: person_status → code_list.cl_id
+FK: person_gender → code_list.cl_id
+FK: person_organization_id → organization.org_id
 
-FKs:
+2. customer_master
 
-person_type → code_list.cl_id
+Fields:
 
-person_sex → code_list.cl_id (if used as code)
-
-person_active → code_list.cl_id (status codes)
-
-person_organization_id → organization.org_id
-
-person_user_id → tb_user.user_id (optional link — exists here because you provided user_id in person)
-
-2) customer_master
-cus_id                  INT(11) NOT NULL AUTO_INCREMENT
-cus_person_id               INT(11) NOT NULL
-cus_user_id             INT(11)      DEFAULT 0
-cus_phone               VARCHAR(50) DEFAULT NULL
-cus_email               VARCHAR(255) DEFAULT NULL
-cus_created_at     DATETIME DEFAULT CURRENT_TIMESTAMP
-cus_updated_on     DATETIME DEFAULT UPDATED_TIMESTAMP
-
+cus_id
 
 PK: cus_id
+FK: cus_id → person_master.person_id
 
-FK: cus_person_id → person_master.person_id
+3. staff_master
 
-FK: cus_user_id → tb_user.user_id 
+Fields:
 
-3) employee_master (replaced staff_master)
-emp_person_id                INT(10) NOT NULL     -- PK, links to person_master.person_id
-emp_type                    INT(2)  NOT NULL DEFAULT 0
-emp_id                      INT(10) NOT NULL DEFAULT 0
-emp_dept_id                     INT(11) NOT NULL
-emp_user_id             INT(11)      DEFAULT 0
-emp_grade                   INT(11) DEFAULT 0
-emp_doj                     DATE DEFAULT NULL
-emp_dol                     DATE DEFAULT NULL
-emp_pay_mode                INT(11) DEFAULT 0
-emp_med_nonmed              INT(11) DEFAULT 0
-emp_pf_number               VARCHAR(300) DEFAULT NULL
-emp_esi_number              VARCHAR(300) DEFAULT NULL
-emp_performance_cycle           INT(11) DEFAULT 0
-emp_currency_id                 INT(11) DEFAULT 0
-emp_email                   TEXT DEFAULT NULL
-emp_email_hostname          TEXT DEFAULT NULL
-emp_email_password          VARCHAR(250) DEFAULT NULL
-emp_notice_period           INT(11) DEFAULT 0
-emp_pan_num                 VARCHAR(100) DEFAULT NULL
-emp_uan_num                 VARCHAR(100) DEFAULT NULL
-emp_leave_reason                INT(11) NOT NULL DEFAULT 0
-emp_probation_period        TINYINT(1) DEFAULT 0
-emp_probation_date          DATE DEFAULT NULL
-emp_leave_en_id             INT(11) NOT NULL DEFAULT 0
-emp_created_at         DATETIME DEFAULT CURRENT_TIMESTAMP
-emp_updated_on         DATETIME DEFAULT UPDATED_TIMESTAMP
+stf_id
 
+stf_role
 
-PK: emp_person_id
+stf_org_id
 
-FKs:
+PK: stf_id
+FK: stf_id → person_master.person_id
+FK: stf_role → code_list.cl_id
+FK: stf_org_id → organization.org_id
 
-emp_person_id → person_master.person_id
+4. contact_details
 
-emp_dept_id → department.dept_id 
+Fields:
 
-emp_type, emp_blood_group, emp_currency_id, emp_leave_reason, emp_pay_mode, emp_med_nonmed → code_list.cl_id (as code values)
+cnt_id
 
+cnt_person_id
 
-4) tb_department
+cnt_email
 
-dept_id INT(11) NOT NULL AUTO_INCREMENT
-dept_name VARCHAR(255) DEFAULT NULL
-dept_code VARCHAR(100) DEFAULT NULL
-dept_description VARCHAR(500) DEFAULT NULL
-dept_head_person_id INT(11) DEFAULT NULL
-dept_org_id INT(11) DEFAULT NULL
-dept_created_at DATETIME DEFAULT CURRENT_TIMESTAMP
-dept_updated_on DATETIME DEFAULT UPDATED_TIMESTAMP
+cnt_phone
 
-PK: dept_id
+PK: cnt_id
+FK: cnt_person_id → person_master.person_id
 
-FKs:
-dept_head_person_id → person_master.person_id
-dept_org_id → organization.org_id 
+5. tb_user (NEW)
 
-5) contact_details (replaced with cd_ fields)
-cd_person_id          INT(10) NOT NULL DEFAULT 1000
-cd_no                VARCHAR(250) DEFAULT NULL
-cd_mobile            VARCHAR(20) DEFAULT NULL
-cd_streetname1       VARCHAR(100) DEFAULT '0'
-cd_streetname2       VARCHAR(250) DEFAULT NULL
-cd_streetname3       VARCHAR(100) DEFAULT NULL
-cd_flatname          VARCHAR(50) DEFAULT NULL
-ct_locality          VARCHAR(50) DEFAULT NULL
-cd_city              VARCHAR(50) DEFAULT NULL
-cd_state             INT(10) DEFAULT 0
-cd_country           INT(10) DEFAULT 0
-cd_pincode           INT(10) DEFAULT 0
-cd_offphno           VARCHAR(50) DEFAULT NULL
-cd_phno              VARCHAR(50) DEFAULT NULL
-cd_emailid           VARCHAR(255) DEFAULT NULL
-cd_id                INT(11) NOT NULL AUTO_INCREMENT  -- PK
-cd_landmark          VARCHAR(20) DEFAULT NULL
-cd_name              VARCHAR(20) DEFAULT NULL
-cd_default            TINYINT(1) NOT NULL DEFAULT 0
-cd_status            INT(11) DEFAULT 0
-cd_phoneno           VARCHAR(20) DEFAULT NULL
-cd_created_at   DATETIME DEFAULT CURRENT_TIMESTAMP
-cd_updated_on   DATETIME DEFAULT UPDATED_TIMESTAMP
+Fields:
 
+user_id
 
-PK: cd_id
+user_name
 
-FKs:
+user_password
 
-cd_person_id → person_master.person_id
-
-cd_state, cd_country, cd_status → code_list.cl_id
-
-6) tb_user
-user_id          INT(11) NOT NULL AUTO_INCREMENT
-user_person_id   INT(11) NOT NULL
-user_org_id      INT(11) DEFAULT NULL
-user_cus_id      INT(11) NOT NULL
-user_name        VARCHAR(255) DEFAULT NULL
-user_email_id    VARCHAR(255) DEFAULT NULL
-user_password    VARCHAR(255) DEFAULT NULL
-user_status      INT(11) NOT NULL (from code list table)
-user_created_at  DATETIME DEFAULT CURRENT_TIMESTAMP
-user_updated_on  DATETIME DEFAULT UPDATED_TIMESTAMP
-
+user_person_id
 
 PK: user_id
+FK: user_person_id → person_master.person_id
 
-FKs:
+6. organization
 
-user_person_id → person_master.person_id
+Fields:
 
-user_cus_id → customer_master.cus_id 
+org_id
 
-user_org_id → organization.org_id
+org_name
 
-Note: You earlier allowed carts/orders to reference tb_user.user_id; I kept that mapping. If you prefer carts/orders reference person_master.person_id instead, say so.
-
-7) organization
-org_id           INT(11) NOT NULL AUTO_INCREMENT
-org_name         VARCHAR(255) DEFAULT NULL
-org_loc_id       INT(11) DEFAULT NULL
-org_created_at   DATETIME DEFAULT CURRENT_TIMESTAMP
-org_updated_on   DATETIME DEFAULT UPDATED_TIMESTAMP
-
+org_place_id
 
 PK: org_id
 
-FK: org_loc_id → location_master.loc_id (recommended) or → code_list.cl_id (if loc_name codes)
+7. code_list
 
-8) location_master
-loc_id             INT(11) NOT NULL AUTO_INCREMENT
-loc_name           INT(11) NOT NULL   -- references code_list.cl_id
-location_created_at DATETIME DEFAULT CURRENT_TIMESTAMP
-location_updated_on DATETIME DEFAULT UPDATED_TIMESTAMP
+Fields:
 
+cl_id
 
-PK: loc_id
+cl_group
 
-FK: loc_name → code_list.cl_id
+cl_label
 
-9) code_list
-cl_id         INT(11) NOT NULL AUTO_INCREMENT
-cl_group      VARCHAR(255) DEFAULT NULL
-cl_label      VARCHAR(255) DEFAULT NULL
-cl_status     VARCHAR(50) DEFAULT NULL
-cl_created_at DATETIME DEFAULT CURRENT_TIMESTAMP
-cl_updated_on DATETIME DEFAULT UPDATED_TIMESTAMP
-
+cl_status
 
 PK: cl_id
 
-Used widely for status/role/category codes.
+8. tb_products
 
-10) tb_items
-item_id             INT(11) NOT NULL AUTO_INCREMENT
-item_rcm_id         INT(11) NOT NULL
-item_name           VARCHAR(255) DEFAULT NULL
-item_description    TEXT DEFAULT NULL
-item_image_url      VARCHAR(1024) DEFAULT NULL
-item_category       INT(11) DEFAULT NULL
-item_created_at DATETIME DEFAULT CURRENT_TIMESTAMP
-item_updated_on DATETIME DEFAULT UPDATED_TIMESTAMP
+Fields:
 
+prd_id
 
-PK: item_id
+prd_name
 
-FK:
+prd_description
 
- item_category → code_list.cl_id
+prd_image_url
 
- item_rcm_id → tb_rate_card_master.rcm_id
+prd_category
 
+PK: prd_id
+FK: prd_category → code_list.cl_id
 
-11) tb_vending_machines
-mch_id               INT(11) NOT NULL AUTO_INCREMENT
-mch_secret           VARCHAR(128) NOT NULL UNIQUE (used for individual machine identification from admin side)
-mch_org_id           INT(11) NOT NULL
-mch_loc_id           INT(11) NOT NULL
-mch_location         VARCHAR(255) DEFAULT NULL
-mch_status           INT(11) DEFAULT NULL
-mch_last_restocked   DATETIME DEFAULT NULL
-mch_last_maintained  DATETIME DEFAULT NULL
-mch_created_at       DATETIME DEFAULT CURRENT_TIMESTAMP
-mch_updated_on      DATETIME DEFAULT UPDATED_TIMESTAMP
+9. tb_vending_machines
 
+Fields:
+
+mch_id
+
+mch_location
+
+mch_status
+
+mch_last_restocked
+
+mch_last_maintained
 
 PK: mch_id
+FK: mch_status → code_list.cl_id
 
-FK:
+10. tb_machine_slots
 
- mch_status → code_list.cl_id
+Fields:
 
- mch_org_id → organization.org_id
+slt_id
 
- mch_loc_id → location_master.loc_id
+slt_machine_id
 
-12) tb_machine_slots
-slt_id             INT(11) NOT NULL AUTO_INCREMENT
-slt_machine_id     INT(11) NOT NULL
-slt_item_id     INT(11) NOT NULL
-slt_slot_number    INT NOT NULL
-slt_quantity       INT NOT NULL
-slt_max_capacity   INT NOT NULL
-slt_rotations      INT DEFAULT 0
-slt_created_at     DATETIME DEFAULT CURRENT_TIMESTAMP
-slt_updated_on     DATETIME DEFAULT UPDATED_TIMESTAMP
+slt_product_id
 
+slt_slot_number
+
+slt_quantity
+
+slt_max_capacity
+
+slt_price
 
 PK: slt_id
+FK: slt_machine_id → tb_vending_machines.mch_id
+FK: slt_product_id → tb_products.prd_id
 
-FKs:
+11. tb_cart
 
-slt_machine_id → tb_vending_machines.mch_id
+Fields:
 
-slt_item_id → tb_items.item_id
+crt_id
 
-13) tb_cart
-crt_id              INT(11) NOT NULL AUTO_INCREMENT
-crt_user_id         INT(11) NOT NULL
-crt_machine_id      INT(11) NOT NULL
-crt_total_quantity  INT DEFAULT 0
-crt_total_amount    DECIMAL(10,2) DEFAULT 0.00
-crt_status          INT DEFAULT 0
-crt_created_at      DATETIME DEFAULT CURRENT_TIMESTAMP
-crt_updated_on      DATETIME DEFAULT UPDATED_TIMESTAMP
+crt_user_id
 
+crt_machine_id
+
+crt_created_at
 
 PK: crt_id
+FK: crt_user_id → person_master.person_id
+FK: crt_machine_id → tb_vending_machines.mch_id
 
-FKs:
+12. tb_cart_items
 
-crt_user_id → tb_user.user_id (cart belongs to a login user)
+Fields:
 
-crt_machine_id → tb_vending_machines.mch_id
+cit_id
 
-crt_status → code_list.cl_id (checkout, pending)
+cit_cart_id
 
-14) tb_cart_items
-cit_id             INT(11) NOT NULL AUTO_INCREMENT
-cit_cart_id        INT(11) NOT NULL
-cit_item_id     INT(11) NOT NULL
-cit_quantity       INT NOT NULL
-cit_total_amount   DECIMAL(10,2) DEFAULT 0.00
-cit_created_at     DATETIME DEFAULT CURRENT_TIMESTAMP
-cit_updated_on     DATETIME DEFAULT UPDATED_TIMESTAMP
+cit_slot_id
 
+cit_quantity
+
+cit_total_amount
 
 PK: cit_id
+FK: cit_cart_id → tb_cart.crt_id
+FK: cit_slot_id → tb_machine_slots.slt_id
 
-FKs:
+13. tb_orders
 
-cit_cart_id → tb_cart.crt_id
+Fields:
 
-cit_item_id → tb_items.item_id
+ord_id
 
-15) tb_orders
-ord_id                 INT(11) NOT NULL AUTO_INCREMENT
-ord_user_id            INT(11) NOT NULL
-ord_machine_id         INT(11) NOT NULL
-ord_cart_id            INT(11) DEFAULT NULL
-ord_total_quantity     INT DEFAULT 0
-ord_total_amount       DECIMAL(10,2) DEFAULT 0.00
-ord_status             INT DEFAULT 0
-ord_payment_reference  VARCHAR(255) DEFAULT NULL
-ord_created_at         DATETIME DEFAULT CURRENT_TIMESTAMP
-ord_updated_on        DATETIME DEFAULT UPDATED_TIMESTAMP
+ord_user_id
 
+ord_machine_id
+
+ord_total_amount
+
+ord_status
+
+ord_payment_reference
+
+ord_created_at
 
 PK: ord_id
+FK: ord_user_id → person_master.person_id
+FK: ord_machine_id → tb_vending_machines.mch_id
+FK: ord_status → code_list.cl_id
 
-FKs:
+14. tb_order_items
 
-ord_user_id → tb_user.user_id (or person_master.person_id if you prefer)
+Fields:
 
-ord_machine_id → tb_vending_machines.mch_id
+oit_id
 
-ord_cart_id → tb_cart.crt_id
+oit_order_id
 
-ord_status → code_list.cl_id
+oit_slot_id
 
-16) tb_order_items
-oit_id             INT(11) NOT NULL AUTO_INCREMENT
-oit_order_id       INT(11) NOT NULL
-oit_slot_id        INT(11) NOT NULL
-oit_item_id        INT(11) NOT NULL   -- FK (PK from tb_items)
-oit_item_status    INT(11) NOT NULL   --from cl_id (code list table)
-oit_paid_status    INT(11) NOT NULL   --from cl_id (code list table)
-oit_unit_price     DECIMAL(10,2) DEFAULT 0.00
-oit_created_at     DATETIME DEFAULT CURRENT_TIMESTAMP
-oit_updated_on    DATETIME DEFAULT UPDATED_TIMESTAMP
+oit_quantity
 
+oit_unit_price
 
 PK: oit_id
+FK: oit_order_id → tb_orders.ord_id
+FK: oit_slot_id → tb_machine_slots.slt_id
 
-FKs:
+15. tb_dispense_logs
 
-oit_order_id → tb_orders.ord_id
+Fields:
 
-oit_slot_id → tb_machine_slots.slt_id
+dsp_id
 
-oit_item_id → tb_items.item_id
+dsp_order_id
 
-17) tb_dispense_logs
-dsp_id             INT(11) NOT NULL AUTO_INCREMENT
-dsp_order_id       INT(11) NOT NULL
-dsp_slot_id        INT(11) NOT NULL
-dsp_machine_id     INT(11) NOT NULL
-dsp_quantity       INT NOT NULL
-dsp_status         INT DEFAULT NULL
-dsp_created_at      DATETIME DEFAULT CURRENT_TIMESTAMP
-dsp_updated_on      DATETIME DEFAULT UPDATED_TIMESTAMP
+dsp_slot_id
 
+dsp_quantity
+
+dsp_status
+
+dsp_timestamp
 
 PK: dsp_id
+FK: dsp_order_id → tb_orders.ord_id
+FK: dsp_slot_id → tb_machine_slots.slt_id
+FK: dsp_status → code_list.cl_id
 
-FKs:
+16. tb_maintenance_logs
 
-dsp_order_id → tb_orders.ord_id
+Fields:
 
-dsp_slot_id → tb_machine_slots.slt_id
+log_id
 
-dsp_machine_id → tb_vending_machines.mch_id
+log_machine_id
 
-dsp_status → code_list.cl_id
+log_mechanic_id
 
-18) tb_maintenance_logs
-log_id             INT(11) NOT NULL AUTO_INCREMENT
-log_machine_id     INT(11) NOT NULL
-log_mechanic_id    INT(11) NOT NULL
-log_issue          TEXT DEFAULT NULL
-log_status         INT DEFAULT NULL
-log_created_at     DATETIME DEFAULT CURRENT_TIMESTAMP
-log_resolved_at    DATETIME DEFAULT NULL
-log_updated_on     DATETIME DEFAULT UPDATED_TIMESTAMP
+log_issue
 
+log_status
+
+log_created_at
+
+log_resolved_at
 
 PK: log_id
+FK: log_machine_id → tb_vending_machines.mch_id
+FK: log_mechanic_id → person_master.person_id
+FK: log_status → code_list.cl_id
 
-FKs:
+17. tb_transaction_history
 
-log_machine_id → tb_vending_machines.mch_id
+Fields:
 
-log_mechanic_id → person_master.person_id
+th_id
 
-log_status → code_list.cl_id
+th_order_id
 
-19) tb_payments
-pay_id                        INT(11) NOT NULL AUTO_INCREMENT
-pay_user_id                   INT(11) NOT NULL
-pay_machine_id                INT(11) NOT NULL
-pay_order_id                  INT(11) DEFAULT NULL
-pay_cart_id                   INT(11) DEFAULT NULL
-pay_total_amount              DECIMAL(10,2) DEFAULT 0.00
-pay_status                    INT DEFAULT 0
-pay_payment_mode              INT DEFAULT NULL
-pay_payment_upi_mode          VARCHAR(255) DEFAULT NULL
-pay_transaction_reference     VARCHAR(255) DEFAULT NULL
-pay_remarks                   TEXT DEFAULT NULL
-pay_created_at                DATETIME DEFAULT CURRENT_TIMESTAMP
-pay_updated_on                DATETIME DEFAULT UPDATED_TIMESTAMP
+th_user_id
 
+th_time_of_transaction
+
+th_amount
+
+th_status
+
+PK: th_id
+FK: th_order_id → tb_orders.ord_id
+FK: th_user_id → person_master.person_id
+FK: th_status → code_list.cl_id
+
+18. tb_payments
+
+Fields:
+
+pay_id
+
+pay_user_id
+
+pay_machine_id
+
+pay_total_amount
+
+pay_status
+
+pay_transaction_reference
+
+pay_created_at
+
+pay_updated_at
+
+pay_remarks
 
 PK: pay_id
+FK: pay_user_id → person_master.person_id
+FK: pay_machine_id → tb_vending_machines.mch_id
+FK: pay_status → code_list.cl_id
 
-FKs:
+19. tb_payment_details
 
-pay_user_id → tb_user.user_id (or person_master.person_id if you prefer)
+Fields:
 
-pay_machine_id → tb_vending_machines.mch_id
+pdt_id
 
-pay_order_id → tb_orders.ord_id
+pdt_pay_id
 
-pay_cart_id → tb_cart.crt_id
+pdt_prd_id
 
-pay_status, pay_payment_mode → code_list.cl_id
+pdt_quantity
 
-20) tb_payment_details
-pdt_id             INT(11) NOT NULL AUTO_INCREMENT
-pdt_pay_id         INT(11) NOT NULL
-pdt_item_id         INT(11) NOT NULL
-pdt_quantity       INT NOT NULL
-pdt_unit_price     DECIMAL(10,2) DEFAULT 0.00
-pdt_subtotal       DECIMAL(10,2) DEFAULT 0.00
-pdt_dispense_status INT DEFAULT NULL
-pdt_dispensed_at    DATETIME DEFAULT NULL
-pdt_created_at      DATETIME DEFAULT CURRENT_TIMESTAMP
-pdt_updated_on      DATETIME DEFAULT UPDATED_TIMESTAMP
+pdt_unit_price
 
+pdt_subtotal
 
+pdt_dispense_status
+
+pdt_dispensed_at
 
 PK: pdt_id
-
-FKs:
-
-pdt_pay_id → tb_payments.pay_id
-
-pdt_item_id → tb_items.item_id
-
-pdt_dispense_status → code_list.cl_id
-
-21) rate_card_master
-rcm_id                     INT(11) NOT NULL   --PK
-rcm_person_id              INT(11) NOT NULL
-rcm_machine_id             INT(11) NOT NULL
-rcm_item_id             INT(11) NOT NULL
-rcm_item_price          DECIMAL(10,2) DEFAULT 0.00
-rcm_tax_rate            DECIMAL(5,2)  NOT NULL
-rcm_hsm                DECIMAL(10,2) NOT NULL
-rcm_gst_code            INT(11)      NOT NULL
-rcm_effective_price_from   DATE DEFAULT NULL
-rcm_effective_price_to     DATE DEFAULT NULL
-rcm_created_at             DATETIME DEFAULT CURRENT_TIMESTAMP
-rcm_updated_on             DATETIME DEFAULT UPDATED_TIMESTAMP
-
-
-PK: (none specified — if desired, use composite PK on (rcm_person_id, rcm_machine_id, rcm_product_id, rcm_effective_price_from))
-
-FKs:
-
-rcm_person_id → person_master.person_id
-
-rcm_machine_id → tb_vending_machines.mch_id
-
-rcm_item_id → tb_items.item_id
+FK: pdt_pay_id → tb_payments.pay_id
+FK: pdt_prd_id → tb_products.prd_id
+FK: pdt_dispense_status → code_list.cl_id
