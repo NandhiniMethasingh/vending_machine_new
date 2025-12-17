@@ -22,18 +22,15 @@ public class CartService {
     private final CartItemRepository cartItemRepository;
     private final VendingMachineService vendingMachineService;
     private final MachineSlotRepository machineSlotRepository;
-    private final ProductRepository productRepository;
 
     public CartService(CartRepository cartRepository,
-                      CartItemRepository cartItemRepository,
-                      VendingMachineService vendingMachineService,
-                      MachineSlotRepository machineSlotRepository,
-                      ProductRepository productRepository) {
+                       CartItemRepository cartItemRepository,
+                       VendingMachineService vendingMachineService,
+                       MachineSlotRepository machineSlotRepository) {
         this.cartRepository = cartRepository;
         this.cartItemRepository = cartItemRepository;
         this.vendingMachineService = vendingMachineService;
         this.machineSlotRepository = machineSlotRepository;
-        this.productRepository = productRepository;
     }
 
     @Transactional
@@ -41,10 +38,11 @@ public class CartService {
         logger.info("Adding product {} to cart for user {}", request.getProductId(), userId);
 
         VendingMachine machine = vendingMachineService.getMachineBySecret(machineSecret);
-        
+
         Cart cart = getOrCreateCart(userId, machine.getId());
-        
-        MachineSlot slot = machineSlotRepository.findByMachineIdAndProductId(machine.getId(), request.getProductId())
+
+        MachineSlot slot = machineSlotRepository
+                .findByMachineIdAndProductId(machine.getId(), request.getProductId())
                 .orElseThrow(() -> new RuntimeException("Product not available in this machine"));
 
         if (slot.getQuantity() < request.getQuantity()) {
@@ -56,8 +54,10 @@ public class CartService {
             throw new RuntimeException("Product not found");
         }
 
-        CartItem existingItem = cartItemRepository.findByCartIdAndProductId(cart.getId(), request.getProductId()).orElse(null);
-        
+        CartItem existingItem = cartItemRepository
+                .findByCartIdAndProductId(cart.getId(), request.getProductId())
+                .orElse(null);
+
         if (existingItem != null) {
             int newQuantity = existingItem.getQuantity() + request.getQuantity();
             if (slot.getQuantity() < newQuantity) {
@@ -72,7 +72,9 @@ public class CartService {
             cartItem.setCartId(cart.getId());
             cartItem.setProductId(request.getProductId());
             cartItem.setQuantity(request.getQuantity());
-            cartItem.setTotalAmount(product.getPrice().multiply(BigDecimal.valueOf(request.getQuantity())));
+            cartItem.setTotalAmount(
+                    product.getPrice().multiply(BigDecimal.valueOf(request.getQuantity()))
+            );
             cartItemRepository.save(cartItem);
             logger.info("Added new cart item");
         }
@@ -108,7 +110,7 @@ public class CartService {
 
     public CartDTO getCart(UUID userId, String machineSecret) {
         VendingMachine machine = vendingMachineService.getMachineBySecret(machineSecret);
-        
+
         Cart cart = cartRepository.findByUserIdAndMachineId(userId, machine.getId())
                 .orElse(null);
 
@@ -131,11 +133,8 @@ public class CartService {
 
     private CartDTO getCartDetails(UUID cartId) {
         List<CartItem> items = cartItemRepository.findByCartIdWithProduct(cartId);
-        Cart cart = cartRepository.findById(cartId).orElse(null);
-        
-        if (cart == null) {
-            throw new RuntimeException("Cart not found");
-        }
+        Cart cart = cartRepository.findById(cartId)
+                .orElseThrow(() -> new RuntimeException("Cart not found"));
 
         VendingMachine machine = vendingMachineService.getMachineById(cart.getMachineId());
 
