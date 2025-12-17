@@ -1,0 +1,21 @@
+/* You can add global styles to this file, and also import other style files */
+:root {
+  --primary: #1f3c88;   // navy blue
+  --primary-light: #e3f2ff;
+  --accent: #4ba3ff;
+  --bg: #f5f7fb;
+  --card-bg: #ffffff;
+  --text-main: #1f2933;
+}
+
+body {
+  margin: 0;
+  font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+  background: var(--bg);
+}
+
+body {
+  background: #f7fafc; /* lighter neutral */
+  font-family: "Raleway", system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial;
+}
+

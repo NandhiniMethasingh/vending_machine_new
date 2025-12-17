@@ -2,13 +2,18 @@
   "$schema": "./node_modules/@angular/cli/lib/config/schema.json",
   "version": 1,
   "cli": {
-    "packageManager": "npm"
+    "packageManager": "npm",
+    "analytics": "77080999-37c1-4043-bd53-7dcd6874b021"
   },
   "newProjectRoot": "projects",
   "projects": {
-    "poseidon-vending-ui": {
+    "vending-dashboard": {
       "projectType": "application",
-      "schematics": {},
+      "schematics": {
+        "@schematics/angular:component": {
+          "style": "scss"
+        }
+      },
       "root": "",
       "sourceRoot": "src",
       "prefix": "app",
@@ -18,16 +23,33 @@
           "options": {
             "browser": "src/main.ts",
             "tsConfig": "tsconfig.app.json",
+            "inlineStyleLanguage": "scss",
             "assets": [
               {
                 "glob": "**/*",
-                "input": "public"
+                "input": "public",
+                "output": "/"
+
+            }
+          ,  {
+                 "glob": "**/*",
+                 "input": "src/assets",
+                 "output": "/assets/"
+                
               }
+
+              
             ],
             "styles": [
-              "src/styless.scss"
+              "node_modules/primeflex/primeflex.css",
+              "node_modules/primeicons/primeicons.css",
+              "src/styles.scss"
             ],
-            "outputMode": "static"
+            "server": "src/main.server.ts",
+            "outputMode": "server",
+            "ssr": {
+              "entry": "src/server.ts"
+            }
           },
           "configurations": {
             "production": {
@@ -48,8 +70,7 @@
             "development": {
               "optimization": false,
               "extractLicenses": false,
-              "sourceMap": true,
-              "outputMode": "static"
+              "sourceMap": true
             }
           },
           "defaultConfiguration": "production"
@@ -58,10 +79,10 @@
           "builder": "@angular/build:dev-server",
           "configurations": {
             "production": {
-              "buildTarget": "poseidon-vending-ui:build:production"
+              "buildTarget": "vending-dashboard:build:production"
             },
             "development": {
-              "buildTarget": "poseidon-vending-ui:build:development"
+              "buildTarget": "vending-dashboard:build:development"
             }
           },
           "defaultConfiguration": "development"

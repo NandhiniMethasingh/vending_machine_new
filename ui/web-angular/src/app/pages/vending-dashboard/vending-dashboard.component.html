@@ -1,0 +1,166 @@
+<div class="page">
+  <!-- TOP BAR -->
+  <header class="topbar">
+    <div class="topbar-left">
+      <div class="logo-circle">VM</div>
+      <div>
+        <h2>Vending Console</h2>
+        <p class="subtitle">
+          {{ vm.machine?.location }}
+          •
+          <span
+            [ngClass]="vm.machine?.status === 'ACTIVE' ? 'status-active' : 'status-inactive'"
+          >
+            {{ vm.machine?.status }}
+          </span>
+        </p>
+      </div>
+    </div>
+
+    <div class="topbar-right">
+      <button pButton icon="pi pi-bell" class="p-button-rounded p-button-text"></button>
+      <button pButton icon="pi pi-shopping-cart" class="p-button-rounded p-button-text"></button>
+      <p-avatar icon="pi pi-user" shape="circle"></p-avatar>
+    </div>
+  </header>
+
+  <!-- MAIN CONTENT -->
+  <main class="content">
+    <!-- PRODUCTS GRID -->
+    <section class="products-section">
+      <h3 class="section-title">Machine Slots</h3>
+
+      <div class="product-grid" *ngIf="vm.products.length; else loadingState">
+        <p-card *ngFor="let p of vm.products" class="product-card">
+          <div class="product-card-inner">
+            <div class="product-media">
+              <img [src]="p.image" alt="{{ p.name }}" />
+            </div>
+
+            <div class="product-info">
+              <h4>{{ p.name }}</h4>
+              <p class="price">₹{{ p.price }}</p>
+              <p class="stock"
+                [ngClass]="{
+                  'stock-low': p.stock <= 3 && p.stock > 0,
+                  'stock-out': p.stock === 0
+                }"
+              >
+               Stock: {{ p.stock - (p.quantity || 0) }}
+              </p>
+            </div>
+
+            <!-- PRODUCT ACTIONS: replaced with pill-style stepper -->
+            <div class="product-actions">
+
+              <!-- 1) Show ADD TO CART by default -->
+              <button
+                *ngIf="!p.quantity || p.quantity === 0"
+                pButton
+                class="add-btn-strong"
+                label="Add "
+                (click)="addToCart(p)"
+                [disabled]="p.stock === 0"
+              ></button>
+
+              <!-- 2) After adding, show pill stepper -->
+              <div *ngIf="p.quantity && p.quantity > 0" class="qty-pill-wrapper">
+                <div class="qty-pill" role="group" aria-label="Quantity selector">
+                  <button
+                    class="qty-btn qty-btn-minus"
+                    (click)="decreaseQty(p)"
+                    aria-label="Decrease quantity"
+                    [disabled]="p.stock === 0"
+                    type="button"
+                  >
+                    <!-- Using plain text to match screenshot -->
+                    −
+                  </button>
+
+                  <div class="qty-value" aria-live="polite">{{ p.quantity }}</div>
+
+                  <button
+                    class="qty-btn qty-btn-plus"
+                    (click)="increaseQty(p)"
+                    aria-label="Increase quantity"
+                    [disabled]="p.stock === 0"
+                    type="button"
+                  >
+                    +
+                  </button>
+                </div>
+              </div>
+
+            </div>
+            <!-- /PRODUCT ACTIONS -->
+
+          </div>
+        </p-card>
+      </div>
+
+      <!-- left as you had it -->
+      <div class="product-card" *ngFor="let product of vm.products"></div> 
+        <div class="product-grid" *ngIf="!loading"> 
+          <p-card class="product-card" *ngFor="let product of products">
+            <img [src]="product.image" class="product-img" />
+
+            <h4>{{ product.name }}</h4>
+            <p class="price">₹{{ product.price }}</p>
+            <p class="stock">Stock: {{ product.stock }}</p>
+
+            <button pButton label="Add" class="add-btn"></button>
+          </p-card>
+        </div>
+
+      <ng-template #loadingState>
+        <p class="empty">Loading machine slots...</p>
+      </ng-template>
+    </section>
+
+    <!-- BOTTOM CART SUMMARY -->
+    <section class="cart-summary-wrapper">
+      <p-card>
+        <div class="cart-summary">
+          <div class="left">
+            <h4>Selected Items</h4>
+            <div class="items" *ngIf="vm.selectedItems.length; else emptyCart">
+            <div class="item" *ngFor="let item of vm.selectedItems" role="button" tabindex="0"
+       title="{{ item.product.name }} — Qty: {{ item.quantity }} — Total: ₹{{ item.product.price * item.quantity }}">
+    <!-- Product name -->
+    <span class="sel-name">{{ item.product.name }}</span>
+
+    <!-- Compact qty - price (example: 1 - 25 OR 2 - 50) -->
+    <span class="sel-qty-price">
+      {{ item.quantity }} - {{ item.product.price * item.quantity }}
+    </span>
+  </div>
+</div>
+
+
+            <ng-template #emptyCart>
+              <p class="empty">No items selected.</p>
+            </ng-template>
+          </div>
+
+          <div class="right">
+            <div class="total">
+              <span>Total</span>
+              <span class="amount">₹{{ vm.totalAmount }}</span>
+            </div>
+            <div class="buttons">
+          
+              <!-- keep only this one in the footer area -->
+
+              <button class="footer-btn" (click)="goToCart()">
+                 Go To Cart
+              </button>
+
+              
+            </div>
+
+          </div>
+        </div>
+      </p-card>
+    </section>
+  </main>
+</div>

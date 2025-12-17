@@ -1,0 +1,97 @@
+### Test Script for Dynamic Spring Boot API Gateway
+
+### 1. Test Health Check
+GET http://localhost:8080/actuator/health
+
+### 2. List all routes (should be empty initially)
+GET http://localhost:8080/api/gateway/routes
+
+### 3. Add a new route that maps /test/** to mock backend
+POST http://localhost:8080/api/gateway/routes
+Content-Type: application/json
+
+{
+  "routeId": "test-route",
+  "pathPattern": "/test/**",
+  "targetUri": "http://localhost:8080/mock/backend",
+  "stripPrefixCount": 1,
+  "enabled": true
+}
+
+### 4. Refresh routes to load the new route into memory
+POST http://localhost:8080/api/gateway/refresh
+
+### 5. Verify the route was added
+GET http://localhost:8080/api/gateway/routes
+
+### 6. Test the gateway proxy - should route to mock backend
+GET http://localhost:8080/test/hello
+
+### 7. Test another endpoint through the gateway
+GET http://localhost:8080/test/status
+
+### 8. Test POST through the gateway
+POST http://localhost:8080/test/echo
+Content-Type: application/json
+
+{
+  "message": "Hello Gateway!",
+  "timestamp": "2024-01-01T00:00:00Z"
+}
+
+### 9. Update the route to change stripPrefixCount
+PUT http://localhost:8080/api/gateway/routes/1
+Content-Type: application/json
+
+{
+  "routeId": "test-route-updated",
+  "pathPattern": "/test/**",
+  "targetUri": "http://localhost:8080/mock/backend",
+  "stripPrefixCount": 2,
+  "enabled": true
+}
+
+### 10. Refresh routes after update
+POST http://localhost:8080/api/gateway/refresh
+
+### 11. Test with updated route
+GET http://localhost:8080/test/hello
+
+### 12. Delete the test route
+DELETE http://localhost:8080/api/gateway/routes/1
+
+### 13. Refresh routes after deletion
+POST http://localhost:8080/api/gateway/refresh
+
+### 14. Verify route deletion (should return 404)
+GET http://localhost:8080/test/hello
+
+### 15. Access H2 Console (in browser)
+# http://localhost:8080/h2-console
+# JDBC URL: jdbc:h2:mem:gatewaydb
+# Username: sa
+# Password: password
+
+### 16. Add multiple routes for testing
+POST http://localhost:8080/api/gateway/routes
+Content-Type: application/json
+
+{
+  "routeId": "google-route",
+  "pathPattern": "/google/**",
+  "targetUri": "https://www.google.com",
+  "stripPrefixCount": 1,
+  "enabled": true
+}
+
+### 17. Refresh to load Google route
+POST http://localhost:8080/api/gateway/refresh
+
+### 18. Test Google proxy
+GET http://localhost:8080/google
+
+### 19. Test direct mock backend access (should work without gateway)
+GET http://localhost:8080/mock/backend/hello
+
+### 20. Test invalid route (should return 404)
+GET http://localhost:8080/nonexistent/path
