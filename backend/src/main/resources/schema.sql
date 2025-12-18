@@ -44,6 +44,8 @@ CREATE TABLE tb_person_master (
   person_dob DATE,
   person_uid VARCHAR(40) DEFAULT '0',
   person_age INT DEFAULT 0,
+  person_mobile VARCHAR(10),
+  person_email VARCHAR(255),
   person_active INT DEFAULT 0,
   person_location INT DEFAULT 0,
   person_company INT DEFAULT 0,
@@ -56,11 +58,13 @@ CREATE TABLE tb_person_master (
   person_created_at DATETIME DEFAULT CURRENT_TIMESTAMP,
   person_updated_on DATETIME DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
   person_timestamp TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
+
   FOREIGN KEY (person_type) REFERENCES tb_code_list(cl_id),
   FOREIGN KEY (person_sex) REFERENCES tb_code_list(cl_id),
   FOREIGN KEY (person_active) REFERENCES tb_code_list(cl_id),
-  FOREIGN KEY (person_org_id) REFERENCES tb_organization(org_id)
+  FOREIGN KEY (person_org_id) REFERENCES tb_organization(org_id)   
 ) ENGINE=InnoDB;
+
 
 5. tb_department
 CREATE TABLE tb_department (
@@ -88,6 +92,9 @@ CREATE TABLE tb_employee_master (
   emp_grade INT,
   emp_doj DATE,
   emp_dol DATE,
+  emp_mobile VARCHAR(10),
+  emp_email VARCHAR(255),
+  emp_password VARCHAR(255) NOT NULL,
   emp_created_at DATETIME DEFAULT CURRENT_TIMESTAMP,
   emp_updated_on DATETIME DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
   emp_timestamp TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
@@ -122,6 +129,7 @@ CREATE TABLE tb_user (
   user_name VARCHAR(255),
   user_email_id VARCHAR(255),
   user_password VARCHAR(255) NOT NULL,
+  user_mobile VARCHAR(10),
   user_status INT NOT NULL,
   user_created_at DATETIME DEFAULT CURRENT_TIMESTAMP,
   user_updated_on DATETIME DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
@@ -138,15 +146,13 @@ CREATE TABLE tb_vending_machines (
   mch_org_id INT NOT NULL,
   mch_status INT,
   mch_last_restocked TIMESTAMP,
-  mch_last_maintained TIMESTAMP,
-  mch_vm_loc_id INT,                       
+  mch_last_maintained TIMESTAMP,                      
   mch_created_at DATETIME DEFAULT CURRENT_TIMESTAMP,
   mch_updated_on DATETIME DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
   mch_timestamp TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
 
   FOREIGN KEY (mch_org_id) REFERENCES tb_organization(org_id),
-  FOREIGN KEY (mch_status) REFERENCES tb_code_list(cl_id),
-  FOREIGN KEY (mch_vm_loc_id) REFERENCES tb_vm_location(vm_loc_id)  
+  FOREIGN KEY (mch_status) REFERENCES tb_code_list(cl_id)  
 ) ENGINE=InnoDB;
 
 10. tb_vm_location 
@@ -232,6 +238,10 @@ CREATE TABLE tb_vm_inventory_master (
   vmi_last_vending_date DATETIME DEFAULT NULL,
   vmi_last_loading_date DATETIME DEFAULT NULL,
   vmi_last_dispense_date DATETIME DEFAULT NULL,
+
+  vmi_created_at DATETIME DEFAULT CURRENT_TIMESTAMP,
+  vmi_updated_on DATETIME DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
+  vmi_timestamp TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
 
   FOREIGN KEY (vmi_slt_id)
     REFERENCES tb_machine_slots(slt_id),
