@@ -1,0 +1,119 @@
+<div class="profile-page">
+  <div class="card">
+    <!-- Settings Icon -->
+    <i class="pi pi-cog settings-icon"></i>
+
+    <!-- Title -->
+    <h2>Welcome</h2>
+    <p>Please login to continue</p>
+
+    <!-- Login Button (ADD click ONLY) -->
+    <button
+      pButton
+      label="Login"
+      icon="pi pi-sign-in"
+      (click)="showLogin()">
+    </button>
+
+    <!-- =============================== -->
+    <!-- STEP 1: CONTINUE (DEFAULT STEP) -->
+    <!-- =============================== -->
+    <div class="auth-page" *ngIf="showContinueStep">
+      <h1 class="auth-title">Sign in or create account</h1>
+
+      <label class="auth-label">
+        Enter mobile number or email
+      </label>
+
+      <input
+  type="text"
+  class="auth-input"
+  placeholder=""
+  [(ngModel)]="userIdentifier"
+/>
+
+      <button class="auth-btn" (click)="onContinue()">
+        Continue
+      </button>
+    </div>
+
+    <!-- ======================================= -->
+    <!-- STEP 2A: EXISTING USER → PASSWORD LOGIN -->
+    <!-- ======================================= -->
+    <div class="auth-page" *ngIf="showPasswordStep">
+
+      <h1 class="auth-title">Sign in</h1>
+
+      <p class="auth-sub">
+        {{ identifierDisplay }} <!-- ➕ ADDED -->
+        <span class="change-link" (click)="showLogin()">Change</span> <!-- ➕ ADDED click -->
+      </p>
+
+      <label class="auth-label">
+        Password
+        <span class="forgot-link">Forgot password?</span>
+      </label>
+
+      <input type="password" class="auth-input" />
+
+      <button class="auth-btn">
+        Sign in
+      </button>
+
+      <div class="divider">or</div>
+
+      <button class="auth-btn outline">
+        Get an OTP on your phone
+      </button>
+
+    </div>
+
+    <!-- ======================================= -->
+    <!-- STEP 2B: NEW USER → AMAZON INTRO SCREEN -->
+    <!-- ======================================= -->
+    <div class="auth-page" *ngIf="showNewUserIntroStep">
+       {{ userIdentifier }}
+
+      <h1 class="auth-title">
+        Looks like you are new to Vending Console
+      </h1>
+
+      <p class="auth-sub">
+        {{ identifierDisplay }}
+        <span class="change-link" (click)="showLogin()">Change</span> <!-- ➕ ADDED click -->
+      </p>
+
+      <p class="auth-sub">
+        <!-- ➕ ADDED dynamic sentence WITHOUT removing your text -->
+        <ng-container [ngSwitch]="identifierType">
+          <span *ngSwitchCase="'phone'">
+            Lets create an account using your mobile number
+          </span>
+          <span *ngSwitchCase="'email'">
+            Lets create an account using your Email
+          </span>
+          <span *ngSwitchDefault>
+            Lets create an account
+          </span>
+        </ng-container>
+      </p>
+
+      <button class="auth-btn" (click)="goToCreateAccount()"> <!-- ➕ ADDED click -->
+        Proceed to create an account
+      </button>
+
+      <div class="divider"></div>
+
+      <p class="auth-sub">
+        <strong>Already a customer?</strong><br />
+        <span
+          class="change-link"
+          (click)="showLogin()"> <!-- ➕ ADDED click -->
+          Sign in with another email or mobile
+        </span>
+      </p>
+
+    </div>
+
+  </div>
+</div>

@@ -1,0 +1,133 @@
+.layout-wrapper {
+position: relative;
+  width: 100%;
+  overflow-x: hidden; 
+  display: flex;
+  height: 100vh;
+  background: var
+}
+
+.layout-topbar {
+  position: fixed;
+  top: 0;
+  left: 0;
+  right: 0;
+  height: 64px;
+  background: var(--surface-card);
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 0 1.5rem;
+  box-shadow: 0 2px 6px rgba(0,0,0,.1);
+  z-index: 1000;
+}
+
+.layout-sidebar {
+  width: 260px;
+  margin-top: 64px;
+  background: var(--surface-ground);
+  padding: 1rem;
+}
+
+.layout-main {
+  flex: 1;
+  margin-top: 64px;
+  padding: 1.5rem;
+  background: var(--surface-ground);
+}
+
+/* MENU RESET */
+.menu {
+  list-style: none;
+  padding: 0;
+  margin: 0;
+}
+
+/* MENU ITEM – NORMAL */
+.menu-item {
+  padding: 0.75rem 1.25rem;
+  margin: 0.2rem 0.75rem;
+  border-radius: 0;              /* ❌ remove pill shape */
+  cursor: pointer;
+
+  background: none !important;   /* ❌ remove grey bg */
+  color: #334155;
+  font-weight: 500;
+
+  user-select: none;
+  transition: color 0.15s ease;
+}
+
+/* HOVER – TEXT ONLY (NO BG) */
+.menu-item:hover {
+  background: none !important;   /* ❌ no hover bg */
+  color: #2563eb;                /* ✅ Poseidon blue text */
+}
+
+/* ACTIVE / FOCUS / SELECT – FORCE REMOVE */
+.menu-item:active,
+.menu-item:focus,
+.menu-item:focus-visible {
+  background: none !important;
+  outline: none;
+}
+
+/* REMOVE PRIME / SAKAI SIDE EFFECTS */
+.menu-item::before,
+.menu-item::after {
+  display: none !important;
+}
+
+.menu-toggle-btn {
+  position: fixed;
+  top: 1rem;
+  left: 1rem;
+  z-index: 1100;
+  width: 42px;
+  height: 42px;
+  border-radius: 50%;
+  border: none;
+  background: var(--surface-card);
+  color: var(--text-color);
+  box-shadow: 0 4px 12px rgba(0,0,0,0.15);
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.menu-toggle-btn i {
+  font-size: 1.2rem;
+}
+
+/* SIDEBAR */
+.layout-sidebar {
+  position: fixed;
+  top: 0;
+  left: 0;
+  width: 260px;
+  height: 100%;
+  background: #ffffff;    
+  box-shadow: none;
+  border-radius: 0;
+  border-right: 1px solid #e5e7eb;
+  transform: translateX(-100%);
+  transition: transform 0.35s ease;
+  z-index: 1050;
+  padding-top: 4rem;
+}
+
+.layout-sidebar.open {
+    transform: translateX(0);
+}
+
+/* BACKDROP OVERLAY – AMAZON STYLE */
+.overlay {
+  position: fixed;
+  inset: 0;
+
+  background: rgba(0, 0, 0, 0.45);  /* ✅ dull background */
+  z-index: 1000;
+
+  transition: background 0.25s ease;
+}

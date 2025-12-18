@@ -1,0 +1,34 @@
+<div class="layout-wrapper">
+
+  <!-- MENU BUTTON (TOP-LEFT FLOATING) -->
+  <button
+    class="menu-toggle-btn"
+    (click)="toggleSidebar()"
+    aria-label="Toggle menu">
+
+    <i
+      class="pi"
+      [ngClass]="sidebarOpen ? 'pi-arrow-left' : 'pi-bars'">
+    </i>
+  </button>
+
+  <!-- SIDEBAR -->
+  <div class="layout-sidebar" [class.open]="sidebarOpen">
+    <ul class="menu">
+      <li class="menu-item">Orders</li>
+      <li class="menu-item">Settings</li>
+    </ul>
+  </div>
+
+  <!-- OVERLAY (click to close) -->
+  <div
+    class="overlay"
+    *ngIf="sidebarOpen"
+    (click)="toggleSidebar()">
+  </div>
+
+  <div class="layout-main">
+    <router-outlet></router-outlet>
+  </div>
+
+</div>

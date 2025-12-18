@@ -33,11 +33,13 @@ export class VendingDashboardComponent implements OnInit {
     private router: Router,
     private cartService: CartService
   ) {}
- 
+
   loading = true; // 🔥 IMPORTANT
   products: any[] = [];
 
-  
+  // ✅ ADD: active icon state (DO NOT REMOVE ANYTHING ELSE)
+  activeIcon: 'profile' | 'cart' | null = null;
+
   ngOnInit(): void {
     this.vm.load();
         
@@ -54,10 +56,8 @@ export class VendingDashboardComponent implements OnInit {
 
   // when user taps "Add to cart" — set qty in UI and sync to CartService
   addToCart(item: any) {
-    // ensure quantity shown on dashboard
     item.quantity = 1;
 
-    // build payload with quantity included
     const payload: any = {
       slotId: item.slotId,
       productId: item.productId,
@@ -67,24 +67,27 @@ export class VendingDashboardComponent implements OnInit {
       quantity: 1
     };
 
-    // call service (service will merge/increment if item exists)
     this.cartService.addToCart(payload as any);
-     // ===== keep vm.selectedItems in sync (so footer shows the item) =====
-  const idx = this.vm.selectedItems.findIndex((s: any) => s.product.productId === item.productId || s.product.slotId === item.slotId);
-  if (idx >= 0) {
-    // increase quantity in vm.selectedItems
-    this.vm.selectedItems[idx].quantity += 1;
-  } else {
-    // add new selected item (vm expects product wrapper)
-    this.vm.selectedItems.push({ product: item, quantity: 1 } as any);
 
+    const idx = this.vm.selectedItems.findIndex(
+      (s: any) =>
+        s.product.productId === item.productId ||
+        s.product.slotId === item.slotId
+    );
+
+    if (idx >= 0) {
+      this.vm.selectedItems[idx].quantity += 1;
+    } else {
+      this.vm.selectedItems.push({ product: item, quantity: 1 } as any);
+    }
+
+    this.vm.totalAmount = this.vm.selectedItems.reduce(
+      (sum: number, s: any) =>
+        sum + (Number(s.product.price) || 0) * (s.quantity || 0),
+      0
+    );
   }
 
-  // recalc total on vm (so footer displays correct amount)
-  this.vm.totalAmount = this.vm.selectedItems.reduce((sum: number, s: any) => sum + (Number(s.product.price) || 0) * (s.quantity || 0), 0);
-}
-
-  // increase from pill (+)
   increaseQty(item: any) {
     if (!item.quantity) {
       item.quantity = 0;
@@ -103,15 +106,12 @@ export class VendingDashboardComponent implements OnInit {
     this.cartService.addToCart(payload as any);
   }
 
-  // decrease from pill (-)
   decreaseQty(item: any) {
     if (!item.quantity) {
       return;
     }
 
     item.quantity--;
-
-    // update cart service by -1
     this.cartService.updateQuantity(item.slotId, -1);
 
     if (item.quantity < 0) {
@@ -119,8 +119,16 @@ export class VendingDashboardComponent implements OnInit {
     }
   }
 
-  // navigation method for the "Go to Cart" button
   goToCart() {
     this.router.navigate(['/cart']);
+  }
+
+  goToProfile() {
+    this.router.navigate(['/profile']);
+  }
+
+  // ✅ ADD: sets active icon (used only for UI highlight)
+  setActive(type: 'profile' | 'cart') {
+    this.activeIcon = type;
   }
 }

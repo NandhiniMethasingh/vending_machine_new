@@ -18,9 +18,15 @@
     </div>
 
     <div class="topbar-right">
-      <button pButton icon="pi pi-bell" class="p-button-rounded p-button-text"></button>
-      <button pButton icon="pi pi-shopping-cart" class="p-button-rounded p-button-text"></button>
-      <p-avatar icon="pi pi-user" shape="circle"></p-avatar>
+      <!-- 👤 PROFILE ICON -->
+      <p-avatar
+        icon="pi pi-user"
+        shape="circle"
+        styleClass="cursor-pointer icon-btn"
+        [ngClass]="{ 'active': activeIcon === 'profile' }"
+        (click)="setActive('profile'); goToProfile()">
+      </p-avatar>
+
     </div>
   </header>
 
@@ -40,20 +46,19 @@
             <div class="product-info">
               <h4>{{ p.name }}</h4>
               <p class="price">₹{{ p.price }}</p>
-              <p class="stock"
+              <p
+                class="stock"
                 [ngClass]="{
                   'stock-low': p.stock <= 3 && p.stock > 0,
                   'stock-out': p.stock === 0
                 }"
               >
-               Stock: {{ p.stock - (p.quantity || 0) }}
+                Stock: {{ p.stock - (p.quantity || 0) }}
               </p>
             </div>
 
-            <!-- PRODUCT ACTIONS: replaced with pill-style stepper -->
+            <!-- PRODUCT ACTIONS -->
             <div class="product-actions">
-
-              <!-- 1) Show ADD TO CART by default -->
               <button
                 *ngIf="!p.quantity || p.quantity === 0"
                 pButton
@@ -63,26 +68,22 @@
                 [disabled]="p.stock === 0"
               ></button>
 
-              <!-- 2) After adding, show pill stepper -->
               <div *ngIf="p.quantity && p.quantity > 0" class="qty-pill-wrapper">
                 <div class="qty-pill" role="group" aria-label="Quantity selector">
                   <button
                     class="qty-btn qty-btn-minus"
                     (click)="decreaseQty(p)"
-                    aria-label="Decrease quantity"
                     [disabled]="p.stock === 0"
                     type="button"
                   >
-                    <!-- Using plain text to match screenshot -->
                     −
                   </button>
 
-                  <div class="qty-value" aria-live="polite">{{ p.quantity }}</div>
+                  <div class="qty-value">{{ p.quantity }}</div>
 
                   <button
                     class="qty-btn qty-btn-plus"
                     (click)="increaseQty(p)"
-                    aria-label="Increase quantity"
                     [disabled]="p.stock === 0"
                     type="button"
                   >
@@ -90,27 +91,13 @@
                   </button>
                 </div>
               </div>
-
             </div>
             <!-- /PRODUCT ACTIONS -->
-
           </div>
         </p-card>
       </div>
 
-      <!-- left as you had it -->
-      <div class="product-card" *ngFor="let product of vm.products"></div> 
-        <div class="product-grid" *ngIf="!loading"> 
-          <p-card class="product-card" *ngFor="let product of products">
-            <img [src]="product.image" class="product-img" />
-
-            <h4>{{ product.name }}</h4>
-            <p class="price">₹{{ product.price }}</p>
-            <p class="stock">Stock: {{ product.stock }}</p>
-
-            <button pButton label="Add" class="add-btn"></button>
-          </p-card>
-        </div>
+      <div class="product-card" *ngFor="let product of vm.products"></div>
 
       <ng-template #loadingState>
         <p class="empty">Loading machine slots...</p>
@@ -123,19 +110,21 @@
         <div class="cart-summary">
           <div class="left">
             <h4>Selected Items</h4>
+
             <div class="items" *ngIf="vm.selectedItems.length; else emptyCart">
-            <div class="item" *ngFor="let item of vm.selectedItems" role="button" tabindex="0"
-       title="{{ item.product.name }} — Qty: {{ item.quantity }} — Total: ₹{{ item.product.price * item.quantity }}">
-    <!-- Product name -->
-    <span class="sel-name">{{ item.product.name }}</span>
-
-    <!-- Compact qty - price (example: 1 - 25 OR 2 - 50) -->
-    <span class="sel-qty-price">
-      {{ item.quantity }} - {{ item.product.price * item.quantity }}
-    </span>
-  </div>
-</div>
-
+              <div
+                class="item"
+                *ngFor="let item of vm.selectedItems"
+                role="button"
+                tabindex="0"
+                title="{{ item.product.name }} — Qty: {{ item.quantity }} — Total: ₹{{ item.product.price * item.quantity }}"
+              >
+                <span class="sel-name">{{ item.product.name }}</span>
+                <span class="sel-qty-price">
+                  {{ item.quantity }} - {{ item.product.price * item.quantity }}
+                </span>
+              </div>
+            </div>
 
             <ng-template #emptyCart>
               <p class="empty">No items selected.</p>
@@ -147,17 +136,12 @@
               <span>Total</span>
               <span class="amount">₹{{ vm.totalAmount }}</span>
             </div>
+
             <div class="buttons">
-          
-              <!-- keep only this one in the footer area -->
-
               <button class="footer-btn" (click)="goToCart()">
-                 Go To Cart
+                Go To Cart
               </button>
-
-              
             </div>
-
           </div>
         </div>
       </p-card>

@@ -1,4 +1,5 @@
 /* You can add global styles to this file, and also import other style files */
+
 :root {
   --primary: #1f3c88;   // navy blue
   --primary-light: #e3f2ff;
@@ -17,5 +18,34 @@ body {
 body {
   background: #f7fafc; /* lighter neutral */
   font-family: "Raleway", system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial;
+}
+
+li,
+ul,
+ *{
+   backdrop-filter: none !important;
+  -webkit-backdrop-filter: none !important;
+ 
+}
+
+html, body {
+  width: 100%;
+  overflow-x: hidden;   /* 🔥 stops side scrolling */
+}
+
+.icon-btn {
+  color: #64748b;
+  transition: all 0.2s ease;
+}
+
+.icon-btn:hover {
+  background: #f1f5f9;
+  border-radius: 50%;
+}
+
+.icon-btn.active {
+  background: #e0f2fe;
+  color: #0284c7;
+  border-radius: 50%;
 }
 
