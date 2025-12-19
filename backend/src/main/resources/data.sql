@@ -87,7 +87,7 @@ INSERT INTO tb_location_master (
   '2025-01-02 11:30:00'
 );
 
---4. tb_organization
+--3. tb_organization
 
 INSERT INTO tb_organization (
   org_id,
@@ -120,7 +120,7 @@ INSERT INTO tb_organization (
   '2025-01-02 10:30:00'
 );
 
---5. tb_person_master
+--4. tb_person_master
 
 INSERT INTO tb_person_master (
   person_id,
