@@ -1,7 +1,5 @@
 #!/usr/bin/env python3
-
 from __future__ import annotations   # MUST be at top
-
 import os
 os.chdir("/tmp")  # Fix lgpio FIFO creation error when working directory has spaces
 
