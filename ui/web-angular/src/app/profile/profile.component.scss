@@ -168,3 +168,37 @@ button {
 .icon-btn i {
   font-size: 18px;
 }
+
+.text-link {
+  color: #2a3443;        /* blue like Flipkart */
+  cursor: pointer;
+  font-weight: 500;
+}
+
+.text-link:hover {
+  text-decoration: underline;
+}
+
+/* ===== FORCE HIDE LABELS IN PROFILE VIEW ===== */
+.profile-view strong {
+  display: none !important;
+}
+
+/* remove the line break gap caused by <br> */
+.profile-view br {
+  display: none !important;
+}
+
+/* ensure only values are visible */
+.profile-view .auth-sub {
+  margin: 8px 0;
+  font-size: 15px;
+  color: #000;
+  text-align: center;
+}
+
+/* make username stand out */
+.profile-view .auth-sub:first-of-type {
+  font-size: 18px;
+  font-weight: 600;
+}

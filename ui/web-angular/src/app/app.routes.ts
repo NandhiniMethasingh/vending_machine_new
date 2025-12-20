@@ -3,8 +3,19 @@ import { VendingDashboardComponent } from './pages/vending-dashboard/vending-das
 import { CartComponent } from './cart/cart.component';
 import { ProfileComponent } from './profile/profile.component';
 import { AppLayoutComponent } from './layout/layout.component';
-export const routes: Routes = [
+import { CreateAccountComponent } from './create-account/create-account.component';
+import { ProductsComponent } from './products/products.component';
 
+export const routes: Routes = [
+    
+        {
+    path: 'products',
+    component: ProductsComponent
+  },
+      {    
+        path: 'create-account',
+        component: CreateAccountComponent
+      },
     {path: '',component: AppLayoutComponent,children: [
       {
         path: '',

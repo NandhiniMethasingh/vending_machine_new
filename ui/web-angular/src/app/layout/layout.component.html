@@ -15,8 +15,19 @@
   <!-- SIDEBAR -->
   <div class="layout-sidebar" [class.open]="sidebarOpen">
     <ul class="menu">
-      <li class="menu-item">Orders</li>
-      <li class="menu-item">Settings</li>
+      <li
+        class="menu-item"
+        routerLink="/products"
+        (click)="toggleSidebar()">
+        Products
+      </li>
+
+      <li
+        class="menu-item"
+        routerLink="/settings"
+        (click)="toggleSidebar()">
+        Settings
+      </li>
     </ul>
   </div>
 
@@ -27,6 +38,7 @@
     (click)="toggleSidebar()">
   </div>
 
+  <!-- MAIN CONTENT -->
   <div class="layout-main">
     <router-outlet></router-outlet>
   </div>
