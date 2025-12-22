@@ -1,6 +1,6 @@
 -- Updated DB schema
 
-1. tb_code_list
+1. tb_code_list 
 CREATE TABLE tb_code_list (
   cl_id INT AUTO_INCREMENT PRIMARY KEY,
   cl_group VARCHAR(255),

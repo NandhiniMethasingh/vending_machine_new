@@ -4,21 +4,39 @@ import java.util.List;
 
 public class PublicMachineResponse {
     private MachineInfo machine;
+    private UserInfo user;
     private List<ProductInfo> products;
     
     public PublicMachineResponse() {}
     
+    // Original constructor for backward compatibility
     public PublicMachineResponse(MachineInfo machine, List<ProductInfo> products) {
         this.machine = machine;
         this.products = products;
     }
     
+    // New constructor with user info
+    public PublicMachineResponse(MachineInfo machine, UserInfo user, List<ProductInfo> products) {
+        this.machine = machine;
+        this.user = user;
+        this.products = products;
+    }
+    
+    // Getters and Setters
     public MachineInfo getMachine() {
         return machine;
     }
     
     public void setMachine(MachineInfo machine) {
         this.machine = machine;
+    }
+    
+    public UserInfo getUser() {
+        return user;
+    }
+    
+    public void setUser(UserInfo user) {
+        this.user = user;
     }
     
     public List<ProductInfo> getProducts() {
@@ -64,6 +82,55 @@ public class PublicMachineResponse {
         
         public void setStatus(Integer status) {
             this.status = status;
+        }
+    }
+    
+    public static class UserInfo {
+        private String sessionId;
+        private String name;
+        private String email;
+        private String mobile;
+        
+        public UserInfo() {}
+        
+        public UserInfo(String sessionId, String name, String email, String mobile) {
+            this.sessionId = sessionId;
+            this.name = name;
+            this.email = email;
+            this.mobile = mobile;
+        }
+        
+        // Getters and Setters
+        public String getSessionId() {
+            return sessionId;
+        }
+        
+        public void setSessionId(String sessionId) {
+            this.sessionId = sessionId;
+        }
+        
+        public String getName() {
+            return name;
+        }
+        
+        public void setName(String name) {
+            this.name = name;
+        }
+        
+        public String getEmail() {
+            return email;
+        }
+        
+        public void setEmail(String email) {
+            this.email = email;
+        }
+        
+        public String getMobile() {
+            return mobile;
+        }
+        
+        public void setMobile(String mobile) {
+            this.mobile = mobile;
         }
     }
     

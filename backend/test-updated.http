@@ -1,0 +1,80 @@
+### Updated Test Script for Device-Based User Flow (No Expiry, No Machine Binding)
+
+### 1. Register Temporary User with Device ID
+POST http://localhost:8080/api/v1/temp-user/register
+Content-Type: application/json
+
+{
+  "name": "John Doe",
+  "email": "john.doe@example.com",
+  "mobile": "9876543210",
+  "deviceId": "device-abc-123"
+}
+
+### 2. Try Registering Same User Again (Should return existing session)
+POST http://localhost:8080/api/v1/temp-user/register
+Content-Type: application/json
+
+{
+  "name": "John Doe",
+  "email": "john.doe@example.com",
+  "mobile": "9876543210",
+  "deviceId": "device-abc-123"
+}
+
+### 3. Try Registering Same Email with Different Device (Should return existing session)
+POST http://localhost:8080/api/v1/temp-user/register
+Content-Type: application/json
+
+{
+  "name": "John Doe",
+  "email": "john.doe@example.com",
+  "mobile": "9876543210",
+  "deviceId": "device-xyz-789"
+}
+
+### 4. Register Different User with Different Device
+POST http://localhost:8080/api/v1/temp-user/register
+Content-Type: application/json
+
+{
+  "name": "Jane Smith",
+  "email": "jane.smith@example.com",
+  "mobile": "9123456789",
+  "deviceId": "device-def-456"
+}
+
+### 5. Validate Session (Should work - no expiry)
+GET http://localhost:8080/api/v1/temp-user/validate/a1b2c3d4e5f6g7h8i9j0
+
+### 6. Get User by Device ID
+GET http://localhost:8080/api/v1/temp-user/device/device-abc-123
+
+### 7. Access Machine ABC123 with John's Session (Cross-machine access allowed)
+GET http://localhost:8080/api/v1/machines/public/ABC123/with-session/a1b2c3d4e5f6g7h8i9j0
+
+### 8. Access Machine XYZ999 with John's Session (Cross-machine access allowed)
+GET http://localhost:8080/api/v1/machines/public/XYZ999/with-session/a1b2c3d4e5f6g7h8i9j0
+
+### 9. Access Machine ABC123 with Jane's Session (Cross-machine access allowed)
+GET http://localhost:8080/api/v1/machines/public/ABC123/with-session/b2c3d4e5f6g7h8i9j0k1
+
+### 10. Try Invalid Session (Should return 400)
+GET http://localhost:8080/api/v1/machines/public/ABC123/with-session/invalid-session
+
+### 11. Legacy Machine Access (Still works without session)
+GET http://localhost:8080/api/v1/machines/public/ABC123
+
+### 12. Get User by Non-existent Device (Should return 404)
+GET http://localhost:8080/api/v1/temp-user/device/nonexistent-device
+
+### 13. Register User with Missing Required Fields (Should return 400)
+POST http://localhost:8080/api/v1/temp-user/register
+Content-Type: application/json
+
+{
+  "name": "",
+  "email": "invalid-email",
+  "mobile": "123",
+  "deviceId": ""
+}
