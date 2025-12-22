@@ -1,22 +1,59 @@
 <div class="profile-page">
   <div class="card">
+
     <!-- Settings Icon -->
     <i class="pi pi-cog settings-icon"></i>
 
-    <!-- Title -->
-    <h2>Welcome</h2>
-    <p>Please login to continue</p>
+    <!-- ================================= -->
+    <!-- PROFILE VIEW (AFTER LOGIN / SIGNUP) -->
+    <!-- ================================= -->
+    <div class="auth-page profile-view" *ngIf="showProfileView">
 
-    <!-- Login Button (ADD click ONLY) -->
-    <button
-      pButton
-      label="Login"
-      icon="pi pi-sign-in"
-      (click)="showLogin()">
-    </button>
+      <!-- 🔹 ADDED: Profile Avatar -->
+      <div class="profile-avatar">
+        <i class="pi pi-user"></i>
+      </div>
+
+      <h1 class="auth-title">My Profile</h1>
+
+      <p class="auth-sub">
+        <strong>Name:</strong><br />
+        {{ profileData?.username }}
+      </p>
+
+      <p class="auth-sub">
+        <strong>Mobile:</strong><br />
+        {{ profileData?.mobile }}
+      </p>
+
+      <p class="auth-sub">
+        <strong>Email:</strong><br />
+        {{ profileData?.email }}
+      </p>
+
+      <button class="auth-btn outline" (click)="logout()">
+        Logout
+      </button>
+
+    </div>
 
     <!-- =============================== -->
-    <!-- STEP 1: CONTINUE (DEFAULT STEP) -->
+    <!-- HEADER (ONLY for continue step) -->
+    <!-- =============================== -->
+    <ng-container *ngIf="showContinueStep">
+      <h2>Welcome</h2>
+      <p>Please login to continue</p>
+
+      <button
+        pButton
+        label="Login"
+        icon="pi pi-sign-in"
+        (click)="showLogin()">
+      </button>
+    </ng-container>
+
+    <!-- =============================== -->
+    <!-- STEP 1: CONTINUE -->
     <!-- =============================== -->
     <div class="auth-page" *ngIf="showContinueStep">
       <h1 class="auth-title">Sign in or create account</h1>
@@ -26,11 +63,10 @@
       </label>
 
       <input
-  type="text"
-  class="auth-input"
-  placeholder=""
-  [(ngModel)]="userIdentifier"
-/>
+        type="text"
+        class="auth-input"
+        [(ngModel)]="userIdentifier"
+      />
 
       <button class="auth-btn" (click)="onContinue()">
         Continue
@@ -42,11 +78,11 @@
     <!-- ======================================= -->
     <div class="auth-page" *ngIf="showPasswordStep">
 
-      <h1 class="auth-title">Sign in</h1>
+      <h1 class="auth-title">Please sign in now</h1>
 
       <p class="auth-sub">
-        {{ identifierDisplay }} <!-- ➕ ADDED -->
-        <span class="change-link" (click)="showLogin()">Change</span> <!-- ➕ ADDED click -->
+        {{ identifierDisplay }}
+        <span class="text-link change-link" (click)="showLogin()">Change</span>
       </p>
 
       <label class="auth-label">
@@ -69,22 +105,20 @@
     </div>
 
     <!-- ======================================= -->
-    <!-- STEP 2B: NEW USER → AMAZON INTRO SCREEN -->
+    <!-- STEP 2B: NEW USER → CREATE ACCOUNT -->
     <!-- ======================================= -->
     <div class="auth-page" *ngIf="showNewUserIntroStep">
-       {{ userIdentifier }}
 
       <h1 class="auth-title">
-        Looks like you are new to Vending Console
+        You are new to Vending Console
       </h1>
 
       <p class="auth-sub">
         {{ identifierDisplay }}
-        <span class="change-link" (click)="showLogin()">Change</span> <!-- ➕ ADDED click -->
+        <span class="text-link change-link" (click)="showLogin()">Change</span>
       </p>
 
       <p class="auth-sub">
-        <!-- ➕ ADDED dynamic sentence WITHOUT removing your text -->
         <ng-container [ngSwitch]="identifierType">
           <span *ngSwitchCase="'phone'">
             Lets create an account using your mobile number
@@ -98,17 +132,22 @@
         </ng-container>
       </p>
 
-      <button class="auth-btn" (click)="goToCreateAccount()"> <!-- ➕ ADDED click -->
+      <button
+        class="auth-btn"
+        (click)="goToCreateAccount()">
         Proceed to create an account
       </button>
 
       <div class="divider"></div>
 
-      <p class="auth-sub">
-        <strong>Already a customer?</strong><br />
+      <p class="auth-sub already-text">
+        <strong>Already a customer?</strong>
+      </p>
+
+      <p class="auth-sub signin-text">
         <span
-          class="change-link"
-          (click)="showLogin()"> <!-- ➕ ADDED click -->
+          class="text-link"
+          (click)="showLogin()">
           Sign in with another email or mobile
         </span>
       </p>
