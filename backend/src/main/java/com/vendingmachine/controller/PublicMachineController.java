@@ -31,29 +31,28 @@ public class PublicMachineController {
         this.tempUserRepository = tempUserRepository;
     }
     
-    @GetMapping("/public/{secretCode}")
-    public ResponseEntity<PublicMachineResponse> getPublicMachine(@PathVariable String secretCode) {
-        return vendingMachineRepository.findBySecretCode(secretCode)
+    @GetMapping("/public/{serialNumber}")
+    public ResponseEntity<PublicMachineResponse> getPublicMachine(@PathVariable String serialNumber) {
+        return vendingMachineRepository.findBySerialNumber(serialNumber)
                 .map(machine -> {
-                    List<MachineSlot> availableSlots = machineSlotRepository.findAvailableSlotsByMachineSecretCode(secretCode);
+                    List<MachineSlot> availableSlots = machineSlotRepository.findByVendingMachineId(machine.getId());
                     
                     PublicMachineResponse.MachineInfo machineInfo = new PublicMachineResponse.MachineInfo(
-                            machine.getSecretCode(),
-                            machine.getLocation(),
+                            machine.getSerialNumber(),
+                            "Machine Location", // Placeholder since location field was removed
                             machine.getStatus()
                     );
                     
                     List<PublicMachineResponse.ProductInfo> products = availableSlots.stream()
                             .map(slot -> {
-                                Product product = slot.getProduct();
                                 return new PublicMachineResponse.ProductInfo(
-                                    slot.getId() != null ? slot.getId().intValue() : null,
-                                    product != null ? product.getId() : null,
-                                    product != null ? product.getName() : "Unknown Product",
-                                    slot.getPrice(),
-                                    slot.getQuantity(),
-                                    product != null ? product.getImageUrl() : null,
-                                    product != null ? product.getDescription() : null
+                                    slot.getId(),
+                                    null, // No product relationship
+                                    "Slot " + slot.getSlotNumber(),
+                                    null, // Price moved to separate table
+                                    null, // Quantity moved to inventory table
+                                    null, // No product image
+                                    "Slot capacity: " + slot.getMaxCapacity()
                                 );
                             })
                             .collect(Collectors.toList());
@@ -63,9 +62,9 @@ public class PublicMachineController {
                 .orElse(ResponseEntity.notFound().build());
     }
     
-    @GetMapping("/public/{secretCode}/with-session/{sessionId}")
+    @GetMapping("/public/{serialNumber}/with-session/{sessionId}")
     public ResponseEntity<PublicMachineResponse> getPublicMachineWithSession(
-            @PathVariable String secretCode, 
+            @PathVariable String serialNumber, 
             @PathVariable String sessionId) {
         
         // Validate session (no expiry check)
@@ -77,13 +76,13 @@ public class PublicMachineController {
         
         // No machine binding check - user can access any machine
         
-        return vendingMachineRepository.findBySecretCode(secretCode)
+        return vendingMachineRepository.findBySerialNumber(serialNumber)
                 .map(machine -> {
-                    List<MachineSlot> availableSlots = machineSlotRepository.findAvailableSlotsByMachineSecretCode(secretCode);
+                    List<MachineSlot> availableSlots = machineSlotRepository.findByVendingMachineId(machine.getId());
                     
                     PublicMachineResponse.MachineInfo machineInfo = new PublicMachineResponse.MachineInfo(
-                            machine.getSecretCode(),
-                            machine.getLocation(),
+                            machine.getSerialNumber(),
+                            "Machine Location", // Placeholder since location field was removed
                             machine.getStatus()
                     );
                     
@@ -96,15 +95,14 @@ public class PublicMachineController {
                     
                     List<PublicMachineResponse.ProductInfo> products = availableSlots.stream()
                             .map(slot -> {
-                                Product product = slot.getProduct();
                                 return new PublicMachineResponse.ProductInfo(
-                                    slot.getId() != null ? slot.getId().intValue() : null,
-                                    product != null ? product.getId() : null,
-                                    product != null ? product.getName() : "Unknown Product",
-                                    slot.getPrice(),
-                                    slot.getQuantity(),
-                                    product != null ? product.getImageUrl() : null,
-                                    product != null ? product.getDescription() : null
+                                    slot.getId(),
+                                    null, // No product relationship
+                                    "Slot " + slot.getSlotNumber(),
+                                    null, // Price moved to separate table
+                                    null, // Quantity moved to inventory table
+                                    null, // No product image
+                                    "Slot capacity: " + slot.getMaxCapacity()
                                 );
                             })
                             .collect(Collectors.toList());

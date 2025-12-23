@@ -9,17 +9,14 @@ public class VendingMachine {
     
     @Id
     @GeneratedValue(strategy = GenerationType.IDENTITY)
-    @Column(name = "mch_id", columnDefinition = "BIGINT")
-    private Long id;
+    @Column(name = "mch_id")
+    private Integer id;
     
-    @Column(name = "mch_scrt", nullable = false, unique = true, length = 6)
-    private String secretCode;
+    @Column(name = "mch_serial_number", nullable = false, unique = true, length = 128)
+    private String serialNumber;
     
-    @Column(name = "mch_location", nullable = false)
-    private String location;
-    
-    @Column(name = "mch_qr_image_url", length = 500)
-    private String qrImageUrl;
+    @Column(name = "mch_org_id", nullable = false)
+    private Integer organizationId;
     
     @Column(name = "mch_status")
     private Integer status;
@@ -30,43 +27,57 @@ public class VendingMachine {
     @Column(name = "mch_last_maintained")
     private LocalDateTime lastMaintained;
     
-    public VendingMachine() {}
+    @Column(name = "mch_created_at", updatable = false)
+    private LocalDateTime createdAt;
     
-    public VendingMachine(String secretCode, String location) {
-        this.secretCode = secretCode;
-        this.location = location;
+    @Column(name = "mch_updated_on")
+    private LocalDateTime updatedAt;
+    
+    @Column(name = "mch_timestamp")
+    private LocalDateTime timestamp;
+    
+    @PrePersist
+    protected void onCreate() {
+        createdAt = LocalDateTime.now();
+        updatedAt = LocalDateTime.now();
+        timestamp = LocalDateTime.now();
     }
     
-    public Long getId() {
+    @PreUpdate
+    protected void onUpdate() {
+        updatedAt = LocalDateTime.now();
+        timestamp = LocalDateTime.now();
+    }
+    
+    public VendingMachine() {}
+    
+    public VendingMachine(String serialNumber, Integer organizationId) {
+        this.serialNumber = serialNumber;
+        this.organizationId = organizationId;
+    }
+    
+    public Integer getId() {
         return id;
     }
     
-    public void setId(Long id) {
+    public void setId(Integer id) {
         this.id = id;
     }
     
-    public String getSecretCode() {
-        return secretCode;
+    public String getSerialNumber() {
+        return serialNumber;
     }
     
-    public void setSecretCode(String secretCode) {
-        this.secretCode = secretCode;
+    public void setSerialNumber(String serialNumber) {
+        this.serialNumber = serialNumber;
     }
     
-    public String getLocation() {
-        return location;
+    public Integer getOrganizationId() {
+        return organizationId;
     }
     
-    public void setLocation(String location) {
-        this.location = location;
-    }
-    
-    public String getQrImageUrl() {
-        return qrImageUrl;
-    }
-    
-    public void setQrImageUrl(String qrImageUrl) {
-        this.qrImageUrl = qrImageUrl;
+    public void setOrganizationId(Integer organizationId) {
+        this.organizationId = organizationId;
     }
     
     public Integer getStatus() {
@@ -91,5 +102,29 @@ public class VendingMachine {
     
     public void setLastMaintained(LocalDateTime lastMaintained) {
         this.lastMaintained = lastMaintained;
+    }
+    
+    public LocalDateTime getCreatedAt() {
+        return createdAt;
+    }
+    
+    public void setCreatedAt(LocalDateTime createdAt) {
+        this.createdAt = createdAt;
+    }
+    
+    public LocalDateTime getUpdatedAt() {
+        return updatedAt;
+    }
+    
+    public void setUpdatedAt(LocalDateTime updatedAt) {
+        this.updatedAt = updatedAt;
+    }
+    
+    public LocalDateTime getTimestamp() {
+        return timestamp;
+    }
+    
+    public void setTimestamp(LocalDateTime timestamp) {
+        this.timestamp = timestamp;
     }
 }

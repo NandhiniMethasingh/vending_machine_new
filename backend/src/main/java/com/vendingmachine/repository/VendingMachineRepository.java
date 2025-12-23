@@ -8,5 +8,5 @@ import java.util.Optional;
 
 @Repository
 public interface VendingMachineRepository extends JpaRepository<VendingMachine, Integer> {
-    Optional<VendingMachine> findBySecretCode(String secretCode);
+    Optional<VendingMachine> findBySerialNumber(String serialNumber);
 }

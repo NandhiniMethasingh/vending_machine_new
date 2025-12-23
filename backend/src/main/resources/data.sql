@@ -1,4 +1,7 @@
---1. tb_code_list
+-- Consolidated Seed Data for Vending Machine System
+-- Includes all data from data.sql plus payment enhancement codes
+
+-- 1. tb_code_list
 
 INSERT INTO tb_code_list (cl_id, cl_group, cl_label, cl_status) VALUES
 (1, 'loc_name', 'CHENNAI', 1),
@@ -18,7 +21,7 @@ INSERT INTO tb_code_list (cl_id, cl_group, cl_label, cl_status) VALUES
 (15, 'user_status', 'INACTIVE', 1),
 (16, 'mch_status', 'ACTIVE', 1),
 (17, 'mch_status', 'INACTIVE', 1),
-(18, 'mch_status', 'MAINTENANCE', 1)
+(18, 'mch_status', 'MAINTENANCE', 1),
 (19, 'item_category', 'BEVERAGES', 1),
 (20, 'item_category', 'DRINK', 1),
 (21, 'item_category', 'CHIPS', 1),
@@ -56,9 +59,16 @@ INSERT INTO tb_code_list (cl_id, cl_group, cl_label, cl_status) VALUES
 (53, 'pay_status', 'REFUNDED', 1),
 (54, 'pay_payment_mode', 'UPI', 1),
 (55, 'pay_payment_mode', 'NETBANKING', 1),
-(56, 'pay_payment_mode', 'CARD', 1);
+(56, 'pay_payment_mode', 'CARD', 1),
+-- Additional payment status codes from enhancements
+(57, 'pay_status', 'CREATED', 1),
+(58, 'pay_status', 'INITIATED', 1),
+(59, 'pay_status', 'TIMEOUT', 1),
+(60, 'pay_reservation_status', 'RESERVED', 1),
+(61, 'pay_reservation_status', 'RELEASED', 1),
+(62, 'pay_reservation_status', 'CONFIRMED', 1);
 
---2. tb_location_master
+-- 2. tb_location_master
 
 INSERT INTO tb_location_master (
   loc_id,
@@ -87,7 +97,7 @@ INSERT INTO tb_location_master (
   '2025-01-02 11:30:00'
 );
 
---3. tb_organization
+-- 3. tb_organization
 
 INSERT INTO tb_organization (
   org_id,
@@ -120,7 +130,7 @@ INSERT INTO tb_organization (
   '2025-01-02 10:30:00'
 );
 
---4. tb_person_master
+-- 4. tb_person_master
 
 INSERT INTO tb_person_master (
   person_id,
@@ -225,7 +235,7 @@ INSERT INTO tb_person_master (
   '2025-01-06 10:30:00'
 );
 
---5. tb_department
+-- 5. tb_department
 
 INSERT INTO tb_department (
   dept_id,
@@ -270,7 +280,7 @@ INSERT INTO tb_department (
   '2025-01-11 10:30:00'
 );
 
---6. tb_employee_master
+-- 6. tb_employee_master
 
 INSERT INTO tb_employee_master (
   emp_id,
@@ -327,7 +337,7 @@ INSERT INTO tb_employee_master (
   '2025-01-16 10:30:00'
 );
 
---7.  tb_customer_master
+-- 7.  tb_customer_master
 
 INSERT INTO tb_customer_master (
   cus_id,
@@ -368,7 +378,7 @@ INSERT INTO tb_customer_master (
   '2025-01-21 10:45:00'
 );
 
---8.  tb_user
+-- 8.  tb_user
 
 INSERT INTO tb_user (
   user_id,
@@ -421,7 +431,7 @@ INSERT INTO tb_user (
   '2025-01-26 10:30:00'
 );
 
---9. tb_vending_machines
+-- 9. tb_vending_machines
 
 INSERT INTO tb_vending_machines (
   mch_id,
@@ -466,7 +476,7 @@ INSERT INTO tb_vending_machines (
   '2025-01-27 16:45:00'
 );
 
---10. tb_vm_location 
+-- 10. tb_vm_location 
 
 INSERT INTO tb_vm_location (
   vm_loc_id,
@@ -511,7 +521,7 @@ INSERT INTO tb_vm_location (
   '2025-01-18 10:00:00'
 );
 
---11. tb_items
+-- 11. tb_items
 
 INSERT INTO tb_items (
   item_id,
@@ -564,7 +574,7 @@ INSERT INTO tb_items (
   '2025-02-01 09:30:00'
 );
 
---12. tb_rate_card_master
+-- 12. tb_rate_card_master
 
 INSERT INTO tb_rate_card_master (
   rcm_id,
@@ -617,7 +627,7 @@ INSERT INTO tb_rate_card_master (
   '2025-02-01 10:30:00'
 );
 
---13. tb_machine_slots
+-- 13. tb_machine_slots
 
 INSERT INTO tb_machine_slots (
   slt_id,
@@ -658,7 +668,7 @@ INSERT INTO tb_machine_slots (
   '2025-02-05 10:00:00'
 );
 
---14. tb_vm_inventory_master
+-- 14. tb_vm_inventory_master
 
 INSERT INTO tb_vm_inventory_master (
   vmi_id,
@@ -707,7 +717,7 @@ INSERT INTO tb_vm_inventory_master (
   '2025-02-06 11:00:00'
 );
 
---15. tb_cart
+-- 15. tb_cart
 
 INSERT INTO tb_cart (
   crt_id,
@@ -752,7 +762,7 @@ INSERT INTO tb_cart (
   '2025-02-07 10:20:00'
 );
 
---16. tb_cart_items
+-- 16. tb_cart_items
 
 INSERT INTO tb_cart_items (
   cit_id,
@@ -801,7 +811,7 @@ INSERT INTO tb_cart_items (
   '2025-02-07 10:21:00'
 );
 
---17.  tb_orders
+-- 17.  tb_orders
 
 INSERT INTO tb_orders (
   ord_id,
@@ -858,7 +868,7 @@ INSERT INTO tb_orders (
   '2025-02-07 10:32:00'
 );
 
---18. tb_order_items
+-- 18. tb_order_items
 
 INSERT INTO tb_order_items (
   oit_id,
@@ -911,7 +921,7 @@ INSERT INTO tb_order_items (
   '2025-02-07 10:33:00'
 );
 
---19. tb_dispense_logs
+-- 19. tb_dispense_logs
 
 INSERT INTO tb_dispense_logs (
   dsp_id,
@@ -956,7 +966,7 @@ INSERT INTO tb_dispense_logs (
   '2025-02-07 10:36:30'
 );
 
---20. tb_maintenance_logs
+-- 20. tb_maintenance_logs
 
 INSERT INTO tb_maintenance_logs (
   log_id,
@@ -997,7 +1007,7 @@ INSERT INTO tb_maintenance_logs (
   '2025-02-08 12:15:00'
 );
 
---21. tb_payments
+-- 21. tb_payments
 
 INSERT INTO tb_payments (
   pay_id,
