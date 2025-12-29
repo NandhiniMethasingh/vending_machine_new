@@ -34,9 +34,9 @@ public class DataInitializer {
         if (vendingMachineRepository.count() == 0) {
             // Create a vending machine
             VendingMachine machine = new VendingMachine();
-            machine.setSecretCode("ABC123");
-            machine.setLocation("Lobby - First Floor");
-            machine.setStatus(1); // Assuming 1 means active
+            machine.setSerialNumber("VM-CHN-001");
+            machine.setOrganizationId(1);
+            machine.setStatus(16); // ACTIVE status from code_list
             vendingMachineRepository.save(machine);
 
             // Create some products
@@ -49,20 +49,18 @@ public class DataInitializer {
             productRepository.save(product3);
 
             // Create machine slots
-            createMachineSlot(machine, product1, 1, 10, new BigDecimal("1.50"));
-            createMachineSlot(machine, product2, 2, 15, new BigDecimal("1.00"));
-            createMachineSlot(machine, product3, 3, 20, new BigDecimal("1.25"));
+            createMachineSlot(machine, 1, 10);
+            createMachineSlot(machine, 2, 15);
+            createMachineSlot(machine, 3, 20);
         }
     }
 
-    private void createMachineSlot(VendingMachine machine, Product product, int slotNumber, int quantity, BigDecimal price) {
+    private void createMachineSlot(VendingMachine machine, int slotNumber, int maxCapacity) {
         MachineSlot slot = new MachineSlot();
-        slot.setMachine(machine);
-        slot.setProduct(product);
+        slot.setVendingMachine(machine);
         slot.setSlotNumber(slotNumber);
-        slot.setQuantity(quantity);
-        slot.setMaxCapacity(20);
-        slot.setPrice(price);
+        slot.setMaxCapacity(maxCapacity);
+        slot.setRotations(0);
         machineSlotRepository.save(slot);
     }
 }

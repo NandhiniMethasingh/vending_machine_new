@@ -1,6 +1,7 @@
--- Updated DB schema
+-- Database Schema for Vending Machine System
+-- Includes all tables from schema.sql, payment enhancements, and temp users
 
-1. tb_code_list
+-- 1. tb_code_list 
 CREATE TABLE tb_code_list (
   cl_id INT AUTO_INCREMENT PRIMARY KEY,
   cl_group VARCHAR(255),
@@ -11,7 +12,7 @@ CREATE TABLE tb_code_list (
   cl_timestamp TIMESTAMP DEFAULT CURRENT_TIMESTAMP
 ) ENGINE=InnoDB;
 
-2. tb_location_master
+-- 2. tb_location_master
 CREATE TABLE tb_location_master (
   loc_id INT AUTO_INCREMENT PRIMARY KEY,
   loc_name INT NOT NULL,
@@ -21,7 +22,7 @@ CREATE TABLE tb_location_master (
   FOREIGN KEY (loc_name) REFERENCES tb_code_list(cl_id)
 ) ENGINE=InnoDB;
 
-3.tb_organization
+-- 3. tb_organization
 CREATE TABLE tb_organization (
   org_id INT AUTO_INCREMENT PRIMARY KEY,
   org_name VARCHAR(255),
@@ -32,7 +33,7 @@ CREATE TABLE tb_organization (
   FOREIGN KEY (org_loc_id) REFERENCES tb_location_master(loc_id)
 ) ENGINE=InnoDB;
 
-4. tb_person_master
+-- 4. tb_person_master
 CREATE TABLE tb_person_master (
   person_id INT AUTO_INCREMENT PRIMARY KEY,
   person_type INT NOT NULL,
@@ -65,8 +66,7 @@ CREATE TABLE tb_person_master (
   FOREIGN KEY (person_org_id) REFERENCES tb_organization(org_id)   
 ) ENGINE=InnoDB;
 
-
-5. tb_department
+-- 5. tb_department
 CREATE TABLE tb_department (
   dept_id INT AUTO_INCREMENT PRIMARY KEY,
   dept_name VARCHAR(255),
@@ -81,10 +81,7 @@ CREATE TABLE tb_department (
   FOREIGN KEY (dept_org_id) REFERENCES tb_organization(org_id)
 ) ENGINE=InnoDB;
 
-6. tb_employee_master
-
-Employee ID is alphanumeric
-
+-- 6. tb_employee_master
 CREATE TABLE tb_employee_master (
   emp_id VARCHAR(30) PRIMARY KEY,
   emp_person_id INT NOT NULL,
@@ -102,10 +99,7 @@ CREATE TABLE tb_employee_master (
   FOREIGN KEY (emp_type) REFERENCES tb_code_list(cl_id)
 ) ENGINE=InnoDB;
 
-7.  tb_customer_master
-
-Customer user ID is alphanumeric + password added
-
+-- 7. tb_customer_master
 CREATE TABLE tb_customer_master (
   cus_id VARCHAR(30) PRIMARY KEY,
   cus_person_id INT NOT NULL,
@@ -118,10 +112,7 @@ CREATE TABLE tb_customer_master (
   FOREIGN KEY (cus_person_id) REFERENCES tb_person_master(person_id)
 ) ENGINE=InnoDB;
 
-8.  tb_user
-
-Password must be encrypted (stored as hash)
-
+-- 8. tb_user
 CREATE TABLE tb_user (
   user_id INT AUTO_INCREMENT PRIMARY KEY,
   user_person_id INT NOT NULL,
@@ -139,7 +130,7 @@ CREATE TABLE tb_user (
   FOREIGN KEY (user_status) REFERENCES tb_code_list(cl_id)
 ) ENGINE=InnoDB;
 
-9. tb_vending_machines
+-- 9. tb_vending_machines
 CREATE TABLE tb_vending_machines (
   mch_id INT AUTO_INCREMENT PRIMARY KEY,
   mch_serial_number VARCHAR(128) UNIQUE NOT NULL,
@@ -155,7 +146,7 @@ CREATE TABLE tb_vending_machines (
   FOREIGN KEY (mch_status) REFERENCES tb_code_list(cl_id)  
 ) ENGINE=InnoDB;
 
-10. tb_vm_location 
+-- 10. tb_vm_location 
 CREATE TABLE tb_vm_location (
   vm_loc_id INT AUTO_INCREMENT PRIMARY KEY,
   vm_mch_id INT NOT NULL,
@@ -170,7 +161,7 @@ CREATE TABLE tb_vm_location (
   FOREIGN KEY (vm_loc_id_ref) REFERENCES tb_location_master(loc_id)
 ) ENGINE=InnoDB;
 
-11. tb_items
+-- 11. tb_items
 CREATE TABLE tb_items (
   item_id INT AUTO_INCREMENT PRIMARY KEY,
   item_name VARCHAR(255),
@@ -189,8 +180,7 @@ CREATE TABLE tb_items (
   FOREIGN KEY (item_category) REFERENCES tb_code_list(cl_id)
 ) ENGINE=InnoDB;
 
-
-12. tb_rate_card_master
+-- 12. tb_rate_card_master
 CREATE TABLE tb_rate_card_master (
   rcm_id INT AUTO_INCREMENT PRIMARY KEY,
   rcm_person_id INT NOT NULL,
@@ -213,8 +203,7 @@ CREATE TABLE tb_rate_card_master (
   FOREIGN KEY (rcm_loc_id) REFERENCES tb_location_master(loc_id)   
 ) ENGINE=InnoDB;
 
-
-13. tb_machine_slots
+-- 13. tb_machine_slots
 CREATE TABLE tb_machine_slots (
   slt_id INT AUTO_INCREMENT PRIMARY KEY,
   slt_vending_machine_id INT NOT NULL,
@@ -227,7 +216,7 @@ CREATE TABLE tb_machine_slots (
   FOREIGN KEY (slt_vending_machine_id) REFERENCES tb_vending_machines(mch_id)
 ) ENGINE=InnoDB;
 
-14. tb_vm_inventory_master
+-- 14. tb_vm_inventory_master
 CREATE TABLE tb_vm_inventory_master (
   vmi_id INT AUTO_INCREMENT PRIMARY KEY,
 
@@ -250,7 +239,7 @@ CREATE TABLE tb_vm_inventory_master (
     REFERENCES tb_vending_machines(mch_id)
 ) ENGINE=InnoDB;
 
-15. tb_cart
+-- 15. tb_cart
 CREATE TABLE tb_cart (
   crt_id INT AUTO_INCREMENT PRIMARY KEY,
   crt_user_id INT NOT NULL,
@@ -266,7 +255,7 @@ CREATE TABLE tb_cart (
   FOREIGN KEY (crt_status) REFERENCES tb_code_list(cl_id)
 ) ENGINE=InnoDB;
 
-16. tb_cart_items
+-- 16. tb_cart_items
 CREATE TABLE tb_cart_items (
   cit_id INT AUTO_INCREMENT PRIMARY KEY,
   cit_cart_id INT NOT NULL,
@@ -284,7 +273,8 @@ CREATE TABLE tb_cart_items (
   FOREIGN KEY (cit_cart_id) REFERENCES tb_cart(crt_id),
   FOREIGN KEY (cit_item_id) REFERENCES tb_items(item_id)
 ) ENGINE=InnoDB;
-17.  tb_orders
+
+-- 17. tb_orders
 CREATE TABLE tb_orders (
   ord_id INT AUTO_INCREMENT PRIMARY KEY,
   ord_user_id INT NOT NULL,
@@ -304,7 +294,7 @@ CREATE TABLE tb_orders (
   FOREIGN KEY (ord_status) REFERENCES tb_code_list(cl_id)
 ) ENGINE=InnoDB;
 
-18. tb_order_items
+-- 18. tb_order_items
 CREATE TABLE tb_order_items (
   oit_id INT AUTO_INCREMENT PRIMARY KEY,
   oit_order_id INT NOT NULL,
@@ -322,7 +312,7 @@ CREATE TABLE tb_order_items (
   FOREIGN KEY (oit_item_status) REFERENCES tb_code_list(cl_id)
 ) ENGINE=InnoDB;
 
-19. tb_dispense_logs
+-- 19. tb_dispense_logs
 CREATE TABLE tb_dispense_logs (
   dsp_id INT AUTO_INCREMENT PRIMARY KEY,
   dsp_order_id INT,
@@ -338,7 +328,7 @@ CREATE TABLE tb_dispense_logs (
   FOREIGN KEY (dsp_status) REFERENCES tb_code_list(cl_id)
 ) ENGINE=InnoDB;
 
-20. tb_maintenance_logs
+-- 20. tb_maintenance_logs
 CREATE TABLE tb_maintenance_logs (
   log_id INT AUTO_INCREMENT PRIMARY KEY,
   log_machine_id INT,
@@ -353,7 +343,7 @@ CREATE TABLE tb_maintenance_logs (
   FOREIGN KEY (log_status) REFERENCES tb_code_list(cl_id)
 ) ENGINE=InnoDB;
 
-21. tb_payments
+-- 21. tb_payments (Enhanced with payment features)
 CREATE TABLE tb_payments (
   pay_id INT AUTO_INCREMENT PRIMARY KEY,
   pay_user_id INT,
@@ -364,14 +354,88 @@ CREATE TABLE tb_payments (
   pay_payment_mode INT,
   pay_transaction_reference VARCHAR(255),
   pay_remarks TEXT,
+  
+  -- Payment enhancement fields
+  pay_idempotency_key VARCHAR(255) UNIQUE,
+  pay_gateway_payment_id VARCHAR(255),
+  pay_gateway_response TEXT,
+  pay_failure_reason TEXT,
+  pay_refund_amount DECIMAL(10,2) DEFAULT 0.00,
+  pay_refund_reference VARCHAR(255),
+  pay_retry_count INT DEFAULT 0,
+  pay_next_retry_at DATETIME,
+  pay_reservation_id VARCHAR(255),
+  pay_reservation_status INT DEFAULT 0,
+  pay_initiated_at DATETIME,
+  pay_completed_at DATETIME,
+  pay_last_verified_at DATETIME,
+  
   pay_created_at DATETIME DEFAULT CURRENT_TIMESTAMP,
   pay_updated_on DATETIME DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
   pay_timestamp TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
+  
   FOREIGN KEY (pay_user_id) REFERENCES tb_user(user_id),
   FOREIGN KEY (pay_machine_id) REFERENCES tb_vending_machines(mch_id),
   FOREIGN KEY (pay_order_id) REFERENCES tb_orders(ord_id),
   FOREIGN KEY (pay_status) REFERENCES tb_code_list(cl_id),
-  FOREIGN KEY (pay_payment_mode) REFERENCES tb_code_list(cl_id)
+  FOREIGN KEY (pay_payment_mode) REFERENCES tb_code_list(cl_id),
+  
+  -- Indexes for performance
+  INDEX idx_pay_idempotency_key (pay_idempotency_key),
+  INDEX idx_pay_gateway_payment_id (pay_gateway_payment_id),
+  INDEX idx_pay_status_retry (pay_status, pay_next_retry_at),
+  INDEX idx_pay_reservation (pay_reservation_id, pay_reservation_status)
 ) ENGINE=InnoDB;
 
+-- 22. tb_temp_users (Temporary Users Table for Vending Machine Access)
+CREATE TABLE tb_temp_users (
+  temp_id BIGINT AUTO_INCREMENT PRIMARY KEY,
+  temp_session_id VARCHAR(64) NOT NULL UNIQUE,
+  temp_name VARCHAR(100) NOT NULL,
+  temp_email VARCHAR(255),
+  temp_mobile VARCHAR(10),
+  temp_device_id VARCHAR(64),
+  temp_created_at DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
+  
+  INDEX idx_session_id (temp_session_id),
+  INDEX idx_device_id (temp_device_id),
+  INDEX idx_email (temp_email)
+) ENGINE=InnoDB;
 
+-- 23. tb_inventory_reservations (Inventory reservation tracking)
+CREATE TABLE tb_inventory_reservations (
+  ir_id INT AUTO_INCREMENT PRIMARY KEY,
+  ir_reservation_id VARCHAR(255) UNIQUE NOT NULL,
+  ir_order_id INT,
+  ir_slot_id INT NOT NULL,
+  ir_reserved_quantity INT NOT NULL,
+  ir_status INT DEFAULT 1, -- RESERVED
+  ir_created_at DATETIME DEFAULT CURRENT_TIMESTAMP,
+  ir_expires_at DATETIME,
+  ir_confirmed_at DATETIME,
+  ir_released_at DATETIME,
+  FOREIGN KEY (ir_order_id) REFERENCES tb_orders(ord_id),
+  FOREIGN KEY (ir_slot_id) REFERENCES tb_machine_slots(slt_id),
+  FOREIGN KEY (ir_status) REFERENCES tb_code_list(cl_id),
+  INDEX idx_ir_reservation_id (ir_reservation_id),
+  INDEX idx_ir_order_id (ir_order_id),
+  INDEX idx_ir_status_expires (ir_status, ir_expires_at)
+) ENGINE=InnoDB;
+
+-- 24. tb_payment_audit_log (Payment audit log table)
+CREATE TABLE tb_payment_audit_log (
+  pal_id INT AUTO_INCREMENT PRIMARY KEY,
+  pal_payment_id INT NOT NULL,
+  pal_action VARCHAR(50) NOT NULL,
+  pal_old_status INT,
+  pal_new_status INT,
+  pal_reason TEXT,
+  pal_gateway_response TEXT,
+  pal_created_at DATETIME DEFAULT CURRENT_TIMESTAMP,
+  FOREIGN KEY (pal_payment_id) REFERENCES tb_payments(pay_id),
+  FOREIGN KEY (pal_old_status) REFERENCES tb_code_list(cl_id),
+  FOREIGN KEY (pal_new_status) REFERENCES tb_code_list(cl_id),
+  INDEX idx_pal_payment_id (pal_payment_id),
+  INDEX idx_pal_action (pal_action),
+  INDEX idx_pal_created_at (pal_created_at)
+) ENGINE=InnoDB;
