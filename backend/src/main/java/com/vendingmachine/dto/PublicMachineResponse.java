@@ -135,39 +135,37 @@ public class PublicMachineResponse {
     }
     
     public static class ProductInfo {
-        private Integer slot;
-        private Long productId;
+        private String slotId;
+        private String productId;
         private String name;
         private java.math.BigDecimal price;
         private Integer stock;
         private String image;
-        private String description;
         
         public ProductInfo() {}
         
-        public ProductInfo(Integer slot, Long productId, String name, java.math.BigDecimal price, Integer stock, String image, String description) {
-            this.slot = slot;
+        public ProductInfo(String slotId, String productId, String name, java.math.BigDecimal price, Integer stock, String image) {
+            this.slotId = slotId;
             this.productId = productId;
             this.name = name;
             this.price = price;
             this.stock = stock;
             this.image = image;
-            this.description = description;
         }
         
-        public Integer getSlot() {
-            return slot;
+        public String getSlotId() {
+            return slotId;
         }
         
-        public void setSlot(Integer slot) {
-            this.slot = slot;
+        public void setSlotId(String slotId) {
+            this.slotId = slotId;
         }
         
-        public Long getProductId() {
+        public String getProductId() {
             return productId;
         }
         
-        public void setProductId(Long productId) {
+        public void setProductId(String productId) {
             this.productId = productId;
         }
         
@@ -201,14 +199,6 @@ public class PublicMachineResponse {
         
         public void setImage(String image) {
             this.image = image;
-        }
-        
-        public String getDescription() {
-            return description;
-        }
-        
-        public void setDescription(String description) {
-            this.description = description;
         }
     }
 }

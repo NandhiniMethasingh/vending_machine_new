@@ -25,6 +25,10 @@ public class MachineSlot {
     @Column(name = "slt_rotations")
     private Integer rotations;
     
+    @ManyToOne(fetch = FetchType.LAZY)
+    @JoinColumn(name = "slt_item_id")
+    private Product item;
+    
     @Column(name = "slt_created_at", updatable = false)
     private LocalDateTime createdAt;
     
@@ -93,6 +97,14 @@ public class MachineSlot {
     
     public void setRotations(Integer rotations) {
         this.rotations = rotations;
+    }
+    
+    public Product getItem() {
+        return item;
+    }
+    
+    public void setItem(Product item) {
+        this.item = item;
     }
     
     public LocalDateTime getCreatedAt() {
