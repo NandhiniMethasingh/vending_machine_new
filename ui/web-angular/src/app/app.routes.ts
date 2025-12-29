@@ -6,34 +6,52 @@ import { AppLayoutComponent } from './layout/layout.component';
 import { CreateAccountComponent } from './create-account/create-account.component';
 import { ProductsComponent } from './products/products.component';
 
+import { inject } from '@angular/core';
+import { Router } from '@angular/router';
+
+import { isOtpVerified } from './app.config';
+
 export const routes: Routes = [
-    
-        {
-    path: 'products',
-    component: ProductsComponent
+
+  // redirect home → dashboard
+  { path: '', redirectTo: 'dashboard', pathMatch: 'full' },
+
+  // guarded vending page
+  {
+    path: 'vending-dashboard',
+    loadComponent: () =>
+      import('./pages/vending-dashboard/vending-dashboard.component')
+        .then(m => m.VendingDashboardComponent),
+
+    canActivate: [
+      () => {
+        if (isOtpVerified()) return true;
+
+        const router = inject(Router);
+        router.navigateByUrl('/');
+        return false;
+      }
+    ]
   },
-      {    
-        path: 'create-account',
-        component: CreateAccountComponent
-      },
-    {path: '',component: AppLayoutComponent,children: [
-      {
-        path: '',
-        redirectTo: 'dashboard',
-        pathMatch: 'full'
-      },
+
+  // NOT GUARDED dashboard inside layout
+  {
+    path: '',
+    component: AppLayoutComponent,
+    children: [
       {
         path: 'dashboard',
         loadComponent: () =>
           import('./pages/vending-dashboard/vending-dashboard.component')
             .then(m => m.VendingDashboardComponent)
-          
-        
-      } ]
-    },
+      }
+    ]
+  },
+
+  { path: 'products', component: ProductsComponent },
+  { path: 'create-account', component: CreateAccountComponent },
   { path: 'profile', component: ProfileComponent },
   { path: 'cart', component: CartComponent },
-  { path: '', redirectTo: 'dashboard', pathMatch: 'full' },
-  { path: 'dashboard', component: VendingDashboardComponent },
+
   { path: '**', redirectTo: 'dashboard' }
 ];

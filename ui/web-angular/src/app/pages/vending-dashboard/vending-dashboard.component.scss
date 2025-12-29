@@ -435,3 +435,151 @@ background: linear-gradient(135deg, #4f46e5, #22c55e);
     padding: 8px 14px;
     font-size: 14px;
   }
+
+
+
+
+// POP-UP-WINDOW ACCESS//
+/* make whole popup surface white and card-like */
+:host ::ng-deep .p-dialog .p-dialog-content,
+:host ::ng-deep .p-dialog .p-dialog-header,
+:host ::ng-deep .p-dialog .p-dialog-footer {
+  background: #ffffff !important;
+}
+
+/* give full dialog rounded corners like the product popup */
+:host ::ng-deep .p-dialog .p-dialog-header,
+:host ::ng-deep .p-dialog .p-dialog-content {
+  border-radius: 14px !important;
+}
+
+/* remove grey container gap */
+:host ::ng-deep .p-dialog {
+  background: #ffffff !important;
+  border-radius: 14px !important;
+  box-shadow: 0 10px 30px rgba(0,0,0,.25);
+}
+
+.login-form {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+  width: 100%;
+}
+
+/* label style */
+.login-form label {
+  font-size: 16px;
+  font-weight: 700;
+}
+
+/* input full width */
+.login-form input {
+  width: 100%;
+}
+
+/* full-width OTP button */
+.otp-btn {
+  width: 100%;
+  margin-top: 10px;
+  text-align: center;
+}
+ .popup-title {
+  text-align: center;
+  width: 100%;
+  display: block;
+}
+
+.p-dialog .p-dialog-header {
+  justify-content: center !important;
+  padding-top: 12px !important;
+  padding-bottom: 12px !important;
+  padding-left: 16px !important;
+  padding-right: 16px !important;
+}
+::ng-deep .p-dialog .p-dialog-header {
+  justify-content: center !important;
+  padding: 14px 18px !important;
+}
+.boxed-input {
+  border: 1px solid #bfbfbf !important;
+  border-radius: 6px;
+  padding: 8px 10px;
+  background: #f8f9ff;          /* light shade always visible */
+  width: 100%;
+}
+
+.boxed-input:focus {
+  outline: none;
+  border: 2px solid #6a9bff !important;   /* blue focus */
+  background: #eef3ff;
+}
+.otp-center {
+  display: flex;
+  justify-content: center;
+  margin-top: 12px;
+}
+.otp-btn {
+  padding: 8px 18px;
+  border: 2px solid #0f8a3b;
+  border-radius: 999px;
+  background: #ffffff;
+  color: #0f8a3b;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+/* hover effect (optional) */
+.otp-btn:hover {
+  background: #e5e7eb;
+}
+
+/* focus effect */
+.otp-btn:focus {
+  outline: none;
+  border: 2px solid #4f8cff;
+}
+/* move X close button to top-right nicely */
+.p-dialog .p-dialog-header-icons {
+  margin-left: auto;
+}
+
+/* header title look */
+.otp-header {
+  width: 100%;
+  text-align: center;
+  font-size: 18px;
+  font-weight: 600;
+}
+
+/* spacing inside popup */
+.otp-body {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+/* spacing above text */
+.otp-body h3 {
+  margin-top: 6px;
+  margin-bottom: 6px;
+}
+
+/* full width input */
+.otp-input {
+  width: 100%;
+}
+
+/* full width verify button */
+.otp-btn-full {
+  width: 100%;
+  border-radius: 40px;
+}
+
+/* link-style resend */
+.otp-resend {
+  width: 100%;
+  border-radius: 40px;
+  background: white;
+  color: #3f51b5;
+}

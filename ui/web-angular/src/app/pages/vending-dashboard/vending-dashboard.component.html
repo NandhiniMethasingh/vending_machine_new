@@ -148,3 +148,133 @@
     </section>
   </main>
 </div>
+
+<p-dialog
+  [(visible)]="showUserPopup"
+  [modal]="true"
+  [closable]="true"
+  [dismissableMask]="false"
+  [draggable]="false"
+  [resizable]="false"
+  [style]="{
+      width: '350px',
+      maxWidth: '95vw',
+      borderRadius: '14px'
+  }"
+  [contentStyle]="{ 'min-height': '260px', 'padding': '1.5rem' }"
+>
+
+
+  <ng-template pTemplate="header">
+    <span style="font-size: 18px; font-weight: 600; width: 100%; text-align: center; display: block;">
+      Sign in / Create account
+    </span>
+  </ng-template>
+
+  <div class="login-card">
+
+  <div class="login-form">
+
+    <div class="form-row">
+      <label>Username</label>
+      <input
+        type="text"
+        pInputText
+        placeholder="Enter username"
+        [(ngModel)]="user.name"
+        class="boxed-input"
+        name="username"
+        required
+      />
+      
+       <!-- ✅ ERROR GOES HERE -->
+      <div *ngIf="isSubmitted && !user?.name" style="color:red; font-size: 12px;">
+         Username is required
+      </div>
+    </div>
+    
+
+    <div class="form-row">
+      <label>Email or Mobile number</label>
+      <input
+        type="text"
+        pInputText
+        placeholder="Enter email / Mobile.No"
+        [(ngModel)]="userIdentifier"
+        class="boxed-input"
+        name="username"
+        required
+      />
+                   
+       <!-- ✅ ERROR GOES HERE -->
+      <div *ngIf="isSubmitted && !user?.name" style="color:red; font-size: 12px;">
+         Username is required
+      </div>
+    </div>
+
+<div class="otp-center">
+  <button
+    pButton
+    type="button"
+    label="Send OTP"
+    (click)="sendOtp()"
+    class="otp-btn">
+  </button>
+</div>
+
+  </div>
+
+  </div>
+</p-dialog>
+<p-dialog
+  [(visible)]="showVerifyOtpPopup"
+  header="Verify OTP"
+  [modal]="true"
+  [closable]="true"
+  [dismissableMask]="false"
+  [draggable]="false"
+  [resizable]="false"
+  [style]="{
+      width: '350px',
+      maxWidth: '95vw',
+      borderRadius: '14px'
+  }"
+  [contentStyle]="{ 'min-height': '220px', 'padding': '1.5rem' }"
+>
+
+
+  <ng-template pTemplate="header">
+    <div class="otp-header">
+      <span>Verify OTP</span>
+    </div>
+  </ng-template>
+
+  <div class="otp-body">
+
+    <h3>Enter valid OTP</h3>
+
+    <input
+      type="text"
+      pInputText
+      [(ngModel)]="enteredOtp"
+      placeholder="Enter OTP"
+      class="boxed-input"
+    />
+
+    <button
+      pButton
+      label="Verify OTP"
+      (click)="verifyOtp()"
+      class="otp-btn-full"
+    ></button>
+
+    <button
+      pButton
+      label="Resend OTP"
+      (click)="resendOtp()"
+      class="otp-resend"
+    ></button>
+
+  </div>
+
+</p-dialog>

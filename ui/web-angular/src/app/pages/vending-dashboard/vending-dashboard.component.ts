@@ -10,6 +10,11 @@ import { VendingDashboardViewModel } from '../../viewmodels/vending-dashboard.vi
 import { CartService } from '../../services/cart.service';
 import { SkeletonModule } from 'primeng/skeleton';
 
+/* POPUP MODULES */
+import { DialogModule } from 'primeng/dialog';
+import { InputTextModule } from 'primeng/inputtext';
+import { FormsModule } from '@angular/forms';
+
 @Component({
   selector: 'app-vending-dashboard',
   standalone: true,
@@ -20,7 +25,11 @@ import { SkeletonModule } from 'primeng/skeleton';
     AvatarModule,
     DividerModule,
     BadgeModule,
-    SkeletonModule
+    SkeletonModule,
+
+    DialogModule,
+    InputTextModule,
+    FormsModule
   ],
   providers: [VendingDashboardViewModel],
   templateUrl: './vending-dashboard.component.html',
@@ -34,15 +43,25 @@ export class VendingDashboardComponent implements OnInit {
     private cartService: CartService
   ) {}
 
-  loading = true; // 🔥 IMPORTANT
+  loading = true;
   products: any[] = [];
 
-  // ✅ ADD: active icon state (DO NOT REMOVE ANYTHING ELSE)
   activeIcon: 'profile' | 'cart' | null = null;
+
+  /* USER POPUP */
+  showUserPopup: boolean = true;
+  user = { name: '', contact: '' };
+  userIdentifier: string = '';
+  isSubmitted: boolean = false;
+
+  /* OTP POPUP */
+  showVerifyOtpPopup: boolean = false;
+  generatedOtp: string = '';
+  enteredOtp: string = '';
 
   ngOnInit(): void {
     this.vm.load();
-        
+
     setTimeout(() => {
       this.products = [
         { name: 'Energy Drink', price: 45, stock: 12, image: 'assets/redbull.png' },
@@ -51,10 +70,9 @@ export class VendingDashboardComponent implements OnInit {
         { name: 'Soda Can', price: 35, stock: 6, image: 'assets/coke.png' }
       ];
       this.loading = false;
-    }, 2000); // mimic backend
+    }, 2000);
   }
 
-  // when user taps "Add to cart" — set qty in UI and sync to CartService
   addToCart(item: any) {
     item.quantity = 1;
 
@@ -127,8 +145,49 @@ export class VendingDashboardComponent implements OnInit {
     this.router.navigate(['/profile']);
   }
 
-  // ✅ ADD: sets active icon (used only for UI highlight)
   setActive(type: 'profile' | 'cart') {
     this.activeIcon = type;
+  }
+
+  /* SEND OTP */
+  sendOtp() {
+
+    this.isSubmitted = true;
+
+    if (!this.user.name || !this.userIdentifier) {
+      return;
+    }
+
+    this.user.contact = this.userIdentifier;
+
+    this.generatedOtp = Math.floor(100000 + Math.random() * 900000).toString();
+
+    console.log("OTP Sent = " + this.generatedOtp);
+
+    this.showUserPopup = false;
+    this.showVerifyOtpPopup = true;
+  }
+
+  /* VERIFY OTP */
+  verifyOtp() {
+
+    if (this.enteredOtp === this.generatedOtp) {
+
+      alert("OTP Verified Successfully");
+
+      this.showVerifyOtpPopup = false;
+
+      this.router.navigate(['/dashboard']);
+
+    } else {
+      alert("Invalid OTP");
+    }
+  }
+
+  /* RESEND OTP */
+  resendOtp() {
+    this.generatedOtp = Math.floor(100000 + Math.random() * 900000).toString();
+    console.log("Resent OTP = " + this.generatedOtp);
+    alert("OTP Resent");
   }
 }
