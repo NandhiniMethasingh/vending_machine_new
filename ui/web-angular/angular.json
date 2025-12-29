@@ -77,6 +77,11 @@
         },
         "serve": {
           "builder": "@angular/build:dev-server",
+
+          "options": {
+            "port": 4200
+          },
+
           "configurations": {
             "production": {
               "buildTarget": "vending-dashboard:build:production"

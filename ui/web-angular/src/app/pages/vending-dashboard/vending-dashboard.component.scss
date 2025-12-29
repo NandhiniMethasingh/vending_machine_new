@@ -26,13 +26,14 @@
   width: 40px;
   height: 40px;
   border-radius: 50%;
-  background: linear-gradient(135deg, var(--primary), var(--accent));
+background: linear-gradient(135deg, #4f46e5, #22c55e);
   color: #fff;
   display: flex;
   align-items: center;
   justify-content: center;
   font-weight: 700;
 }
+
 
 .subtitle {
   margin: 0.1rem 0 0;
@@ -43,6 +44,7 @@
 .status-active {
   color: #16a34a;
 }
+
 .status-inactive {
   color: #ef4444;
 }
@@ -50,9 +52,8 @@
 .topbar-right {
   display: flex;
   align-items: center;
-  gap: 18px; 
+  gap: 18px;
 }
-
 
 .content {
   display: flex;
@@ -106,6 +107,7 @@
   font-size: 0.95rem;
   color: var(--text-main);
 }
+
 /* existing styles should remain; add these for the stepper */
 
 .product-actions {
@@ -116,6 +118,7 @@
 }
 
 /* Add to cart button style (keeps prime look but slightly adjusted) */
+
 .add-btn-strong {
   width: 100%;
   padding: 10px 12px;
@@ -125,7 +128,6 @@
   font-size: 18px;
   box-shadow: 0 8px 25px rgba(0, 0, 0, 0.06);
   cursor: pointer;
-  
   font-weight: 600;
   border: 2px solid #0b7a4b;
   background: #ffffff; // keep white if you want plain white button or remove to use prime's style
@@ -134,6 +136,7 @@
 }
 
 /* pill wrapper centers the pill */
+
 .qty-pill-wrapper {
   display: flex;
   width: 100%;
@@ -141,6 +144,7 @@
 }
 
 /* the pill itself */
+
 .qty-pill {
   display: inline-flex;
   align-items: center;
@@ -154,6 +158,7 @@
 }
 
 /* buttons inside pill */
+
 .qty-btn {
   width: 40px;
   height: 36px;
@@ -169,6 +174,7 @@
 }
 
 /* minus & plus colours */
+
 .qty-btn-minus,
 .qty-btn-plus {
   color: #0b7a4b; /* green color for icons */
@@ -176,6 +182,7 @@
 }
 
 /* quantity number */
+
 .qty-value {
   min-width: 44px;
   text-align: center;
@@ -188,12 +195,14 @@
 }
 
 /* Disabled state */
+
 .qty-btn[disabled] {
   opacity: 0.45;
   cursor: not-allowed;
 }
 
 /* small responsive tweak */
+
 @media (max-width: 480px) {
   .qty-pill {
     min-width: 140px;
@@ -265,6 +274,7 @@
   gap: 1.5rem;
   align-items: flex-start;
 }
+
 /* Bottom "Go to Cart" / "Pay Now" buttons */
 
 .cart-summary .buttons {
@@ -275,11 +285,12 @@
 }
 
 /* pill style similar to Add to cart */
+
 .footer-btn {
   padding: 10px 22px;
   border-radius: 999px;
   background: #ffffff !important;
-  color: #0b7a4b !important;            /* green text */
+  color: #0b7a4b !important; /* green text */
   border: 2px solid #0b7a4b !important;
   font-weight: 700;
   font-size: 14px;
@@ -291,6 +302,7 @@
 }
 
 /* hover – like Add to cart */
+
 .footer-btn:hover {
   background: #0b7a4b !important;
   color: #ffffff !important;
@@ -298,10 +310,11 @@
 }
 
 /* press/touch – light navy blue */
+
 .footer-btn:active,
 .footer-btn.p-button:active,
 .footer-btn:focus:active {
-  background: #3B5BA9 !important;       /* light navy */
+  background: #3B5BA9 !important; /* light navy */
   color: #ffffff !important;
   border-color: #3B5BA9 !important;
   transform: scale(0.96) !important;
@@ -309,6 +322,7 @@
 }
 
 /* disabled safety, if you disable later */
+
 .footer-btn[disabled] {
   opacity: 0.5;
   cursor: not-allowed;
@@ -354,6 +368,7 @@
   gap: 0.5rem;
   justify-content: flex-end;
 }
+
 .add-btn {
   width: 100%;
   padding: 8px 0;
@@ -401,34 +416,11 @@
   cursor: pointer;
 }
 
-/* ================================================= */
-/* MOBILE: FIX CART SUMMARY TO ONE SCREEN (ADD ONLY) */
-/* ================================================= */
-
-@media (max-width: 768px) {
-
-  .cart-summary-wrapper {
-    position: fixed;
-    bottom: 0;
-    left: 0;
-    right: 0;
-
-    background: #ffffff;
-    z-index: 1000;
-    padding: 8px 12px;
-    border-top: 1px solid #e5e7eb;
-  }
 
   .cart-summary {
     display: flex;
     gap: 12px;
     align-items: flex-start;
-  }
-
-  .cart-summary .left {
-    flex: 1;
-    max-height: 90px;     /* prevents growing */
-    overflow-y: auto;    /* scroll items inside */
   }
 
   .cart-summary .right {
@@ -438,14 +430,8 @@
     justify-content: space-between;
   }
 
-  /* Prevent product grid from hiding behind fixed bar */
-  .products-section {
-    padding-bottom: 170px;
-  }
-
   /* Slightly compact button for mobile */
   .footer-btn {
     padding: 8px 14px;
     font-size: 14px;
   }
-}
