@@ -573,6 +573,56 @@ INSERT INTO tb_items (
   '2025-02-01 09:30:00',
   '2025-02-01 09:30:00'
 );
+INSERT INTO tb_items (
+  item_id,
+  item_name,
+  item_description,
+  item_image_url,
+  item_category,
+  item_gst_percentage,
+  item_hsn_code,
+  item_tax_rate,
+  item_created_at,
+  item_updated_on,
+  item_timestamp
+) VALUES (
+  3,
+  'Cola Drink',
+  '330ml cola carbonated drink',
+  'https://example.com/images/cola_330ml.png',
+  20,
+  18.00,
+  '220110',
+  18.00,
+  '2025-02-01 10:00:00',
+  '2025-02-01 10:00:00',
+  '2025-02-01 10:00:00'
+);
+INSERT INTO tb_items (
+  item_id,
+  item_name,
+  item_description,
+  item_image_url,
+  item_category,
+  item_gst_percentage,
+  item_hsn_code,
+  item_tax_rate,
+  item_created_at,
+  item_updated_on,
+  item_timestamp
+) VALUES (
+  4,
+  'Chocolate Bar',
+  'Milk chocolate bar - 100g',
+  'https://example.com/images/chocolate_100g.png',
+  22,
+  18.00,
+  '180632',
+  18.00,
+  '2025-02-01 10:30:00',
+  '2025-02-01 10:30:00',
+  '2025-02-01 10:30:00'
+);
 
 -- 12. tb_rate_card_master
 
@@ -616,15 +666,65 @@ INSERT INTO tb_rate_card_master (
 ) VALUES (
   2,
   1,
+  1,
   2,
-  2,
-  2,
+  1,
   35.00,
   '2025-02-01',
   NULL,
   '2025-02-01 10:30:00',
   '2025-02-01 10:30:00',
   '2025-02-01 10:30:00'
+);
+INSERT INTO tb_rate_card_master (
+  rcm_id,
+  rcm_person_id,
+  rcm_vending_machine_id,
+  rcm_item_id,
+  rcm_loc_id,
+  rcm_item_price,
+  rcm_effective_price_from,
+  rcm_effective_price_to,
+  rcm_created_at,
+  rcm_updated_on,
+  rcm_timestamp
+) VALUES (
+  3,
+  1,
+  1,
+  3,
+  1,
+  25.00,
+  '2025-02-01',
+  NULL,
+  '2025-02-01 11:00:00',
+  '2025-02-01 11:00:00',
+  '2025-02-01 11:00:00'
+);
+INSERT INTO tb_rate_card_master (
+  rcm_id,
+  rcm_person_id,
+  rcm_vending_machine_id,
+  rcm_item_id,
+  rcm_loc_id,
+  rcm_item_price,
+  rcm_effective_price_from,
+  rcm_effective_price_to,
+  rcm_created_at,
+  rcm_updated_on,
+  rcm_timestamp
+) VALUES (
+  4,
+  1,
+  1,
+  4,
+  1,
+  40.00,
+  '2025-02-01',
+  NULL,
+  '2025-02-01 11:30:00',
+  '2025-02-01 11:30:00',
+  '2025-02-01 11:30:00'
 );
 
 -- 13. tb_machine_slots
@@ -635,6 +735,7 @@ INSERT INTO tb_machine_slots (
   slt_slot_number,
   slt_max_capacity,
   slt_rotations,
+  slt_item_id,
   slt_created_at,
   slt_updated_on,
   slt_timestamp
@@ -644,6 +745,7 @@ INSERT INTO tb_machine_slots (
   1,
   12,
   0,
+  1,
   '2025-02-05 09:00:00',
   '2025-02-05 09:00:00',
   '2025-02-05 09:00:00'
@@ -654,18 +756,62 @@ INSERT INTO tb_machine_slots (
   slt_slot_number,
   slt_max_capacity,
   slt_rotations,
+  slt_item_id,
   slt_created_at,
   slt_updated_on,
   slt_timestamp
 ) VALUES (
   2,
-  2,
+  1,
   2,
   15,
   0,
+  2,
   '2025-02-05 10:00:00',
   '2025-02-05 10:00:00',
   '2025-02-05 10:00:00'
+);
+INSERT INTO tb_machine_slots (
+  slt_id,
+  slt_vending_machine_id,
+  slt_slot_number,
+  slt_max_capacity,
+  slt_rotations,
+  slt_item_id,
+  slt_created_at,
+  slt_updated_on,
+  slt_timestamp
+) VALUES (
+  3,
+  1,
+  3,
+  10,
+  0,
+  3,
+  '2025-02-05 11:00:00',
+  '2025-02-05 11:00:00',
+  '2025-02-05 11:00:00'
+);
+INSERT INTO tb_machine_slots (
+  slt_id,
+  slt_vending_machine_id,
+  slt_slot_number,
+  slt_max_capacity,
+  slt_rotations,
+  slt_item_id,
+  slt_created_at,
+  slt_updated_on,
+  slt_timestamp
+) VALUES (
+  4,
+  1,
+  4,
+  8,
+  0,
+  4,
+  '2025-02-05 11:30:00',
+  '2025-02-05 11:30:00',
+  '2025-02-05 11:30:00'
 );
 
 -- 14. tb_vm_inventory_master
@@ -708,13 +854,59 @@ INSERT INTO tb_vm_inventory_master (
   2,
   2,
   12,
-  2,
+  1,
   '2025-02-06 11:00:00',
   '2025-02-05 10:00:00',
   '2025-02-06 11:00:00',
   '2025-02-06 11:00:00',
   '2025-02-06 11:00:00',
   '2025-02-06 11:00:00'
+);
+INSERT INTO tb_vm_inventory_master (
+  vmi_id,
+  vmi_slt_id,
+  vmi_slt_quantity,
+  vmi_vending_machine_id,
+  vmi_last_vending_date,
+  vmi_last_loading_date,
+  vmi_last_dispense_date,
+  vmi_created_at,
+  vmi_updated_on,
+  vmi_timestamp
+) VALUES (
+  3,
+  3,
+  6,
+  1,
+  '2025-02-06 09:30:00',
+  '2025-02-05 11:00:00',
+  '2025-02-06 09:30:00',
+  '2025-02-06 09:30:00',
+  '2025-02-06 09:30:00',
+  '2025-02-06 09:30:00'
+);
+INSERT INTO tb_vm_inventory_master (
+  vmi_id,
+  vmi_slt_id,
+  vmi_slt_quantity,
+  vmi_vending_machine_id,
+  vmi_last_vending_date,
+  vmi_last_loading_date,
+  vmi_last_dispense_date,
+  vmi_created_at,
+  vmi_updated_on,
+  vmi_timestamp
+) VALUES (
+  4,
+  4,
+  4,
+  1,
+  '2025-02-06 08:45:00',
+  '2025-02-05 11:30:00',
+  '2025-02-06 08:45:00',
+  '2025-02-06 08:45:00',
+  '2025-02-06 08:45:00',
+  '2025-02-06 08:45:00'
 );
 
 -- 15. tb_cart

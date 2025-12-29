@@ -210,10 +210,12 @@ CREATE TABLE tb_machine_slots (
   slt_slot_number INT NOT NULL,
   slt_max_capacity INT DEFAULT 10,
   slt_rotations INT DEFAULT 0,
+  slt_item_id INT,
   slt_created_at DATETIME DEFAULT CURRENT_TIMESTAMP,
   slt_updated_on DATETIME DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
   slt_timestamp TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
-  FOREIGN KEY (slt_vending_machine_id) REFERENCES tb_vending_machines(mch_id)
+  FOREIGN KEY (slt_vending_machine_id) REFERENCES tb_vending_machines(mch_id),
+  FOREIGN KEY (slt_item_id) REFERENCES tb_items(item_id)
 ) ENGINE=InnoDB;
 
 -- 14. tb_vm_inventory_master

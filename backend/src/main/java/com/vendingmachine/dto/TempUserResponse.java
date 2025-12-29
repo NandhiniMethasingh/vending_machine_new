@@ -4,15 +4,15 @@ public class TempUserResponse {
     private String sessionId;
     private String name;
     private String message;
-    private boolean requiresMachineAccess;
+    private boolean success;
     
     public TempUserResponse() {}
     
-    public TempUserResponse(String sessionId, String name, String message, boolean requiresMachineAccess) {
+    public TempUserResponse(String sessionId, String name, String message, boolean success) {
         this.sessionId = sessionId;
         this.name = name;
         this.message = message;
-        this.requiresMachineAccess = requiresMachineAccess;
+        this.success = success;
     }
     
     // Getters and Setters
@@ -25,6 +25,6 @@ public class TempUserResponse {
     public String getMessage() { return message; }
     public void setMessage(String message) { this.message = message; }
     
-    public boolean isRequiresMachineAccess() { return requiresMachineAccess; }
-    public void setRequiresMachineAccess(boolean requiresMachineAccess) { this.requiresMachineAccess = requiresMachineAccess; }
+    public boolean isSuccess() { return success; }
+    public void setSuccess(boolean success) { this.success = success; }
 }
