@@ -1,4 +1,4 @@
-import { Component } from '@angular/core';
+import { Component, OnInit } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { Router } from '@angular/router';
 import { FormsModule } from '@angular/forms';
@@ -10,8 +10,11 @@ import { FormsModule } from '@angular/forms';
   templateUrl: './profile.component.html',
   styleUrls: ['./profile.component.scss']
 })
-export class ProfileComponent {
+export class ProfileComponent implements OnInit {
 
+  // ===============================
+  // EXISTING FLOW FLAGS (UNCHANGED)
+  // ===============================
   showContinueStep = true;
   showPasswordStep = false;
   showOtpStep = false;
@@ -19,15 +22,52 @@ export class ProfileComponent {
 
   userIdentifier: string = '';
 
+  // ===============================
+  // NEW: PROFILE VIEW STATE
+  // ===============================
+  showProfileView = false;
+
+  profileData: {
+    username: string;
+    mobile: string;
+    email: string;
+  } | null = null;
+
   constructor(private router: Router) {}
 
+  // ===============================
+  // ON INIT: CHECK IF USER LOGGED IN
+  // ===============================
+  ngOnInit() {
+    const storedUser = localStorage.getItem('userProfile');
+
+    if (storedUser) {
+      const user = JSON.parse(storedUser);
+
+      this.profileData = user;
+      this.userIdentifier = user.email || user.mobile;
+
+      // Hide login/create flow
+      this.showContinueStep = false;
+      this.showPasswordStep = false;
+      this.showOtpStep = false;
+      this.showNewUserIntroStep = false;
+
+      // Show profile
+      this.showProfileView = true;
+    }
+  }
+
+  // ===============================
+  // NAVIGATION
+  // ===============================
   goToCreateAccount() {
     this.router.navigate(['/create-account']);
   }
 
-  // -------------------------
-  // IDENTIFIER TYPE (UNCHANGED)
-  // -------------------------
+  // ===============================
+  // IDENTIFIER HELPERS (UNCHANGED)
+  // ===============================
   get identifierType(): 'phone' | 'email' | 'none' {
     if (!this.userIdentifier) return 'none';
 
@@ -42,9 +82,6 @@ export class ProfileComponent {
     return 'none';
   }
 
-  // -------------------------
-  // DISPLAY VALUE (BUG FIX)
-  // -------------------------
   get identifierDisplay(): string {
     if (!this.userIdentifier) {
       return 'IN +91';
@@ -54,19 +91,26 @@ export class ProfileComponent {
       return `IN +91 ${this.userIdentifier}`;
     }
 
-    // email
     return this.userIdentifier;
   }
 
+  // ===============================
+  // SHOW LOGIN FLOW
+  // ===============================
   showLogin() {
+    this.showProfileView = false;
+
     this.showContinueStep = true;
     this.showPasswordStep = false;
     this.showOtpStep = false;
     this.showNewUserIntroStep = false;
   }
 
+  // ===============================
+  // CONTINUE (CHECK USER)
+  // ===============================
   onContinue() {
-    const userExists = false; // testing
+    const userExists = false; // later → backend API
 
     this.showContinueStep = false;
     this.showPasswordStep = false;
@@ -78,5 +122,17 @@ export class ProfileComponent {
     } else {
       this.showNewUserIntroStep = true;
     }
+  }
+
+  // ===============================
+  // LOGOUT
+  // ===============================
+  logout() {
+    localStorage.removeItem('userProfile');
+
+    this.profileData = null;
+    this.showProfileView = false;
+
+    this.showContinueStep = true;
   }
 }

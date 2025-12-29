@@ -1,9 +1,15 @@
+<<<<<<< HEAD
 --NEW SCHEMA.sql
 
 
 -- Database Schema for Vending Machine System
 -- Includes all tables from schema.sql, payment enhancements, and temp users
 
+=======
+-- Database Schema for Vending Machine System
+-- Includes all tables from schema.sql, payment enhancements, and temp users
+
+>>>>>>> bf3c6ef2817cfb157d53eb1fb505535b1e30c3ce
 -- 1. tb_code_list 
 CREATE TABLE tb_code_list (
   cl_id INT AUTO_INCREMENT PRIMARY KEY,
@@ -373,7 +379,11 @@ CREATE TABLE tb_payments (
   pay_remarks TEXT,
   
   -- Payment enhancement fields
+<<<<<<< HEAD
   pay_attempt_key VARCHAR(255) UNIQUE,
+=======
+  pay_idempotency_key VARCHAR(255) UNIQUE,
+>>>>>>> bf3c6ef2817cfb157d53eb1fb505535b1e30c3ce
   pay_gateway_payment_id VARCHAR(255),
   pay_gateway_response TEXT,
   pay_failure_reason TEXT,
@@ -381,6 +391,11 @@ CREATE TABLE tb_payments (
   pay_refund_reference VARCHAR(255),
   pay_retry_count INT DEFAULT 0,
   pay_next_retry_at DATETIME,
+<<<<<<< HEAD
+=======
+  pay_reservation_id VARCHAR(255),
+  pay_reservation_status INT DEFAULT 0,
+>>>>>>> bf3c6ef2817cfb157d53eb1fb505535b1e30c3ce
   pay_initiated_at DATETIME,
   pay_completed_at DATETIME,
   pay_last_verified_at DATETIME,
@@ -396,6 +411,7 @@ CREATE TABLE tb_payments (
   FOREIGN KEY (pay_payment_mode) REFERENCES tb_code_list(cl_id),
   
   -- Indexes for performance
+<<<<<<< HEAD
   INDEX idx_pay_attempt_key (pay_attempt_key),
   INDEX idx_pay_gateway_payment_id (pay_gateway_payment_id),
   INDEX idx_pay_status_retry (pay_status, pay_next_retry_at)
@@ -416,10 +432,54 @@ CREATE TABLE tb_temp_users (
   INDEX idx_session_id (temp_session_id),
   INDEX idx_device_id (temp_device_id),
   INDEX idx_email (temp_email)
+=======
+  INDEX idx_pay_idempotency_key (pay_idempotency_key),
+  INDEX idx_pay_gateway_payment_id (pay_gateway_payment_id),
+  INDEX idx_pay_status_retry (pay_status, pay_next_retry_at),
+  INDEX idx_pay_reservation (pay_reservation_id, pay_reservation_status)
+>>>>>>> bf3c6ef2817cfb157d53eb1fb505535b1e30c3ce
 ) ENGINE=InnoDB;
 
+-- 22. tb_temp_users (Temporary Users Table for Vending Machine Access)
+CREATE TABLE tb_temp_users (
+  temp_id BIGINT AUTO_INCREMENT PRIMARY KEY,
+  temp_session_id VARCHAR(64) NOT NULL UNIQUE,
+  temp_name VARCHAR(100) NOT NULL,
+  temp_email VARCHAR(255),
+  temp_mobile VARCHAR(10),
+  temp_device_id VARCHAR(64),
+  temp_created_at DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
+  
+  INDEX idx_session_id (temp_session_id),
+  INDEX idx_device_id (temp_device_id),
+  INDEX idx_email (temp_email)
+) ENGINE=InnoDB;
 
+<<<<<<< HEAD
 -- 23. tb_payment_audit_log (Payment audit log table)
+=======
+-- 23. tb_inventory_reservations (Inventory reservation tracking)
+CREATE TABLE tb_inventory_reservations (
+  ir_id INT AUTO_INCREMENT PRIMARY KEY,
+  ir_reservation_id VARCHAR(255) UNIQUE NOT NULL,
+  ir_order_id INT,
+  ir_slot_id INT NOT NULL,
+  ir_reserved_quantity INT NOT NULL,
+  ir_status INT DEFAULT 1, -- RESERVED
+  ir_created_at DATETIME DEFAULT CURRENT_TIMESTAMP,
+  ir_expires_at DATETIME,
+  ir_confirmed_at DATETIME,
+  ir_released_at DATETIME,
+  FOREIGN KEY (ir_order_id) REFERENCES tb_orders(ord_id),
+  FOREIGN KEY (ir_slot_id) REFERENCES tb_machine_slots(slt_id),
+  FOREIGN KEY (ir_status) REFERENCES tb_code_list(cl_id),
+  INDEX idx_ir_reservation_id (ir_reservation_id),
+  INDEX idx_ir_order_id (ir_order_id),
+  INDEX idx_ir_status_expires (ir_status, ir_expires_at)
+) ENGINE=InnoDB;
+
+-- 24. tb_payment_audit_log (Payment audit log table)
+>>>>>>> bf3c6ef2817cfb157d53eb1fb505535b1e30c3ce
 CREATE TABLE tb_payment_audit_log (
   pal_id INT AUTO_INCREMENT PRIMARY KEY,
   pal_payment_id INT NOT NULL,
@@ -429,11 +489,18 @@ CREATE TABLE tb_payment_audit_log (
   pal_reason TEXT,
   pal_gateway_response TEXT,
   pal_created_at DATETIME DEFAULT CURRENT_TIMESTAMP,
+<<<<<<< HEAD
   pal_timestamp TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
+=======
+>>>>>>> bf3c6ef2817cfb157d53eb1fb505535b1e30c3ce
   FOREIGN KEY (pal_payment_id) REFERENCES tb_payments(pay_id),
   FOREIGN KEY (pal_old_status) REFERENCES tb_code_list(cl_id),
   FOREIGN KEY (pal_new_status) REFERENCES tb_code_list(cl_id),
   INDEX idx_pal_payment_id (pal_payment_id),
   INDEX idx_pal_action (pal_action),
   INDEX idx_pal_created_at (pal_created_at)
+<<<<<<< HEAD
 ) ENGINE=InnoDB;
+=======
+) ENGINE=InnoDB;
+>>>>>>> bf3c6ef2817cfb157d53eb1fb505535b1e30c3ce

@@ -1,0 +1,26 @@
+<div class="profile-page">
+  <div class="card">
+
+    <h1 class="auth-title">Create Account</h1>
+
+    <label class="auth-label">Username</label>
+    <input type="text" class="auth-input" [(ngModel)]="username" />
+
+    <label class="auth-label">Mobile Number</label>
+    <input type="text" class="auth-input" [(ngModel)]="mobile" />
+
+    <label class="auth-label">Email ID</label>
+    <input type="email" class="auth-input" [(ngModel)]="email" />
+
+    <label class="auth-label">Password</label>
+    <input type="password" class="auth-input" [(ngModel)]="password" />
+
+    <label class="auth-label">Confirm Password</label>
+    <input type="password" class="auth-input" [(ngModel)]="confirmPassword" />
+
+    <button class="auth-btn" (click)="createAccount()">
+      Create Account
+    </button>
+
+  </div>
+</div>

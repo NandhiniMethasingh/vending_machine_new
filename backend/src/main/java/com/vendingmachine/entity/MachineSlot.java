@@ -1,7 +1,7 @@
 package com.vendingmachine.entity;
 
 import jakarta.persistence.*;
-import java.math.BigDecimal;
+import java.time.LocalDateTime;
 
 @Entity
 @Table(name = "tb_machine_slots")
@@ -9,61 +9,66 @@ public class MachineSlot {
     
     @Id
     @GeneratedValue(strategy = GenerationType.IDENTITY)
-    @Column(name = "slt_id", columnDefinition = "BIGINT")
-    private Long id;
+    @Column(name = "slt_id")
+    private Integer id;
     
     @ManyToOne(fetch = FetchType.LAZY)
-    @JoinColumn(name = "slt_machine_id", nullable = false)
-    private VendingMachine machine;
-    
-    @ManyToOne(fetch = FetchType.LAZY)
-    @JoinColumn(name = "slt_product_id")
-    private Product product;
+    @JoinColumn(name = "slt_vending_machine_id", nullable = false)
+    private VendingMachine vendingMachine;
     
     @Column(name = "slt_slot_number", nullable = false)
     private Integer slotNumber;
     
-    @Column(name = "slt_quantity")
-    private Integer quantity = 0;
-    
     @Column(name = "slt_max_capacity", nullable = false)
     private Integer maxCapacity;
     
-    @Column(name = "slt_price", nullable = false, precision = 10, scale = 2)
-    private BigDecimal price;
+    @Column(name = "slt_rotations")
+    private Integer rotations;
+    
+    @Column(name = "slt_created_at", updatable = false)
+    private LocalDateTime createdAt;
+    
+    @Column(name = "slt_updated_on")
+    private LocalDateTime updatedAt;
+    
+    @Column(name = "slt_timestamp")
+    private LocalDateTime timestamp;
+    
+    @PrePersist
+    protected void onCreate() {
+        createdAt = LocalDateTime.now();
+        updatedAt = LocalDateTime.now();
+        timestamp = LocalDateTime.now();
+    }
+    
+    @PreUpdate
+    protected void onUpdate() {
+        updatedAt = LocalDateTime.now();
+        timestamp = LocalDateTime.now();
+    }
     
     public MachineSlot() {}
     
-    public MachineSlot(VendingMachine machine, Product product, Integer slotNumber, Integer maxCapacity, BigDecimal price) {
-        this.machine = machine;
-        this.product = product;
+    public MachineSlot(VendingMachine vendingMachine, Integer slotNumber, Integer maxCapacity) {
+        this.vendingMachine = vendingMachine;
         this.slotNumber = slotNumber;
         this.maxCapacity = maxCapacity;
-        this.price = price;
     }
     
-    public Long getId() {
+    public Integer getId() {
         return id;
     }
     
-    public void setId(Long id) {
+    public void setId(Integer id) {
         this.id = id;
     }
     
-    public VendingMachine getMachine() {
-        return machine;
+    public VendingMachine getVendingMachine() {
+        return vendingMachine;
     }
     
-    public void setMachine(VendingMachine machine) {
-        this.machine = machine;
-    }
-    
-    public Product getProduct() {
-        return product;
-    }
-    
-    public void setProduct(Product product) {
-        this.product = product;
+    public void setVendingMachine(VendingMachine vendingMachine) {
+        this.vendingMachine = vendingMachine;
     }
     
     public Integer getSlotNumber() {
@@ -74,14 +79,6 @@ public class MachineSlot {
         this.slotNumber = slotNumber;
     }
     
-    public Integer getQuantity() {
-        return quantity;
-    }
-    
-    public void setQuantity(Integer quantity) {
-        this.quantity = quantity;
-    }
-    
     public Integer getMaxCapacity() {
         return maxCapacity;
     }
@@ -90,11 +87,35 @@ public class MachineSlot {
         this.maxCapacity = maxCapacity;
     }
     
-    public BigDecimal getPrice() {
-        return price;
+    public Integer getRotations() {
+        return rotations;
     }
     
-    public void setPrice(BigDecimal price) {
-        this.price = price;
+    public void setRotations(Integer rotations) {
+        this.rotations = rotations;
+    }
+    
+    public LocalDateTime getCreatedAt() {
+        return createdAt;
+    }
+    
+    public void setCreatedAt(LocalDateTime createdAt) {
+        this.createdAt = createdAt;
+    }
+    
+    public LocalDateTime getUpdatedAt() {
+        return updatedAt;
+    }
+    
+    public void setUpdatedAt(LocalDateTime updatedAt) {
+        this.updatedAt = updatedAt;
+    }
+    
+    public LocalDateTime getTimestamp() {
+        return timestamp;
+    }
+    
+    public void setTimestamp(LocalDateTime timestamp) {
+        this.timestamp = timestamp;
     }
 }
