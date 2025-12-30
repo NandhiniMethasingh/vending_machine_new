@@ -48,3 +48,25 @@ html, body {
   border-radius: 50%;
 }
 
+.blur-bg {
+  filter: blur(6px);
+  pointer-events: none;
+}
+/* ==== PrimeNG dialog backdrop blur (supports all versions) ==== */
+
+/* Old versions */
+.p-dialog-mask.p-component-overlay,
+.p-dialog-mask,
+.p-component-overlay,
+.p-dialog-overlay,
+.p-dialog-wrapper,
+
+/* New versions */
+.p-overlay-mask,
+.p-overlay {
+  background: rgba(0, 0, 0, 0.35) !important;
+  backdrop-filter: blur(8px) !important;
+  -webkit-backdrop-filter: blur(8px) !important;
+}
+
+

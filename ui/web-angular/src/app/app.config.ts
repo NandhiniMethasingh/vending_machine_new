@@ -3,9 +3,28 @@ import { provideRouter } from '@angular/router';
 import { routes } from './app.routes';
 import { provideHttpClient } from '@angular/common/http';
 
+// ✅ ADD THIS
+import { provideAnimations } from '@angular/platform-browser/animations';
+
+// ✅ ADDED — internal flag
+let _isOtpVerified = false;
+
+// ✅ ADDED — getter
+export function isOtpVerified() {
+  return _isOtpVerified;
+}
+
+// ✅ ADDED — setter
+export function setIsOtpVerified(value: boolean) {
+  _isOtpVerified = value;
+}
+
 export const appConfig: ApplicationConfig = {
   providers: [
     provideRouter(routes),
-    provideHttpClient()
+    provideHttpClient(),
+
+    // ✅ ADDED — required for PrimeNG Dialog to show
+    provideAnimations()
   ]
 };

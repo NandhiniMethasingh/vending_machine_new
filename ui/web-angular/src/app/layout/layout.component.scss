@@ -83,11 +83,11 @@ position: relative;
   top: 1rem;
   left: 1rem;
   z-index: 1100;
-  width: 42px;
-  height: 42px;
+  width: 44px;
+  height: 44px;
   border-radius: 50%;
   border: none;
-  background: var(--surface-card);
+  background: #ffffff;
   color: var(--text-color);
   box-shadow: 0 4px 12px rgba(0,0,0,0.15);
   cursor: pointer;
@@ -120,7 +120,6 @@ position: relative;
 .layout-sidebar.open {
     transform: translateX(0);
 }
-
 /* BACKDROP OVERLAY – AMAZON STYLE */
 .overlay {
   position: fixed;
