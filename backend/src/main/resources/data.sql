@@ -913,7 +913,7 @@ INSERT INTO tb_vm_inventory_master (
 
 INSERT INTO tb_cart (
   crt_id,
-  crt_user_id,
+  crt_session_id,
   crt_machine_id,
   crt_total_pieces,
   crt_total_amount,
@@ -923,7 +923,7 @@ INSERT INTO tb_cart (
   crt_timestamp
 ) VALUES (
   1,
-  1,
+  'session_abc123def456',
   1,
   0,
   0.00,
@@ -934,7 +934,7 @@ INSERT INTO tb_cart (
 );
 INSERT INTO tb_cart (
   crt_id,
-  crt_user_id,
+  crt_session_id,
   crt_machine_id,
   crt_total_pieces,
   crt_total_amount,
@@ -944,7 +944,7 @@ INSERT INTO tb_cart (
   crt_timestamp
 ) VALUES (
   2,
-  2,
+  'session_xyz789uvw012',
   2,
   3,
   105.00,
@@ -1007,7 +1007,7 @@ INSERT INTO tb_cart_items (
 
 INSERT INTO tb_orders (
   ord_id,
-  ord_user_id,
+  ord_session_id,
   ord_machine_id,
   ord_cart_id,
   ord_paid_status,
@@ -1020,7 +1020,7 @@ INSERT INTO tb_orders (
   ord_timestamp
 ) VALUES (
   1,
-  1,
+  'session_abc123def456',
   1,
   2,
   0,
@@ -1034,7 +1034,7 @@ INSERT INTO tb_orders (
 );
 INSERT INTO tb_orders (
   ord_id,
-  ord_user_id,
+  ord_session_id,
   ord_machine_id,
   ord_cart_id,
   ord_paid_status,
@@ -1047,7 +1047,7 @@ INSERT INTO tb_orders (
   ord_timestamp
 ) VALUES (
   2,
-  2,
+  'session_xyz789uvw012',
   2,
   2,
   1,
@@ -1203,7 +1203,7 @@ INSERT INTO tb_maintenance_logs (
 
 INSERT INTO tb_payments (
   pay_id,
-  pay_user_id,
+  pay_session_id,
   pay_machine_id,
   pay_order_id,
   pay_total_amount,
@@ -1211,12 +1211,17 @@ INSERT INTO tb_payments (
   pay_payment_mode,
   pay_transaction_reference,
   pay_remarks,
+  pay_idempotency_key,
+  pay_gateway_payment_id,
+  pay_reservation_id,
+  pay_initiated_at,
+  pay_completed_at,
   pay_created_at,
   pay_updated_on,
   pay_timestamp
 ) VALUES (
   1,
-  2,
+  'session_xyz789uvw012',
   2,
   2,
   86.40,
@@ -1224,13 +1229,18 @@ INSERT INTO tb_payments (
   54,
   'RAZORPAY_TXN_123456789',
   'Payment successful via Razorpay UPI',
+  'IDEMP_123456789',
+  'RAZORPAY_PAY_987654321',
+  'RESERVE_987654321',
+  '2025-02-07 10:30:00',
+  '2025-02-07 10:34:00',
   '2025-02-07 10:34:00',
   '2025-02-07 10:34:00',
   '2025-02-07 10:34:00'
 );
 INSERT INTO tb_payments (
   pay_id,
-  pay_user_id,
+  pay_session_id,
   pay_machine_id,
   pay_order_id,
   pay_total_amount,
@@ -1238,12 +1248,15 @@ INSERT INTO tb_payments (
   pay_payment_mode,
   pay_transaction_reference,
   pay_remarks,
+  pay_idempotency_key,
+  pay_reservation_id,
+  pay_initiated_at,
   pay_created_at,
   pay_updated_on,
   pay_timestamp
 ) VALUES (
   2,
-  1,
+  'session_abc123def456',
   1,
   1,
   86.40,
@@ -1251,7 +1264,137 @@ INSERT INTO tb_payments (
   55,
   'BANK_TXN_PENDING_98765',
   'Netbanking payment initiated, awaiting confirmation',
+  'IDEMP_987654321',
+  'RESERVE_123456789',
+  '2025-02-07 10:28:00',
   '2025-02-07 10:28:00',
   '2025-02-07 10:28:00',
   '2025-02-07 10:28:00'
+);
+
+-- 22. tb_temp_users
+
+INSERT INTO tb_temp_users (
+  temp_id,
+  temp_session_id,
+  temp_name,
+  temp_email,
+  temp_mobile,
+  temp_device_id,
+  temp_created_at
+) VALUES (
+  1,
+  'session_abc123def456',
+  'John Doe',
+  'john.doe@example.com',
+  '9876543210',
+  'APP-UUID-12345',
+  '2025-02-07 09:00:00'
+);
+INSERT INTO tb_temp_users (
+  temp_id,
+  temp_session_id,
+  temp_name,
+  temp_email,
+  temp_mobile,
+  temp_device_id,
+  temp_created_at
+) VALUES (
+  2,
+  'session_xyz789uvw012',
+  'Jane Smith',
+  'jane.smith@example.com',
+  '9123456780',
+  'APP-UUID-67890',
+  '2025-02-07 10:15:00'
+);
+
+-- 23. tb_inventory_reservations (Sample data for payment flow)
+
+INSERT INTO tb_inventory_reservations (
+  ir_id,
+  ir_reservation_id,
+  ir_order_id,
+  ir_slot_id,
+  ir_reserved_quantity,
+  ir_status,
+  ir_created_at,
+  ir_expires_at,
+  ir_confirmed_at,
+  ir_released_at
+) VALUES (
+  1,
+  'RESERVE_123456789',
+  1,
+  1,
+  2,
+  60,
+  '2025-02-07 10:28:00',
+  '2025-02-07 10:43:00',
+  '2025-02-07 10:32:00',
+  NULL
+);
+INSERT INTO tb_inventory_reservations (
+  ir_id,
+  ir_reservation_id,
+  ir_order_id,
+  ir_slot_id,
+  ir_reserved_quantity,
+  ir_status,
+  ir_created_at,
+  ir_expires_at,
+  ir_confirmed_at,
+  ir_released_at
+) VALUES (
+  2,
+  'RESERVE_987654321',
+  2,
+  2,
+  1,
+  62,
+  '2025-02-07 10:30:00',
+  '2025-02-07 10:45:00',
+  '2025-02-07 10:34:00',
+  NULL
+);
+
+-- 24. tb_payment_audit_log (Sample audit trail)
+
+INSERT INTO tb_payment_audit_log (
+  pal_id,
+  pal_payment_id,
+  pal_action,
+  pal_old_status,
+  pal_new_status,
+  pal_reason,
+  pal_gateway_response,
+  pal_created_at
+) VALUES (
+  1,
+  1,
+  'PAYMENT_INITIATED',
+  NULL,
+  57,
+  'Payment initiated via Razorpay UPI',
+  '{"status": "created", "payment_id": "RAZORPAY_PAY_987654321"}',
+  '2025-02-07 10:30:00'
+);
+INSERT INTO tb_payment_audit_log (
+  pal_id,
+  pal_payment_id,
+  pal_action,
+  pal_old_status,
+  pal_new_status,
+  pal_reason,
+  pal_gateway_response,
+  pal_created_at
+) VALUES (
+  2,
+  1,
+  'PAYMENT_COMPLETED',
+  57,
+  49,
+  'Payment successfully completed',
+  '{"status": "success", "transaction_id": "RAZORPAY_TXN_123456789"}',
+  '2025-02-07 10:34:00'
 );

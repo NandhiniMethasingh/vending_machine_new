@@ -13,8 +13,8 @@ public class Cart {
     @Column(name = "crt_id")
     private Integer id;
     
-    @Column(name = "crt_user_id", nullable = false)
-    private Integer userId;
+    @Column(name = "crt_session_id", nullable = false, length = 64)
+    private String sessionId;
     
     @Column(name = "crt_machine_id", nullable = false)
     private Integer machineId;
@@ -53,8 +53,8 @@ public class Cart {
     // Constructors
     public Cart() {}
     
-    public Cart(Integer userId, Integer machineId) {
-        this.userId = userId;
+    public Cart(String sessionId, Integer machineId) {
+        this.sessionId = sessionId;
         this.machineId = machineId;
     }
     
@@ -67,12 +67,12 @@ public class Cart {
         this.id = id;
     }
     
-    public Integer getUserId() {
-        return userId;
+    public String getSessionId() {
+        return sessionId;
     }
     
-    public void setUserId(Integer userId) {
-        this.userId = userId;
+    public void setSessionId(String sessionId) {
+        this.sessionId = sessionId;
     }
     
     public Integer getMachineId() {

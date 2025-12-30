@@ -11,7 +11,6 @@ public class PaymentFinalizeRequest {
     private String gatewayPaymentId;
     
     private String gatewayResponse;
-    private Boolean forceComplete;
     
     // Default constructor
     public PaymentFinalizeRequest() {}
@@ -39,13 +38,5 @@ public class PaymentFinalizeRequest {
     
     public void setGatewayResponse(String gatewayResponse) {
         this.gatewayResponse = gatewayResponse;
-    }
-    
-    public Boolean getForceComplete() {
-        return forceComplete;
-    }
-    
-    public void setForceComplete(Boolean forceComplete) {
-        this.forceComplete = forceComplete;
     }
 }

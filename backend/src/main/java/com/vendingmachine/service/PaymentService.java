@@ -222,7 +222,7 @@ public class PaymentService {
         var cart = cartService.getCartBySession(request.getSessionId());
 
         Order order = new Order();
-        order.setUserId(1);
+        order.setSessionId(request.getSessionId());
         order.setMachineId(getMachineIdFromSession(request.getSessionId()).intValue());
         order.setCartId(request.getCartId());
         order.setPaidStatus(0);

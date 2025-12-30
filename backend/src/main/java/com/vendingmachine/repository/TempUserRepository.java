@@ -17,5 +17,5 @@ public interface TempUserRepository extends JpaRepository<TempUser, Long> {
     Optional<TempUser> findByEmail(String email);
     
     @Query("SELECT t FROM TempUser t WHERE t.deviceId = :deviceId OR t.email = :email")
-    Optional<TempUser> findByDeviceIdOrEmail(String deviceId, String email);
+    java.util.List<TempUser> findByDeviceIdOrEmail(String deviceId, String email);
 }

@@ -11,12 +11,12 @@ import java.util.Optional;
 @Repository
 public interface CartRepository extends JpaRepository<Cart, Integer> {
     
-    @Query("SELECT c FROM Cart c WHERE c.userId = :userId AND c.machineId = :machineId AND c.status = 1")
-    Optional<Cart> findActiveCartByUserAndMachine(@Param("userId") Integer userId, @Param("machineId") Integer machineId);
+    @Query("SELECT c FROM Cart c WHERE c.sessionId = :sessionId AND c.machineId = :machineId AND c.status = 1")
+    Optional<Cart> findActiveCartBySessionAndMachine(@Param("sessionId") String sessionId, @Param("machineId") Integer machineId);
     
     @Query("SELECT c FROM Cart c WHERE c.id = :cartId AND c.status = 1")
     Optional<Cart> findActiveCartById(@Param("cartId") Integer cartId);
     
-    @Query("SELECT c FROM Cart c WHERE c.userId = :userId AND c.status = 1")
-    Optional<Cart> findActiveCartByUser(@Param("userId") Integer userId);
+    @Query("SELECT c FROM Cart c WHERE c.sessionId = :sessionId AND c.status = 1")
+    Optional<Cart> findActiveCartBySession(@Param("sessionId") String sessionId);
 }
