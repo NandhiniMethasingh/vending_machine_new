@@ -1,0 +1,11 @@
+{
+  "routes": {
+    "/": {},
+    "/cart": {},
+    "/create-account": {},
+    "/dashboard": {},
+    "/products": {},
+    "/profile": {},
+    "/vending-dashboard": {}
+  }
+}

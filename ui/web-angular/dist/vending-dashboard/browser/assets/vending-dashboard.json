@@ -1,0 +1,43 @@
+{
+  "machine": {
+    "id": "MACHINE-001",
+    "location": "Mall Entrance",
+    "status": "ACTIVE"
+  },
+  "products": [
+    {
+      "slotId": "1",
+      "productId": "P1",
+      "name": "Energy Drink",
+      "price": 45.0,
+      "stock": 12,
+      "image": "https://via.placeholder.com/80x80?text=Energy"
+    },
+    {
+      "slotId": "2",
+      "productId": "P2",
+      "name": "Chips",
+      "price": 30.0,
+      "stock": 8,
+      "image": "https://via.placeholder.com/80x80?text=Chips"
+    },
+    {
+      "slotId": "3",
+      "productId": "P3",
+      "name": "Chocolate Bar",
+      "price": 25.0,
+      "stock": 10,
+      "image": "https://via.placeholder.com/80x80?text=Choco"
+    }
+    
+    ,{
+      "slotId": "4",
+      "productId": "P4",
+      "name": "Soda Can",
+      "price": 35,
+      "stock": 6,
+      "image": "https://via.placeholder.com/300x200?text=Soda"
+    }
+]
+
+}
