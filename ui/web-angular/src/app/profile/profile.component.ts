@@ -1,6 +1,7 @@
-import { Component, OnInit } from '@angular/core';
+import { Component, OnInit, Inject, PLATFORM_ID } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { Router } from '@angular/router';
+import { isPlatformBrowser } from '@angular/common';
 import { FormsModule } from '@angular/forms';
 
 @Component({
@@ -33,28 +34,30 @@ export class ProfileComponent implements OnInit {
     email: string;
   } | null = null;
 
-  constructor(private router: Router) {}
+  constructor(private router: Router, @Inject(PLATFORM_ID) private platformId: Object) {}
 
   // ===============================
   // ON INIT: CHECK IF USER LOGGED IN
   // ===============================
   ngOnInit() {
-    const storedUser = localStorage.getItem('userProfile');
+    if (isPlatformBrowser(this.platformId)) {
+      const storedUser = localStorage.getItem('userProfile');
 
-    if (storedUser) {
-      const user = JSON.parse(storedUser);
+      if (storedUser) {
+        const user = JSON.parse(storedUser);
 
-      this.profileData = user;
-      this.userIdentifier = user.email || user.mobile;
+        this.profileData = user;
+        this.userIdentifier = user.email || user.mobile;
 
-      // Hide login/create flow
-      this.showContinueStep = false;
-      this.showPasswordStep = false;
-      this.showOtpStep = false;
-      this.showNewUserIntroStep = false;
+        // Hide login/create flow
+        this.showContinueStep = false;
+        this.showPasswordStep = false;
+        this.showOtpStep = false;
+        this.showNewUserIntroStep = false;
 
-      // Show profile
-      this.showProfileView = true;
+        // Show profile
+        this.showProfileView = true;
+      }
     }
   }
 
@@ -128,7 +131,9 @@ export class ProfileComponent implements OnInit {
   // LOGOUT
   // ===============================
   logout() {
-    localStorage.removeItem('userProfile');
+    if (isPlatformBrowser(this.platformId)) {
+      localStorage.removeItem('userProfile');
+    }
 
     this.profileData = null;
     this.showProfileView = false;

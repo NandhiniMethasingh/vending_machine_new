@@ -1,58 +1,43 @@
 server:
-  port: 8081
+  port: ${SERVER_PORT:8081}
 
 spring:
   application:
     name: intermediate-server
   
   datasource:
-    url: jdbc:h2:mem:gatewaydb
-    driver-class-name: org.h2.Driver
-    username: sa
-    password: password
-  
-  h2:
-    console:
-      enabled: true
-      path: /h2-console
-      settings:
-        web-allow-others: true
+    url: ${DB_URL:jdbc:mysql://localhost:3306/gatewaydb}
+    driver-class-name: com.mysql.cj.jdbc.Driver
+    username: ${DB_USERNAME:root}
+    password: ${DB_PASSWORD:root}
   
   jpa:
     hibernate:
-      ddl-auto: create-drop
-    show-sql: true
+      ddl-auto: ${JPA_DDL_AUTO:update}
+    show-sql: ${JPA_SHOW_SQL:false}
     properties:
       hibernate:
-        dialect: org.hibernate.dialect.H2Dialect
+        dialect: org.hibernate.dialect.MySQLDialect
         format_sql: true
-  
-  cloud:
-    gateway:
-      # Disable default route locator to use our custom one
-      routes: []
       
 management:
   endpoints:
     web:
       exposure:
-        include: "*"
+        include: "health,info"
   endpoint:
     health:
-      show-details: always
+      show-details: when-authorized
 
 logging:
   level:
-    com.gateway.server: DEBUG
-    org.springframework.cloud.gateway: DEBUG
-    org.springframework.web.reactive: DEBUG
-    reactor.netty: INFO
+    com.gateway.server: ${LOG_LEVEL:INFO}
+    org.springframework.cloud.gateway: ${LOG_LEVEL:INFO}
   pattern:
     console: "%d{yyyy-MM-dd HH:mm:ss} - %msg%n"
-    file: "%d{yyyy-MM-dd HH:mm:ss} [%thread] %-5level %logger{36} - %msg%n"
 
 # Custom application properties
 app:
   gateway:
-    refresh-interval: 30000  # Auto-refresh interval in milliseconds (optional)
-    enable-auto-refresh: false  # Enable/disable auto-refresh
+    refresh-interval-ms: ${ROUTE_REFRESH_INTERVAL_MS:30000}  # Auto-refresh interval in milliseconds
+    frontend-url: ${FRONTEND_URL:http://localhost:3000}

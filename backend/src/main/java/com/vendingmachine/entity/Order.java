@@ -13,8 +13,8 @@ public class Order {
     @Column(name = "ord_id")
     private Integer id;
 
-    @Column(name = "ord_user_id", nullable = false)
-    private Integer userId;
+    @Column(name = "ord_session_id", nullable = false, length = 64)
+    private String sessionId;
 
     @Column(name = "ord_machine_id", nullable = false)
     private Integer machineId;
@@ -70,12 +70,12 @@ public class Order {
         this.id = id;
     }
 
-    public Integer getUserId() {
-        return userId;
+    public String getSessionId() {
+        return sessionId;
     }
 
-    public void setUserId(Integer userId) {
-        this.userId = userId;
+    public void setSessionId(String sessionId) {
+        this.sessionId = sessionId;
     }
 
     public Integer getMachineId() {

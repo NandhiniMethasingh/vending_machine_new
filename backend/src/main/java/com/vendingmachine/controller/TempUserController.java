@@ -28,40 +28,36 @@ public class TempUserController {
     
     @PostMapping("/register")
     public ResponseEntity<TempUserResponse> registerTempUser(@Valid @RequestBody TempUserRequest request) {
-        // Check if user already exists by device ID or email
-        Optional<TempUser> existingUser = tempUserRepository.findByDeviceIdOrEmail(request.getDeviceId(), request.getEmail());
-        
-        if (existingUser.isPresent()) {
-            // Return existing session
-            TempUser user = existingUser.get();
-            return ResponseEntity.ok(new TempUserResponse(
-                user.getSessionId(), 
-                user.getName(), 
-                "User already registered, returning existing session", 
+        // Check if user already exists by device ID (primary lookup)
+        return tempUserRepository.findByDeviceId(request.getDeviceId())
+            .map(existingUser -> ResponseEntity.ok(new TempUserResponse(
+                existingUser.getSessionId(), 
+                existingUser.getName(), 
+                "Existing user restored", 
                 true
-            ));
-        }
-        
-        // Generate unique session ID
-        String sessionId = UUID.randomUUID().toString().replace("-", "");
-        
-        // Create temporary user
-        TempUser tempUser = new TempUser(
-            sessionId, 
-            request.getName(), 
-            request.getEmail(), 
-            request.getMobile(),
-            request.getDeviceId()
-        );
-        
-        tempUserRepository.save(tempUser);
-        
-        return ResponseEntity.ok(new TempUserResponse(
-            sessionId, 
-            request.getName(), 
-            "Temporary user registered successfully", 
-            true
-        ));
+            )))
+            .orElseGet(() -> {
+                // Generate unique session ID
+                String sessionId = UUID.randomUUID().toString().replace("-", "");
+                
+                // Create new temporary user
+                TempUser tempUser = new TempUser(
+                    sessionId, 
+                    request.getName(), 
+                    request.getEmail(), 
+                    request.getMobile(),
+                    request.getDeviceId()
+                );
+                
+                tempUserRepository.save(tempUser);
+                
+                return ResponseEntity.ok(new TempUserResponse(
+                    sessionId, 
+                    request.getName(), 
+                    "Temporary user registered successfully", 
+                    true
+                ));
+            });
     }
     
     @GetMapping("/validate/{sessionId}")
@@ -80,12 +76,19 @@ public class TempUserController {
     @GetMapping("/device/{deviceId}")
     public ResponseEntity<TempUserResponse> getUserByDevice(@PathVariable String deviceId) {
         return tempUserRepository.findByDeviceId(deviceId)
-            .map(tempUser -> ResponseEntity.ok(new TempUserResponse(
-                tempUser.getSessionId(),
-                tempUser.getName(),
-                "Device user found",
-                true
-            )))
+            .map(existingUser -> {
+                // Generate new session ID for this login
+                String newSessionId = UUID.randomUUID().toString().replace("-", "");
+                existingUser.setSessionId(newSessionId);
+                tempUserRepository.save(existingUser);
+                
+                return ResponseEntity.ok(new TempUserResponse(
+                    newSessionId,
+                    existingUser.getName(),
+                    "Existing user restored",
+                    true
+                ));
+            })
             .orElse(ResponseEntity.notFound().build());
     }
 }

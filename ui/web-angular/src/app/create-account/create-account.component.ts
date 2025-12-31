@@ -1,7 +1,8 @@
-import { Component } from '@angular/core';
+import { Component, Inject, PLATFORM_ID } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { FormsModule } from '@angular/forms';
 import { Router } from '@angular/router';
+import { isPlatformBrowser } from '@angular/common';
 
 @Component({
   selector: 'app-create-account',
@@ -18,7 +19,7 @@ export class CreateAccountComponent {
   password = '';
   confirmPassword = '';
 
-  constructor(private router: Router) {}
+  constructor(private router: Router, @Inject(PLATFORM_ID) private platformId: Object) {}
 
   createAccount() {
     if (this.password !== this.confirmPassword) {
@@ -32,7 +33,9 @@ export class CreateAccountComponent {
   };
 
   // ✅ Save user profile
-  localStorage.setItem('userProfile', JSON.stringify(userProfile));
+  if (isPlatformBrowser(this.platformId)) {
+    localStorage.setItem('userProfile', JSON.stringify(userProfile));
+  }
 
   // ✅ Navigate to home
   this.router.navigate(['/home'], {

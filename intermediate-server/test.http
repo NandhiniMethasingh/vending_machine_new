@@ -1,97 +1,71 @@
-### Test Script for Dynamic Spring Boot API Gateway
+### Test Script for Secure Spring Cloud Gateway
 
 ### 1. Test Health Check
 GET http://localhost:8080/actuator/health
 
-### 2. List all routes (should be empty initially)
-GET http://localhost:8080/api/gateway/routes
+### 2. Test Frontend Route (should route to frontend URL)
+GET http://localhost:8080/
 
-### 3. Add a new route that maps /test/** to mock backend
-POST http://localhost:8080/api/gateway/routes
+### 3. Test Frontend Route with path
+GET http://localhost:8080/dashboard
+
+### 4. Test Database Route (requires route to be added via SQL first)
+# First add route via SQL:
+# INSERT INTO gateway_routes (route_id, path_pattern, target_uri, strip_prefix_count, enabled, description, http_method) 
+# VALUES ('test-service', '/api/test/**', 'https://jsonplaceholder.typicode.com', 1, true, 'Test external API', 'GET');
+
+# Then test the route:
+GET http://localhost:8080/api/test/posts/1
+
+### 5. Test another database route example
+# Add route via SQL:
+# INSERT INTO gateway_routes (route_id, path_pattern, target_uri, strip_prefix_count, enabled, description, http_method) 
+# VALUES ('user-service', '/api/users/**', 'https://reqres.in', 1, true, 'User service mock', 'GET');
+
+# Then test:
+GET http://localhost:8080/api/users/users/2
+
+### 6. Test invalid route (should return 404)
+GET http://localhost:8080/nonexistent/service
+
+### 7. Test actuator info endpoint
+GET http://localhost:8080/actuator/info
+
+### 8. Test POST route (if configured)
+# Add route via SQL:
+# INSERT INTO gateway_routes (route_id, path_pattern, target_uri, strip_prefix_count, enabled, description, http_method) 
+# VALUES ('echo-service', '/api/echo/**', 'https://httpbin.org', 1, true, 'Echo service', 'POST');
+
+POST http://localhost:8080/api/echo/post
 Content-Type: application/json
 
 {
-  "routeId": "test-route",
-  "pathPattern": "/test/**",
-  "targetUri": "http://localhost:8080/mock/backend",
-  "stripPrefixCount": 1,
-  "enabled": true
-}
-
-### 4. Refresh routes to load the new route into memory
-POST http://localhost:8080/api/gateway/refresh
-
-### 5. Verify the route was added
-GET http://localhost:8080/api/gateway/routes
-
-### 6. Test the gateway proxy - should route to mock backend
-GET http://localhost:8080/test/hello
-
-### 7. Test another endpoint through the gateway
-GET http://localhost:8080/test/status
-
-### 8. Test POST through the gateway
-POST http://localhost:8080/test/echo
-Content-Type: application/json
-
-{
-  "message": "Hello Gateway!",
+  "message": "Test message from gateway",
   "timestamp": "2024-01-01T00:00:00Z"
 }
 
-### 9. Update the route to change stripPrefixCount
-PUT http://localhost:8080/api/gateway/routes/1
-Content-Type: application/json
+### SQL Commands for Route Management (run in MySQL):
 
-{
-  "routeId": "test-route-updated",
-  "pathPattern": "/test/**",
-  "targetUri": "http://localhost:8080/mock/backend",
-  "stripPrefixCount": 2,
-  "enabled": true
-}
+# Create database if not exists:
+# CREATE DATABASE IF NOT EXISTS gatewaydb;
 
-### 10. Refresh routes after update
-POST http://localhost:8080/api/gateway/refresh
+# Add new routes:
+# INSERT INTO gateway_routes (route_id, path_pattern, target_uri, strip_prefix_count, enabled, description, http_method) 
+# VALUES 
+#   ('user-service', '/api/users/**', 'http://user-service:8081', 1, true, 'User management service', 'ALL'),
+#   ('order-service', '/api/orders/**', 'http://order-service:8082', 1, true, 'Order management service', 'ALL'),
+#   ('payment-service', '/api/payments/**', 'http://payment-service:8083', 1, true, 'Payment processing service', 'POST');
 
-### 11. Test with updated route
-GET http://localhost:8080/test/hello
+# List all routes:
+# SELECT * FROM gateway_routes;
 
-### 12. Delete the test route
-DELETE http://localhost:8080/api/gateway/routes/1
+# Update a route:
+# UPDATE gateway_routes SET target_uri = 'http://new-user-service:8081' WHERE route_id = 'user-service';
 
-### 13. Refresh routes after deletion
-POST http://localhost:8080/api/gateway/refresh
+# Disable a route:
+# UPDATE gateway_routes SET enabled = false WHERE route_id = 'user-service';
 
-### 14. Verify route deletion (should return 404)
-GET http://localhost:8080/test/hello
+# Delete a route:
+# DELETE FROM gateway_routes WHERE route_id = 'user-service';
 
-### 15. Access H2 Console (in browser)
-# http://localhost:8080/h2-console
-# JDBC URL: jdbc:h2:mem:gatewaydb
-# Username: sa
-# Password: password
-
-### 16. Add multiple routes for testing
-POST http://localhost:8080/api/gateway/routes
-Content-Type: application/json
-
-{
-  "routeId": "google-route",
-  "pathPattern": "/google/**",
-  "targetUri": "https://www.google.com",
-  "stripPrefixCount": 1,
-  "enabled": true
-}
-
-### 17. Refresh to load Google route
-POST http://localhost:8080/api/gateway/refresh
-
-### 18. Test Google proxy
-GET http://localhost:8080/google
-
-### 19. Test direct mock backend access (should work without gateway)
-GET http://localhost:8080/mock/backend/hello
-
-### 20. Test invalid route (should return 404)
-GET http://localhost:8080/nonexistent/path
+# View route refresh logs in application logs

@@ -41,12 +41,10 @@ public class CartService {
             throw new RuntimeException("Invalid session");
         }
         
-        // Find or create cart for this user and machine
-        Cart cart = cartRepository.findActiveCartByUserAndMachine(1, request.getMachineId())
+        // Find or create cart for this session and machine
+        Cart cart = cartRepository.findActiveCartBySessionAndMachine(request.getSessionId(), request.getMachineId())
             .orElseGet(() -> {
-                Cart newCart = new Cart();
-                newCart.setUserId(1); // For temp users, we'll use user ID 1
-                newCart.setMachineId(request.getMachineId());
+                Cart newCart = new Cart(request.getSessionId(), request.getMachineId());
                 newCart.setStatus(1); // Active status
                 return cartRepository.save(newCart);
             });
@@ -84,8 +82,8 @@ public class CartService {
             throw new RuntimeException("Invalid session");
         }
         
-        // Find active cart for this user
-        Optional<Cart> cart = cartRepository.findActiveCartByUser(1);
+        // Find active cart for this session
+        Optional<Cart> cart = cartRepository.findActiveCartBySession(sessionId);
         
         if (cart.isPresent()) {
             return getCartResponse(cart.get().getId());

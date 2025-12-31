@@ -249,7 +249,7 @@ CREATE TABLE tb_rate_card_mtr (
 16. tb_cart
 CREATE TABLE tb_cart (
   crt_id INT AUTO_INCREMENT PRIMARY KEY,
-  crt_user_id INT NOT NULL,
+  crt_session_id VARCHAR(64) NOT NULL,
   crt_machine_id INT NOT NULL,
   crt_slt_id INT,
   crt_total_pieces INT DEFAULT 0,
@@ -258,10 +258,15 @@ CREATE TABLE tb_cart (
   crt_created_at DATETIME DEFAULT CURRENT_TIMESTAMP,
   crt_updated_on DATETIME DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
   crt_timestamp TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
+<<<<<<< HEAD
   FOREIGN KEY (crt_user_id) REFERENCES tb_user(user_id),
   FOREIGN KEY (crt_slt_id) REFERENCES tb_vending_machine_slots(slt_id),
+=======
+>>>>>>> 8309a9f3309bb1ca18a529e56d74c7fb5d602a16
   FOREIGN KEY (crt_machine_id) REFERENCES tb_vending_machines(mch_id),
-  FOREIGN KEY (crt_status) REFERENCES tb_code_list(cl_id)
+  FOREIGN KEY (crt_status) REFERENCES tb_code_list(cl_id),
+  INDEX idx_cart_session_id (crt_session_id),
+  INDEX idx_cart_session_machine (crt_session_id, crt_machine_id)
 ) ENGINE=InnoDB;
 
 17. tb_cart_items
@@ -285,7 +290,7 @@ CREATE TABLE tb_cart_items (
 18. tb_orders
 CREATE TABLE tb_orders (
   ord_id INT AUTO_INCREMENT PRIMARY KEY,
-  ord_user_id INT NOT NULL,
+  ord_session_id VARCHAR(64) NOT NULL,
   ord_machine_id INT NOT NULL,
   ord_cart_id INT,
   ord_paid_status INT NOT NULL,
@@ -296,11 +301,15 @@ CREATE TABLE tb_orders (
   ord_created_at DATETIME DEFAULT CURRENT_TIMESTAMP,
   ord_updated_on DATETIME DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
   ord_timestamp TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
-  FOREIGN KEY (ord_user_id) REFERENCES tb_user(user_id),
   FOREIGN KEY (ord_machine_id) REFERENCES tb_vending_machines(mch_id),
   FOREIGN KEY (ord_cart_id) REFERENCES tb_cart(crt_id),
+<<<<<<< HEAD
   FOREIGN KEY (ord_paid_status) REFERENCES tb_code_list(cl_id),
   FOREIGN KEY (ord_status) REFERENCES tb_code_list(cl_id)
+=======
+  FOREIGN KEY (ord_status) REFERENCES tb_code_list(cl_id),
+  INDEX idx_orders_session_id (ord_session_id)
+>>>>>>> 8309a9f3309bb1ca18a529e56d74c7fb5d602a16
 ) ENGINE=InnoDB;
 
 19. tb_order_items
@@ -357,7 +366,7 @@ CREATE TABLE tb_maintenance_logs (
 22. tb_payments
 CREATE TABLE tb_payments (
   pay_id INT AUTO_INCREMENT PRIMARY KEY,
-  pay_user_id INT,
+  pay_session_id VARCHAR(64),
   pay_machine_id INT,
   pay_order_id INT,
   pay_total_amount DECIMAL(10,2),
@@ -378,12 +387,23 @@ CREATE TABLE tb_payments (
   pay_created_at DATETIME DEFAULT CURRENT_TIMESTAMP,
   pay_updated_on DATETIME DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
   pay_timestamp TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
+<<<<<<< HEAD
   FOREIGN KEY (pay_user_id) REFERENCES tb_user(user_id),
+=======
+  
+>>>>>>> 8309a9f3309bb1ca18a529e56d74c7fb5d602a16
   FOREIGN KEY (pay_machine_id) REFERENCES tb_vending_machines(mch_id),
   FOREIGN KEY (pay_order_id) REFERENCES tb_orders(ord_id),
   FOREIGN KEY (pay_status) REFERENCES tb_code_list(cl_id),
   FOREIGN KEY (pay_payment_mode) REFERENCES tb_code_list(cl_id),
+<<<<<<< HEAD
   INDEX idx_pay_attempt_key (pay_attempt_key),
+=======
+  
+  -- Indexes for performance
+  INDEX idx_pay_session_id (pay_session_id),
+  INDEX idx_pay_idempotency_key (pay_idempotency_key),
+>>>>>>> 8309a9f3309bb1ca18a529e56d74c7fb5d602a16
   INDEX idx_pay_gateway_payment_id (pay_gateway_payment_id),
   INDEX idx_pay_status_retry (pay_status, pay_next_retry_at)
 ) ENGINE=InnoDB;
