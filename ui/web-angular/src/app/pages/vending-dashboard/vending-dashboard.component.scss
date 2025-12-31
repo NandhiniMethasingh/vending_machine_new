@@ -583,3 +583,39 @@ background: linear-gradient(135deg, #4f46e5, #22c55e);
   background: white;
   color: #3f51b5;
 }
+/* MOBILE COMPACT PRIME NG DIALOG */
+@media (max-width: 480px) {
+
+  :host ::ng-deep .p-dialog {
+    width: 88vw !important;
+    border-radius: 14px;
+  }
+
+  :host ::ng-deep .p-dialog-header {
+    padding: 9px 14px !important;
+  }
+
+  :host ::ng-deep .p-dialog-content {
+    padding: 20px 14px !important;
+  }
+
+  /* compact input fields */
+  :host ::ng-deep .p-inputtext {
+    height: 34px;
+    font-size: 13px;
+    padding: 6px 8px;
+  }
+
+  /* compact button */
+  :host ::ng-deep .p-button {
+    height: 34px;
+    font-size: 13px;
+    padding: 4px 10px;
+  }
+}
+/* space between label and input */
+:host ::ng-deep label {
+  display: block;
+  margin-bottom: 10px;
+}
+
