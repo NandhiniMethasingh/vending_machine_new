@@ -60,8 +60,8 @@ CREATE TABLE tb_person_mtr (
   FOREIGN KEY (person_org_id) REFERENCES tb_organization(org_id)
 ) ENGINE=InnoDB;
 
-5. tb_department
-CREATE TABLE tb_department (
+5. tb_department_mtr
+CREATE TABLE tb_department_mtr (
   dept_id INT AUTO_INCREMENT PRIMARY KEY,
   dept_org_id INT,
   dept_name VARCHAR(255),
@@ -90,7 +90,7 @@ CREATE TABLE tb_employee_mtr (
   emp_updated_on DATETIME DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
   emp_timestamp TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
   FOREIGN KEY (emp_person_id) REFERENCES tb_person_mtr(person_id),
-  FOREIGN KEY (emp_dept_id) REFERENCES tb_department(dept_id),
+  FOREIGN KEY (emp_dept_id) REFERENCES tb_department_mtr(dept_id),
   FOREIGN KEY (emp_type) REFERENCES tb_code_list(cl_id),
   FOREIGN KEY (emp_status) REFERENCES tb_code_list(cl_id)
 ) ENGINE=InnoDB;
@@ -131,37 +131,49 @@ CREATE TABLE tb_user (
 
 9. tb_vending_machines
 CREATE TABLE tb_vending_machines (
-  mch_id INT AUTO_INCREMENT PRIMARY KEY,
-  mch_serial_number VARCHAR(128) UNIQUE NOT NULL,
-  mch_org_id INT NOT NULL,
-  mch_status INT,
-  mch_last_restocked TIMESTAMP,
-  mch_last_maintained TIMESTAMP,
-  mch_created_at DATETIME DEFAULT CURRENT_TIMESTAMP,
-  mch_updated_on DATETIME DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
-  mch_timestamp TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
-  FOREIGN KEY (mch_org_id) REFERENCES tb_organization(org_id),
-  FOREIGN KEY (mch_status) REFERENCES tb_code_list(cl_id)
+  vm_mch_id INT AUTO_INCREMENT PRIMARY KEY,
+  vm_mch_serial_number VARCHAR(128) UNIQUE NOT NULL,
+  vm_mch_org_id INT NOT NULL,
+  vm_mch_status INT,
+  vm_mch_last_restocked TIMESTAMP,
+  vm_mch_last_maintained TIMESTAMP,
+  vm_mch_created_at DATETIME DEFAULT CURRENT_TIMESTAMP,
+  vm_mch_updated_on DATETIME DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
+  vm_mch_timestamp TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
+  FOREIGN KEY (vm_mch_org_id) REFERENCES tb_organization(org_id),
+  FOREIGN KEY (vm_mch_status) REFERENCES tb_code_list(cl_id)
 ) ENGINE=InnoDB;
 
-10. tb_vm_location
-CREATE TABLE tb_vm_location (
-  vm_loc_id INT NOT NULL,
-  vm_mch_id INT NOT NULL,
-  vm_date_of_installation DATE NOT NULL,
-  vm_date_of_removal DATE,
-  vm_loc_info VARCHAR(255),
-  vm_status INT DEFAULT 1,
+10.tb_vm_location (vending machine location)
+  CREATE TABLE tb_vm_location (
+  vm_location_id INT AUTO_INCREMENT PRIMARY KEY,
+  vm_location_name VARCHAR(255) NOT NULL, 
+  vm_org_id INT NOT NULL,         
+  vm_status INT DEFAULT 1,          
   vm_created_at DATETIME DEFAULT CURRENT_TIMESTAMP,
   vm_updated_on DATETIME DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
   vm_timestamp TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
-  FOREIGN KEY (vm_mch_id) REFERENCES tb_vending_machines(mch_id),
-  FOREIGN KEY (vm_loc_id) REFERENCES tb_location_mtr(loc_id),
   FOREIGN KEY (vm_status) REFERENCES tb_code_list(cl_id)
 ) ENGINE=InnoDB;
 
-11. tb_item_mtr
-CREATE TABLE tb_items (
+11.tb_vm_location_mapping
+CREATE TABLE tb_vm_location_mapping (
+  vm_loc_map_id INT AUTO_INCREMENT PRIMARY KEY,
+  vm_loc_vm_mch_id INT NOT NULL,      -- FK to tb_vending_machines
+  vm_loc_vm_location_id INT NOT NULL,     -- FK to tb_vm_location
+  vm_loc_additional_loc_info VARCHAR(255), 
+  vm_date_of_installation DATETIME, 
+  vm_date_of_removal DATETIME,        
+  vm_loc_created_at DATETIME DEFAULT CURRENT_TIMESTAMP,
+  vm_loc_updated_on DATETIME DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
+  vm_loc_timestamp TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
+
+  FOREIGN KEY (vm_loc_vm_location_id) REFERENCES tb_vm_location(vm_location_id),
+  FOREIGN KEY (vm_loc_vm_mch_id) REFERENCES tb_vending_machines(vm_mch_id)
+) ENGINE=InnoDB;
+
+12. tb_item_mtr
+CREATE TABLE tb_items_mtr (
   item_id INT AUTO_INCREMENT PRIMARY KEY,
   item_name VARCHAR(255),
   item_description TEXT,
@@ -178,41 +190,41 @@ CREATE TABLE tb_items (
   FOREIGN KEY (item_status) REFERENCES tb_code_list(cl_id)
 ) ENGINE=InnoDB;
 
-12. tb_vending_machine_slots
-CREATE TABLE tb_vending_machine_slots (
-  slt_id INT AUTO_INCREMENT PRIMARY KEY,
-  slt_vending_machine_id INT NOT NULL,
-  slt_slot_number INT NOT NULL,
-  slt_max_capacity INT DEFAULT 10,
-  slt_status INT DEFAULT 1,
-  slt_created_at DATETIME DEFAULT CURRENT_TIMESTAMP,
-  slt_updated_on DATETIME DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
-  slt_timestamp TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
-  FOREIGN KEY (slt_vending_machine_id) REFERENCES tb_vending_machines(mch_id),
-  FOREIGN KEY (slt_status) REFERENCES tb_code_list(cl_id),
-  UNIQUE KEY uq_machine_slot (slt_vending_machine_id, slt_slot_number)
+13. tb_vending_machine_row
+CREATE TABLE tb_vending_machine_row (
+  vm_row_id INT AUTO_INCREMENT PRIMARY KEY,
+  vm_row_vm_mch_id INT NOT NULL,
+  vm_row_number INT NOT NULL,
+  vm_row_max_capacity INT DEFAULT 10,
+  vm_row_status INT DEFAULT 1,
+  vm_row_created_at DATETIME DEFAULT CURRENT_TIMESTAMP,
+  vm_row_updated_on DATETIME DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
+  vm_row_timestamp TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
+  FOREIGN KEY (vm_row_vm_mch_id) REFERENCES tb_vending_machines(vm_mch_id),
+  FOREIGN KEY (vm_row_status) REFERENCES tb_code_list(cl_id),
+  UNIQUE KEY uq_machine_slot (vm_row_vm_mch_id, vm_row_number)
 ) ENGINE=InnoDB;
 
-13. tb_vm_inventory_item_mapping
-CREATE TABLE tb_vm_inventory_item_mapping (
+14. tb_vm_row_item
+CREATE TABLE tb_vm_row_item (
   vmi_id INT AUTO_INCREMENT PRIMARY KEY,
-  vmi_vending_machine_id INT NOT NULL,
-  vmi_slt_id INT NOT NULL,
+  vmi_vm_mch_id INT NOT NULL,
+  vmi_row_id INT NOT NULL,
   vmi_item_id INT NOT NULL,
   vmi_status INT DEFAULT 1,
   vmi_created_at DATETIME DEFAULT CURRENT_TIMESTAMP,
   vmi_updated_on DATETIME DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
   vmi_timestamp TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
 
-  FOREIGN KEY (vmi_vending_machine_id) REFERENCES tb_vending_machines(mch_id),
-  FOREIGN KEY (vmi_slt_id) REFERENCES tb_vending_machine_slots(slt_id),
-  FOREIGN KEY (vmi_item_id) REFERENCES tb_items(item_id),
+  FOREIGN KEY (vmi_vm_mch_id) REFERENCES tb_vending_machines(vm_mch_id),
+  FOREIGN KEY (vmi_row_id) REFERENCES tb_vending_machine_row(vm_row_id),
+  FOREIGN KEY (vmi_item_id) REFERENCES tb_items_mtr(item_id),
   FOREIGN KEY (vmi_status) REFERENCES tb_code_list(cl_id),
 
-  UNIQUE KEY uq_vm_slot (vmi_vending_machine_id, vmi_slt_id)
+  UNIQUE KEY uq_vm_slot (vmi_vm_mch_id, vmi_row_id)
 ) ENGINE=InnoDB;
 
-14. CREATE TABLE tb_vm_inventory_stock_mapping (
+15. CREATE TABLE tb_vm_row_stock (
   vms_id INT AUTO_INCREMENT PRIMARY KEY,
   vms_vmi_id INT NOT NULL,
   vms_quantity INT NOT NULL,
@@ -222,16 +234,15 @@ CREATE TABLE tb_vm_inventory_item_mapping (
   vms_created_at DATETIME DEFAULT CURRENT_TIMESTAMP,
   vms_updated_on DATETIME DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
   vms_timestamp TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
-  FOREIGN KEY (vms_vmi_id) REFERENCES tb_vm_inventory_item_mapping(vmi_id)
+  FOREIGN KEY (vms_vmi_id) REFERENCES tb_vm_row_item(vmi_id)
 ) ENGINE=InnoDB;
 
-15. tb_rate_card_mtr
+16. tb_rate_card_mtr
 CREATE TABLE tb_rate_card_mtr (
   rcm_id INT AUTO_INCREMENT PRIMARY KEY,
   rcm_person_id INT NOT NULL,
- -- rcm_vending_machine_id INT NOT NULL,
   rcm_item_id INT NOT NULL,
-  rcm_loc_id INT,
+  rcm_vm_location_id INT,
   rcm_item_price DECIMAL(10,2),
   rcm_effective_date_from DATE,
   rcm_effective_date_to DATE,
@@ -240,36 +251,29 @@ CREATE TABLE tb_rate_card_mtr (
   rcm_updated_on DATETIME DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
   rcm_timestamp TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
   FOREIGN KEY (rcm_person_id) REFERENCES tb_person_mtr(person_id),
-  FOREIGN KEY (rcm_vending_machine_id) REFERENCES tb_vending_machines(mch_id),
-  FOREIGN KEY (rcm_item_id) REFERENCES tb_items(item_id),
-  FOREIGN KEY (rcm_loc_id) REFERENCES tb_location_mtr(loc_id),
+  FOREIGN KEY (rcm_item_id) REFERENCES tb_items_mtr(item_id),
+  FOREIGN KEY (rcm_vm_location_id) REFERENCES tb_vm_location(vm_location_id),
   FOREIGN KEY (rcm_status) REFERENCES tb_code_list(cl_id)
 ) ENGINE=InnoDB;
 
-16. tb_cart
+17. tb_cart
 CREATE TABLE tb_cart (
   crt_id INT AUTO_INCREMENT PRIMARY KEY,
   crt_session_id VARCHAR(64) NOT NULL,
-  crt_machine_id INT NOT NULL,
-  crt_slt_id INT,
+  crt_vm_mch_id INT NOT NULL,
   crt_total_pieces INT DEFAULT 0,
   crt_total_amount DECIMAL(10,2),
   crt_status INT,
   crt_created_at DATETIME DEFAULT CURRENT_TIMESTAMP,
   crt_updated_on DATETIME DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
   crt_timestamp TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
-<<<<<<< HEAD
-  FOREIGN KEY (crt_user_id) REFERENCES tb_user(user_id),
-  FOREIGN KEY (crt_slt_id) REFERENCES tb_vending_machine_slots(slt_id),
-=======
->>>>>>> 8309a9f3309bb1ca18a529e56d74c7fb5d602a16
-  FOREIGN KEY (crt_machine_id) REFERENCES tb_vending_machines(mch_id),
+  FOREIGN KEY (crt_vm_mch_id) REFERENCES tb_vending_machines(vm_mch_id),
   FOREIGN KEY (crt_status) REFERENCES tb_code_list(cl_id),
   INDEX idx_cart_session_id (crt_session_id),
-  INDEX idx_cart_session_machine (crt_session_id, crt_machine_id)
+  INDEX idx_cart_session_machine (crt_session_id, crt_vm_mch_id)
 ) ENGINE=InnoDB;
 
-17. tb_cart_items
+18. tb_cart_items
 CREATE TABLE tb_cart_items (
   cit_id INT AUTO_INCREMENT PRIMARY KEY,
   cit_cart_id INT NOT NULL,
@@ -283,15 +287,15 @@ CREATE TABLE tb_cart_items (
   cit_updated_on DATETIME DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
   cit_timestamp TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
   FOREIGN KEY (cit_cart_id) REFERENCES tb_cart(crt_id),
-  FOREIGN KEY (cit_item_id) REFERENCES tb_items(item_id),
+  FOREIGN KEY (cit_item_id) REFERENCES tb_items_mtr(item_id),
   FOREIGN KEY (cit_status) REFERENCES tb_code_list(cl_id)
 ) ENGINE=InnoDB;
 
-18. tb_orders
+19. tb_orders
 CREATE TABLE tb_orders (
   ord_id INT AUTO_INCREMENT PRIMARY KEY,
   ord_session_id VARCHAR(64) NOT NULL,
-  ord_machine_id INT NOT NULL,
+  ord_vm_mch_id INT NOT NULL,
   ord_cart_id INT,
   ord_paid_status INT NOT NULL,
   ord_total_quantity INT,
@@ -301,22 +305,17 @@ CREATE TABLE tb_orders (
   ord_created_at DATETIME DEFAULT CURRENT_TIMESTAMP,
   ord_updated_on DATETIME DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
   ord_timestamp TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
-  FOREIGN KEY (ord_machine_id) REFERENCES tb_vending_machines(mch_id),
+  FOREIGN KEY (ord_vm_mch_id) REFERENCES tb_vending_machines(vm_mch_id),
   FOREIGN KEY (ord_cart_id) REFERENCES tb_cart(crt_id),
-<<<<<<< HEAD
   FOREIGN KEY (ord_paid_status) REFERENCES tb_code_list(cl_id),
-  FOREIGN KEY (ord_status) REFERENCES tb_code_list(cl_id)
-=======
   FOREIGN KEY (ord_status) REFERENCES tb_code_list(cl_id),
   INDEX idx_orders_session_id (ord_session_id)
->>>>>>> 8309a9f3309bb1ca18a529e56d74c7fb5d602a16
 ) ENGINE=InnoDB;
 
-19. tb_order_items
+20. tb_order_items
 CREATE TABLE tb_order_items (
   oit_id INT AUTO_INCREMENT PRIMARY KEY,
   oit_order_id INT NOT NULL,
-  oit_slot_id INT NOT NULL,
   oit_item_id INT NOT NULL,
   oit_item_status INT,
   oit_unit_price DECIMAL(10,2),
@@ -326,48 +325,33 @@ CREATE TABLE tb_order_items (
   oit_updated_on DATETIME DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
   oit_timestamp TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
   FOREIGN KEY (oit_order_id) REFERENCES tb_orders(ord_id),
-  FOREIGN KEY (oit_slot_id) REFERENCES tb_vending_machine_slots(slt_id),
-  FOREIGN KEY (oit_item_id) REFERENCES tb_items(item_id),
+  FOREIGN KEY (oit_item_id) REFERENCES tb_items_mtr(item_id),
   FOREIGN KEY (oit_item_status) REFERENCES tb_code_list(cl_id)
 ) ENGINE=InnoDB;
 
-20. tb_dispense_logs
+21. tb_dispense_logs
 CREATE TABLE tb_dispense_logs (
   dsp_id INT AUTO_INCREMENT PRIMARY KEY,
   dsp_order_id INT,
-  dsp_slot_id INT,
-  dsp_machine_id INT,
-  dsp_quantity INT,
+  dsp_row_id INT,
+  dsp_vm_mch_id INT,
+  dsp_quantity INT DEFAULT 1,
   dsp_status INT,
   dsp_created_at DATETIME DEFAULT CURRENT_TIMESTAMP,
   dsp_updated_on DATETIME DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
   dsp_timestamp TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
   FOREIGN KEY (dsp_order_id) REFERENCES tb_orders(ord_id),
-  FOREIGN KEY (dsp_slot_id) REFERENCES tb_vending_machine_slots(slt_id),
-  FOREIGN KEY (dsp_machine_id) REFERENCES tb_vending_machines(mch_id),
+  FOREIGN KEY (dsp_row_id) REFERENCES tb_vending_machine_row(vm_row_id),
+  FOREIGN KEY (dsp_vm_mch_id) REFERENCES tb_vending_machines(vm_mch_id),
   FOREIGN KEY (dsp_status) REFERENCES tb_code_list(cl_id)
 ) ENGINE=InnoDB;
 
-21. tb_maintenance_logs
-CREATE TABLE tb_maintenance_logs (
-  log_id INT AUTO_INCREMENT PRIMARY KEY,
-  log_machine_id INT,
-  log_mechanic_id INT,
-  log_issue TEXT,
-  log_status INT,
-  log_created_at DATETIME DEFAULT CURRENT_TIMESTAMP,
-  log_updated_on DATETIME DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
-  log_timestamp TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
-  FOREIGN KEY (log_machine_id) REFERENCES tb_vending_machines(mch_id),
-  FOREIGN KEY (log_mechanic_id) REFERENCES tb_person_mtr(person_id),
-  FOREIGN KEY (log_status) REFERENCES tb_code_list(cl_id)
-) ENGINE=InnoDB;
 
 22. tb_payments
 CREATE TABLE tb_payments (
   pay_id INT AUTO_INCREMENT PRIMARY KEY,
   pay_session_id VARCHAR(64),
-  pay_machine_id INT,
+  pay_vm_mch_id INT,
   pay_order_id INT,
   pay_total_amount DECIMAL(10,2),
   pay_status INT,
@@ -387,27 +371,54 @@ CREATE TABLE tb_payments (
   pay_created_at DATETIME DEFAULT CURRENT_TIMESTAMP,
   pay_updated_on DATETIME DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
   pay_timestamp TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
-<<<<<<< HEAD
-  FOREIGN KEY (pay_user_id) REFERENCES tb_user(user_id),
-=======
-  
->>>>>>> 8309a9f3309bb1ca18a529e56d74c7fb5d602a16
-  FOREIGN KEY (pay_machine_id) REFERENCES tb_vending_machines(mch_id),
+  FOREIGN KEY (pay_vm_mch_id) REFERENCES tb_vending_machines(vm_mch_id),
   FOREIGN KEY (pay_order_id) REFERENCES tb_orders(ord_id),
   FOREIGN KEY (pay_status) REFERENCES tb_code_list(cl_id),
   FOREIGN KEY (pay_payment_mode) REFERENCES tb_code_list(cl_id),
-<<<<<<< HEAD
   INDEX idx_pay_attempt_key (pay_attempt_key),
-=======
   
   -- Indexes for performance
   INDEX idx_pay_session_id (pay_session_id),
-  INDEX idx_pay_idempotency_key (pay_idempotency_key),
->>>>>>> 8309a9f3309bb1ca18a529e56d74c7fb5d602a16
+  INDEX idx_pay_attempt_key (pay_attempt_key),
   INDEX idx_pay_gateway_payment_id (pay_gateway_payment_id),
   INDEX idx_pay_status_retry (pay_status, pay_next_retry_at)
 ) ENGINE=InnoDB;
 
 
+23.tb_fulfillment
+  CREATE TABLE tb_fulfillment (
+  ffl_id INT AUTO_INCREMENT PRIMARY KEY,
+  ffl_order_id INT NOT NULL,
+  ffl_vm_mch_id INT NOT NULL,
+  ffl_status INT NOT NULL,     --
+  ffl_initiated_at DATETIME,
+  ffl_completed_at DATETIME,
+  ffl_created_at DATETIME DEFAULT CURRENT_TIMESTAMP,
+  ffl_updated_on DATETIME DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
+  ffl_timestamp TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
 
+  FOREIGN KEY (ffl_order_id) REFERENCES tb_orders(ord_id),
+  FOREIGN KEY (ffl_vm_mch_id) REFERENCES tb_vending_machines(vm_mch_id),
+  FOREIGN KEY (ffl_status) REFERENCES tb_code_list(cl_id)
+) ENGINE=InnoDB;
+
+24.tb_fulfillment_items
+  CREATE TABLE tb_fulfillment_items (
+  ffli_id INT AUTO_INCREMENT PRIMARY KEY,
+  ffli_ffl_id INT NOT NULL,
+  ffli_vm_mch_id INT NOT NULL,
+  ffli_row_id INT NOT NULL,
+  ffli_item_id INT NOT NULL,
+  ffli_quantity INT NOT NULL,
+  ffli_requested_qty INT NOT NULL,
+  ffli_delivered_qty INT NOT NULL,
+  ffli_created_at DATETIME DEFAULT CURRENT_TIMESTAMP,
+  ffli_updated_on DATETIME DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
+  ffli_timestamp TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
+
+  FOREIGN KEY (ffli_ffl_id) REFERENCES tb_fulfillment(ffl_id),
+  FOREIGN KEY (ffli_vm_mch_id) REFERENCES tb_vending_machines(vm_mch_id),
+  FOREIGN KEY (ffli_row_id) REFERENCES tb_vending_machine_row(vm_row_id),
+  FOREIGN KEY (ffli_item_id) REFERENCES tb_items_mtr(item_id)
+) ENGINE=InnoDB;
 
