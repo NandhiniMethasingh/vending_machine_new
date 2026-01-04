@@ -422,3 +422,26 @@ CREATE TABLE tb_payments (
   FOREIGN KEY (ffli_item_id) REFERENCES tb_items_mtr(item_id)
 ) ENGINE=InnoDB;
 
+25.tb_vm_refill — Refill / Restock Log
+  CREATE TABLE tb_vm_refill (
+  rfl_id INT AUTO_INCREMENT PRIMARY KEY,
+  rfl_vm_mch_id INT NOT NULL,          
+  rfl_row_id INT NOT NULL,            
+  rfl_item_id INT NOT NULL,           
+  rfl_quantity INT NOT NULL,            
+  rfl_person_id INT NOT NULL,           
+  rfl_refill_date DATETIME NOT NULL,
+  rfl_last_date_of_refill DATETIME NOT NULL,     
+  rfl_status INT DEFAULT 1,             
+  rfl_created_at DATETIME DEFAULT CURRENT_TIMESTAMP,
+  rfl_updated_on DATETIME DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
+  rfl_timestamp TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
+  FOREIGN KEY (rfl_vm_mch_id) REFERENCES tb_vending_machines(vm_mch_id),
+  FOREIGN KEY (rfl_row_id) REFERENCES tb_vending_machine_row(vm_row_id),
+  FOREIGN KEY (rfl_item_id) REFERENCES tb_items_mtr(item_id),
+  FOREIGN KEY (rfl_person_id) REFERENCES tb_person_mtr(person_id),
+  FOREIGN KEY (rfl_status) REFERENCES tb_code_list(cl_id),
+  INDEX idx_refill_machine (rfl_vm_mch_id),
+  INDEX idx_refill_person (rfl_person_id),
+  INDEX idx_refill_date (rfl_refill_date)
+) ENGINE=InnoDB;
