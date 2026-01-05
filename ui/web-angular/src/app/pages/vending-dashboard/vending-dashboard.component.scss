@@ -1,5 +1,6 @@
 .page {
-  padding: 1.5rem 2rem;
+  padding: 0rem 2rem;
+  margin-top: 0;   
   display: flex;
   flex-direction: column;
   gap: 1.5rem;
@@ -8,10 +9,11 @@
 
 .topbar {
   display: flex;
+  padding: 0.75rem 1.25rem ;
   align-items: center;
   justify-content: space-between;
   background: var(--card-bg);
-  border-radius: 1rem;
+  border-radius: 2rem;  
   padding: 1rem 1.5rem;
   box-shadow: 0 8px 20px rgba(15, 23, 42, 0.05);
 }
@@ -26,7 +28,7 @@
   width: 40px;
   height: 40px;
   border-radius: 50%;
-background: linear-gradient(135deg, #4f46e5, #22c55e);
+  background: linear-gradient(135deg, #4f46e5, #22c55e);
   color: #fff;
   display: flex;
   align-items: center;
@@ -42,7 +44,7 @@ background: linear-gradient(135deg, #4f46e5, #22c55e);
 }
 
 .status-active {
-  color: #16a34a;
+  color: lab(30.62% 74.7 -101.06);
 }
 
 .status-inactive {
@@ -81,9 +83,14 @@ background: linear-gradient(135deg, #4f46e5, #22c55e);
 }
 
 .product-card ::ng-deep .p-card {
-  height: 100%;
-  border-radius: 1rem;
+  width: 285px;
+  height: 215px;        
+  padding: 10px;
+  border-radius: 16px;
   background: #ffffff;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
   box-shadow: 0 10px 25px rgba(15, 23, 42, 0.08);
 }
 
@@ -92,11 +99,13 @@ background: linear-gradient(135deg, #4f46e5, #22c55e);
   flex-direction: column;
   height: 100%;
   gap: 0.5rem;
+  justify-content: space-between;
 }
 
 .product-media img {
-  width: 100%;
-  border-radius: 0.75rem;
+  width: 210px;
+  height: 160px;
+  border-radius: 1rem;
   object-fit: cover;
   aspect-ratio: 4 / 3;
   background: #e3f0ff;
@@ -152,7 +161,7 @@ background: linear-gradient(135deg, #4f46e5, #22c55e);
   border-radius: 20px;
   padding: 8px 12px;
   box-shadow: 0 8px 28px rgba(40, 40, 71, 0.06);
-  min-width: 160px;
+  min-width: 220px;
   justify-content: space-between;
   gap: 12px;
 }
@@ -243,7 +252,7 @@ background: linear-gradient(135deg, #4f46e5, #22c55e);
 }
 
 .product-actions {
-  margin-top: 0.75rem;
+  margin-top: 1rem;
   display: flex;
   justify-content: flex-end;
   gap: 0.5rem;
@@ -371,8 +380,10 @@ background: linear-gradient(135deg, #4f46e5, #22c55e);
 
 .add-btn {
   width: 100%;
+  height: 45px;
   padding: 8px 0;
-  border-radius: 999px;
+  border-radius: 30px;
+  border: 2px solid #16a34a;
   font-weight: 600;
   cursor: pointer;
 }
@@ -435,6 +446,624 @@ background: linear-gradient(135deg, #4f46e5, #22c55e);
     padding: 8px 14px;
     font-size: 14px;
   }
+
+  .counter-box {
+  width: 100%;
+  height: 45px;           /* SAME HEIGHT AS ADD BUTTON */
+  border-radius: 30px;
+  border: 2px solid #16a34a;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 0 12px;
+}
+.action-area {
+  height: 45px;            /* SAME ALWAYS */
+}
+.product-img{
+  width: 160px;
+  height: 113px;
+  object-fit: cover;
+  border-radius: 14px;
+}
+
+@media (min-width: 992px) {
+  .topbar {
+    margin-top: 30px;   /* reduce extra big gap on top */
+  }
+}
+
+/* mobile view stays rounded */
+@media (max-width: 768px) {
+  .topbar {
+    max-width: 100%;
+    border-radius: 20px;
+  }
+}
+/* mobile bottom spacing for cart summary */
+@media (max-width: 768px) {
+  .cart-summary-wrapper {
+    margin-bottom: 18px;     
+  }
+
+  .cart-summary-wrapper ::ng-deep .p-card {
+    margin-bottom: 18px;     
+  }
+}
+/* Add inner spacing inside Selected Items card */
+.cart-summary-wrapper ::ng-deep .p-card .p-card-body {
+  padding: 16px 20px !important;   /* top-bottom 16px, left-right 20px */
+}
+
+/* optional: more roundness */
+.cart-summary-wrapper ::ng-deep .p-card {
+  border-radius: 18px !important;
+}
+/* MOBILE CENTER FIX */
+@media (max-width: 768px) {
+
+  /* Force main layout content to center */
+  :host ::ng-deep .layout-main {
+    display: flex !important;
+    justify-content: center !important;
+  }
+
+  /* Center whole dashboard container */
+  :host ::ng-deep .page {
+    width: 100%;
+    max-width: 320px;
+    margin: 0 auto !important;
+    padding: 12px !important;
+  }
+
+  /* Center machine header card */
+  :host ::ng-deep .machine-header-card {
+    margin-left: auto !important;
+    margin-right: auto !important;
+  }
+
+  /* Center product grid items */
+  :host ::ng-deep .product-grid {
+    justify-content: center !important;
+  }
+
+  /* Add gap from bottom for cart */
+  :host ::ng-deep .cart-summary-wrapper {
+    margin-bottom: 10px !important;
+  }
+
+  /* Prevent sticking to edges */
+  :host ::ng-deep .cart-summary {
+    padding: 14px !important;
+  }
+}
+/* -------- MOBILE FIXES -------- */
+
+@media (max-width: 768px) {
+
+  /* center whole page content */
+  .page {
+    max-width: 115%;
+    max-width: 480px;
+    padding: 1rem;
+  }
+
+  /* center Vending Console / VendPro card */
+  .topbar,
+  .machine-header-card,
+  .p-card {
+    margin-left: auto !important;
+    margin-right: auto !important;
+  }
+
+  /* center Machine Slots title */
+  .section-title {
+    text-align: center;
+  }
+
+  /* mobile product grid – 2 per row */
+  .product-grid {
+    display: grid;
+    grid-template-columns: repeat(2, 1fr) !important;
+    justify-items: center;
+    align-items: start;
+    
+  }
+
+  /* product card size fix */
+  .product-card ::ng-deep .p-card {
+    width: 150px !important;
+    height: auto !important;
+  }
+
+  /* product image responsive */
+  .product-media img {
+    width: 225px !important;
+    height: 139.7px !important;
+    object-fit: cover;
+  }
+
+  /* Add button full width */
+  .add-btn-strong,
+  .qty-pill {
+    width: 120% !important;
+  }
+
+  /* bottom cart spacing */
+  .cart-summary-wrapper {
+    margin-bottom: 20px !important;
+    padding-bottom: 10px !important;
+  }
+
+  /* Selected items card padding */
+  .cart-summary {
+    padding: 10px !important;
+  }
+}
+@media (max-width: 768px) {
+  .page,
+  .layout-wrapper,
+  .layout-main {
+    margin-top: 0 !important;
+    padding-top: 0 !important;
+  }
+}
+
+/* 📱 MOBILE — center cards with equal side gaps */
+@media (max-width: 768px) {
+
+  .product-grid {
+    display: grid;
+    grid-template-columns: repeat(2, 1fr);
+    gap: 16px;
+
+    /* ⭐ key fixes */
+    padding-left: 12px;
+    padding-right: 12px;
+
+    justify-content: center;
+    align-items: start;
+  }
+
+  /* prevent card stretching full width */
+  .product-card {
+    width: 120%;
+    max-width: 140px;
+    margin-left: auto;
+    margin-right: auto;
+  }
+}
+/* 📱 MOBILE VIEW FIX */
+@media (max-width: 600px) {
+
+  /* tighten card padding */
+  .product-card-inner {
+    padding: 8px 10px;
+    justify-content: flex-start;
+  }
+
+  /* reduce gap under image */
+  .product-media {
+    margin-bottom: 4px !important;
+  }
+
+  /* reduce gap below name/price/stock */
+  .product-info {
+    margin-bottom: 2px !important;
+  }
+
+  /* bring Add / counter closer */
+  .product-actions {
+    margin-top: 2px !important;
+  }
+
+  /* smaller internal spacing */
+  p-card .p-card-body {
+    padding: 8px !important;
+  }
+
+  /* keep cards centered */
+  .product-grid {
+    justify-content: center;
+  }
+}
+/* 📌 MOBILE IMAGE SQUARE FIX */
+@media (max-width: 768px) {
+  .product-media {
+    width: 100%;
+    aspect-ratio: 1 / 1;     /* square box */
+    overflow: hidden;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+  }
+
+  .product-media img {
+    width: 100%;
+    height: 100%;
+    object-fit: contain;      /* no crop */
+  }
+}
+/* 📱 MOBILE VIEW ONLY — remove extra space above VendPro card */
+@media (max-width: 768px) {
+
+  body {
+    margin-top: 0 !important;
+    padding-top: 0 !important;
+  }
+
+  .content {
+    margin-top: 0 !important;
+    padding-top: 6px !important;
+  }
+
+  header.topbar {
+    margin-top: 100 !important;
+    padding-top: 0 !important;
+  }
+
+  .products-section {
+    margin-top: 4px !important;
+    padding-top: 0 !important;
+  }
+}
+/* Mobile View Padding Improvements */
+@media (max-width: 768px) {
+
+  .product-list-container {
+    padding: 20px !important;     /* page side padding */
+  }
+
+  .product-card {
+    padding: 1px !important;     /* padding inside each card */
+    margin-bottom: 12px;           /* space between cards */
+    border-radius: 12px;           /* make cards look better */
+  }
+
+  .product-image img {
+    width: 300%;
+    border-radius: 12px;
+  }
+
+  .product-title {
+    margin-top: 8px;
+  }
+
+  .add-button {
+    margin-top: 10px;
+  }
+}
+/* MOBILE VIEW CURVED IMAGE CARD */
+@media (max-width: 768px) {
+
+  .slot-card {
+    background: #ffffff;
+    border-radius: 22px;           /* curve like web view */
+    padding: 12px;                 /* space around image */
+    box-shadow: 0 4px 12px rgba(0,0,0,0.08);
+    display: flex;
+    justify-content: center;
+    align-items: center;
+  }
+
+  .slot-image {
+    width: 100%;
+    height: auto;
+    border-radius: 16px;           /* curve image corners */
+    object-fit: contain;
+  }
+}
+@media (max-width: 768px) {
+  .slot-card {
+    aspect-ratio: 1/1;              /* keeps perfect square */
+  }
+}
+/* 🎯 MOBILE VIEW CURVED IMAGE CARDS */
+@media (max-width: 768px) {
+
+
+
+  /* inner content wrapper */
+  .product-card-inner {
+    border-radius: 18px;
+    padding: 10px;
+  }
+
+  /* curved image background box like web view */
+  .product-media {
+    background: #ffffff;
+    border-radius: 5px;                  /* 👈 THIS gives curve */
+    padding: 16px;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+  }
+
+  /* image itself */
+  .product-media img {
+    width: 100%;
+    height: auto;
+    border-radius: 20px;                  /* soft curve to image */
+  }
+}
+@media (max-width: 768px) {
+
+  .content {
+    padding-top: 8px !important;
+  }
+
+  .products-section {
+    margin-top: 0 !important;
+    padding-top: 0 !important;
+  }
+
+  .products-section .section-title {
+    margin-top: 4px !important;
+  }
+}
+@media (max-width: 768px) {
+
+  .cart-summary-wrapper {
+    margin-top: 8px !important;
+    padding-top: 0 !important;
+  }
+
+  .products-section {
+    margin-bottom: 6px !important;
+  }
+}
+@media (max-width: 768px) {
+  p-card {
+    margin: 0 !important;
+  }
+}
+/* Buy Now button styling */
+.buy-now-btn {
+  margin-top: 30px;
+  width: 220%;
+  border-radius: 28px;
+
+  border: 2px solid lab(69.16% 12.33 -47.62) !important;
+}
+
+/* space buttons nicely in mobile view */
+@media (max-width: 768px) {
+  .product-actions {
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+  }
+}
+/* common button look for Add & Buy Now */
+.action-btn {
+  width: 100%;
+  border-radius: 22px;
+  padding: 8px 0;            /* << identical padding */
+  font-size: 14px;
+}
+
+/* remove any mobile overrides */
+@media (max-width: 768px) {
+  .action-btn {
+    padding: 8px 0;          /* same as desktop */
+  }
+}
+/* Make BUY NOW exactly same color as ADD */
+.buy-now-btn.p-button {
+  background: #ffffff !important;
+  color: #7C3AED !important;
+  border: 3px solid #7C3AED !important;
+  border-radius: 28px !important;
+  font-weight: 600 !important;
+}
+/* Remove PrimeNG extra margins */
+.p-button {
+  margin: 0 !important;
+}
+
+/* Product action area controls layout */
+.product-actions {
+  margin-top: 10px;           /* space above buttons */
+  display: flex;
+  flex-direction: column;
+  gap: 8px;                  /* equal spacing between buttons */
+}
+
+/* Same size buttons */
+.action-btn.p-button {
+  width: 100%;
+  min-height: 40px !important;
+  padding: 8px 0 !important;
+  border-radius: 22px !important;
+}
+
+/* Buy Now same color as Add */
+.buy-now-btn.p-button {
+  background: #ffffff !important;
+  color: #7C3AED !important;
+  border: 2px solid #7C3AED !important;
+}
+
+@media (max-width: 768px) {
+  .action-btn.p-button {
+    height: 34px !important;       
+    padding: 0 !important;
+    line-height: 34px !important;
+  }
+}
+
+/* Buy Now same color scheme as Add */
+.buy-now-btn.p-button {
+  background: #ffffff !important;
+  border: 3px solid #7C3AED !important;
+  color: #7C3AED !important;
+}
+:host ::ng-deep .action-btn.p-button {
+  width: 100% !important;
+  height: 44px !important;
+  border-radius: 22px !important;
+  padding: 0 !important;
+  font-size: 14px !important;
+
+  display: flex !important;
+  align-items: center !important;
+  justify-content: center !important;
+}
+
+/* Buy Now same look as Add */
+:host ::ng-deep .buy-now-btn.p-button {
+  background: #ffffff !important;
+  border: 2px solid #7C3AED !important;
+  color: #7C3AED !important;
+}
+/* 💻 DESKTOP VIEW COUNTER SIZE */
+@media (min-width: 769px) {
+
+  .qty-pill {
+    height: 48px !important;
+    border-radius: 30px !important;
+  }
+}
+/* 📱 MOBILE FIX */
+@media (max-width: 768px) {
+
+  .qty-pill {
+    height: 44px !important;
+    line-height: 44px !important;
+    border-radius: 24px !important;
+  }
+
+  .qty-btn,
+  .qty-value {
+    font-size: 18px;
+  } 
+}
+/* 📱 MOBILE VIEW ONLY (phones) */
+@media (max-width: 600px) {
+
+
+  /* first control (Add or Counter) */
+  .product-actions > *:first-child {
+    grid-row: 3;
+  }
+
+  /* second control (Buy Now) */
+  .product-actions > *:nth-child(2) {
+    grid-row: 6;
+  }
+
+  /* same size for counter pill */
+  .qty-pill {
+    height: 44px !important;
+    align-items: center;
+  }
+
+  /* same size for Buy Now */
+  .buy-now-btn {
+    height: 48px !important;
+  }
+}
+@media (max-width: 600px) {
+  .qty-pill {
+    height: 44px !important;
+    border-radius: 104px !important;
+  }
+
+  .qty-pill button {
+    line-height: 1 !important;
+    font-size: 20px;
+  }
+}
+/* 📱 MOBILE VIEW ONLY */
+@media (max-width: 768px) {
+
+  /* Same size for Buy Now & Counter */
+  .action-btn.p-button,
+  .qty-pill {
+    width: 100% !important;
+    height: 44px !important;
+    border-radius: 22px !important;
+    padding: 0 !important;
+    box-sizing: border-box !important;
+  }
+
+  /* inside counter align content */
+  .qty-pill {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 0 16px !important;
+  }
+
+  /* plus / minus alignment */
+  .qty-btn {
+    font-size: 20px;
+    line-height: 0;
+  }
+}
+/* 📱 MOBILE ONLY */
+@media (max-width: 768px) {
+
+  /* Reserve space so Buy Now never moves */
+  .add-wrapper {
+    min-height: 48px;
+    display: flex;
+    align-items: center;
+  }
+
+  /* Same size for Buy Now and Counter */
+  .action-btn.p-button,
+  .qty-pill {
+    width: 100% !important;
+    height: 44px !important;
+    border-radius: 22px !important;
+    box-sizing: border-box !important;
+  }
+
+  /* Counter styling */
+  .qty-pill {
+    border: 2px solid #7C3AED;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 0 16px;
+  }
+
+  /* Make symbols centered */
+  .qty-btn {
+    font-size: 22px;
+    line-height: 0;
+  }
+
+  /* Disable ripple growth on tap */
+  .p-button:active,
+  .p-button:focus {
+    transform: none !important;
+  }
+}
+/* 📱 Mobile only */
+@media (max-width: 768px) {
+
+  /* Counter pill only */
+  .qty-pill {
+    width: 180px !important;   /* << change width here */
+    min-height: 44px !important;
+  }
+
+  /* Counter text/buttons stay centered */
+  .qty-pill .qty-value,
+  .qty-pill .qty-btn {
+    font-size: 16px !important;
+  }
+}
+
+
+
+
+
+
+
+
 
 
 
@@ -583,3 +1212,41 @@ background: linear-gradient(135deg, #4f46e5, #22c55e);
   background: white;
   color: #3f51b5;
 }
+
+html, body {
+  margin-top: 0 !important;
+  padding-top: 0 !important;
+}
+
+.menu-button {
+  position: fixed;
+  top: 12px;
+  left: 12px;
+  z-index: 1000;     /* keeps it above other content */
+}
+
+
+/* 📱 MOBILE VIEW ONLY — remove extra space above VendPro card */
+@media (max-width: 768px) {
+
+  body {
+    margin-top: 0 !important;
+    padding-top: 0 !important;
+  }
+
+  .content {
+    margin-top: 0 !important;
+    padding-top: 4px !important;
+  }
+
+  header.topbar {
+    margin-top: 0 !important;
+    padding-top: 0 !important;
+  }
+
+  .products-section {
+    margin-top: 4px !important;
+    padding-top: 0 !important;
+  }
+}
+

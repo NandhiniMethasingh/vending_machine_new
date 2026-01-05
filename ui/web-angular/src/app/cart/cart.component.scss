@@ -1,418 +1,261 @@
-.cart-card {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  background: white;
-  gap: 24px;
-  padding: 15px;
-  border-radius: 12px;
-  margin-bottom: 10px;
-  box-shadow: 0 2px 8px rgba(0,0,0,0.1);
+.order-card, .extra-card {
+  background:#fff;
+  border:1px solid #ddd;
+  padding:12px;
+  border-radius:6px;
+  margin-top:10px;
 }
 
-.cart-img {
-  width: 100%;
-  object-fit: contain;
-  border-radius: 16px;
-  background: #f7f7f7;     /* subtle image base */          
+.title {
+  text-align:center;
+  font-weight:700;
 }
 
-.qty-box {
-  display: flex;
-  align-items: center;
-  gap: 10px;
+.store-header {
+  display:flex;
+  justify-content:space-between;
+  margin-top:5px;
+}
+
+.cart-row {
+  display:flex;
+  justify-content:space-between;
+  margin-top:10px;
 }
 
 .qty-box button {
-  width: 35px;
-  height: 35px;
-  border: 1px solid green;
-  border-radius: 10px;
-  font-size: 20px;
-  background: #fff;
-  cursor: pointer;
+  width:32px;
+  height:32px;
 }
 
-.cart-page {
-  padding: 28px;
+.row {
+  display:flex;
+  justify-content:space-between;
+  margin-top:4px;
 }
 
-/* Heading */
-.heading {
-  font-size: 18px;
-  margin-bottom: 18px;
-  color: #364153;
-}
-
-/* Card (white rounded) */
-.cart-card {
-  display: flex;
-  justify-content: space-between;
-  background: #fff;
-  border-radius: 18px;
-  padding: 22px;
-  box-shadow: 0 6px 22px rgba(0,0,0,0.06);
-  margin-bottom: 20px;
-  position: relative;
-}
-
-/* left side details */
-.card-left {
-  flex: 1 1 60%;
-}
-.meta {
-  color: #444;
-  font-size: 13px;
-  margin-bottom: 8px;
-}
-.title {
-  font-weight: 700;
-  margin: 6px 0;
-  font-size: 20px;
-  color: #193e52ff;
-}
-.price {
-  font-weight: 700;
-  font-size: 16px;
-  color: #0b6b4a;
-  margin-bottom: 12px;
-}
-
-/* right side image */
-.card-right {
-  width: 140px;
-  position: relative;
-  flex-direction: column;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-}
-.product-img {
-  width: 140px;
-  height: 100px;
-  object-fit: cover;
-  border-radius: 10px;
-  box-shadow: 0 6px 18px rgba(0,0,0,0.06);
-}
-
-/* floating quantity pill (overlapping bottom-right of image) */
-.qty-pill {
-  position: absolute;
-  bottom: -16px;          /* sits on image edge */
-  left: 50%;
-  transform: translateX(-50%);
-  display: flex;
-  align-items: center;
-  gap: 10px;
-  background: #ffffff;
-  padding: 6px 10px;
-  border-radius: 12px;
-  box-shadow: 0 8px 20px rgba(0, 0, 0, 0.15);
-  z-index: 2;
-}
-.qty {
-  border: none;
-  background: transparent;
-  font-size: 20px;
-  width: 32px;
-  height: 32px;
-  cursor: pointer;
-  color: #0b6b4a;
-}
-.qty-value {
-  min-width: 28px;
-  text-align: center;
-  font-weight: 600;
-  color: #0b6b4a;
-}
-
-/* footer total */
-.cart-footer {
-  display: flex;
-  justify-content: space-between;
-  align-items: center;
-  padding-top: 10px;
-  margin-top: 6px;
-}
 .total-row {
-  font-weight: 700;
-  font-size: 18px;
-}
-.checkout-actions .checkout-btn {
-  background: #0b6b4a;
-  color: white;
-  border-radius: 20px;
-  padding: 8px 18px;
+  display:flex;
+  justify-content:space-between;
+  font-size:18px;
 }
 
-
+.pay-btn {
+  width:100%;
+  background:green;
+  color:white;
+  padding:12px;
+  border:none;
+  margin-top:10px;
+  border-radius:6px;
+}
 .page-heading {
   text-align: center;
-  font-weight: 700;
-  margin: 18px 0;
-  font-size: 1.3rem;
-  color: #23232b; /* tweak if needed */
-}
-
-.total-row {
-  position: relative;
-  padding: 18px;
-  background: transparent;
-  display: flex;
-  align-items: center;
-  justify-content: flex-start;
-}
-
-/* amount styling */
-.total-row .amount {
-  font-weight: 800;
-  color: #101010;
-}
-
-/* Visual Pay Now button (pseudo-element so no HTML change required) */
-.total-row::after {
-  content: "Pay Now";
-  position: absolute;
-  right: 18px;
-  top: 50%;
-  transform: translateY(-50%);
-  display: inline-block;
-  background: #00b26b;       /* green style — change to theme color */
-  color: #fff;
-  padding: 12px 20px;
-  border-radius: 12px;
-  font-weight: 700;
-  cursor: pointer;
-  box-shadow: 0 8px 22px rgba(0,178,107,0.18);
-  transition: transform .12s ease, box-shadow .12s ease, background-color .12s ease;
-  user-select: none;
-}
-
-/* hover/active visuals for pseudo-button */
-.total-row::after:hover  { transform: translateY(-50%) translateY(-2px); box-shadow: 0 12px 30px rgba(0,178,107,0.20); }
-.total-row::after:active { transform: translateY(-50%) translateY(0); box-shadow: 0 6px 12px rgba(0,0,0,0.08); }
-
-/* small screens adjust */
-@media (max-width: 640px) {
-  .total-row::after { right: 12px; padding: 10px 16px; font-size: 14px; }
-  .page-heading { font-size: 1.1rem; }
-}
-
-/* 🔹 More details button */
-.details-btn {
+  display: block;
+  width: 100%;
   margin-top: 10px;
 }
-
-/* 🔹 Dialog content styling */
-.dialog-title {
-  font-size: 18px;
-  font-weight: 700;
-  margin-bottom: 10px;
-  color: #23232b;
+.cart-row{
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 8px 0;
 }
 
-.dialog-description {
-  font-size: 14px;
-  color: #555;
-  margin-bottom: 14px;
+.left-part{
+  display:flex;
+  flex-direction:column;
 }
 
-.dialog-price {
+.prod-name{
+  font-weight:600;
+  font-size:15px;
+}
+
+.gst-text{
+  font-size:12px;
+  color:#777;
+  margin-top:-2px;
+}
+
+.qty-box{
+  display:flex;
+  align-items:center;
+  gap:6px;
+}
+
+.qty-box button{
+  width:32px;
+  height:32px;
+  border:1px solid #888;
+  background:#f2f2f2;
+  font-size:18px;
+}
+
+.price{
+  font-weight:600;
+}
+.pay-btn {
+  width: 100%;
+  max-width: 420px;          /* stops it becoming huge */
+  margin: 12px auto;
+  display: block;
+
+  padding: 10px 0;           /* reduces height */
   font-size: 16px;
-  font-weight: 700;
-  color: #0b6b4a; /* Poseidon green */
-}
 
-.details-btn {
-  background: transparent !important;
-  border: none !important;
-  color: #0b6b4a;  
-  padding: 0;
-  font-weight: 500;
+  background: #07a042;
+  color: white;
+  border: none;
+  border-radius: 6px;
 }
-
-.cart-card {
-  overflow: visible;
-}
-
-:host ::ng-deep .p-dialog-mask {
-  backdrop-filter: blur(6px);
-  background: rgba(0, 0, 0, 0.35);
-}
-
-:host ::ng-deep .p-dialog,
-:host ::ng-deep .p-dialog-header,
-:host ::ng-deep .p-dialog-content {
-  background: #fff !important;
-  border-radius: 0 !important; /* 🔹 square */
-}
-
-/* dialog card */
-:host ::ng-deep .p-dialog {
-  border-radius: 16px;
-  overflow: hidden;
-  background: #fff;
-}
-
-/* wrapper */
-.popup-card {
+.qty-box {
   display: flex;
-  flex-direction: column;
+  align-items: center;
+  gap: 8px;                 /* spacing between - 1 + */
 }
 
-/* image section like reference */
-.popup-image {
-  position: relative;
-  background: #f5f5f5; /* neutral like food apps */
-  display: flex;
-  justify-content: center;
-  padding: 24px 0;
-}
-
-.popup-image img {
-  max-height: 220px;
-  transform: scale(1.2);
-  object-fit: contain;
-}
-
-/* close icon */
-.close-btn {
-  position: absolute;
-  top: 12px;
-  right: 12px;
-  background: #fff;
-  width: 28px;
-  height: 28px;
-  border-radius: 50%;
-  text-align: center;
-  line-height: 28px;
+.qty-box button {
+  width: 32px;
+  height: 32px;
+  font-size: 18px;
+  background: #f2f2f2;
+  border: 1px solid #999;
+  border-radius: 4px;
   cursor: pointer;
 }
 
-/* CONTENT spacing (THIS fixes corner issue) */
-.popup-content {
-  padding: 16px 18px 18px;
-}
-
-/* title */
-.popup-title {
-  margin: 0 0 6px;
-  font-size: 18px;
-  font-weight: 700;
-}
-
-/* price */
-.popup-price {
-  font-size: 16px;
-  font-weight: 700;
-  color: #0b6b4a;
-  margin-bottom: 8px;
-}
-
-/* description with gap from corner */
-.popup-desc {
-  font-size: 13px;
-  line-height: 1.5;
-  color: #555;
-  margin: 0;
-}
-
-.qty-input {
-  width: 36px;
-  border: none;
-  outline: none;
-  text-align: center;
-  font-weight: 600;
-  font-size: 15px;
-  color: #0b6b4a;
-  background: transparent;
-  appearance: textfield;
-}
-
-/* remove arrows in number input */
-.qty-input::-webkit-outer-spin-button,
-.qty-input::-webkit-inner-spin-button {
-  -webkit-appearance: none;
-  margin: 0;
-}
-
-.qty-box {
-  display: inline-flex;
-  align-items: center;
-  border: 1px solid #ccc;
-  padding: 6px 10px;
-  border-radius: 20px;
-  gap: 10px;
-
-  button {
-    border: none;
-    background: none;
-    font-size: 22px;
-    cursor: pointer;
-  }
-
+/* Textbox style */
 .qty-input {
   width: 40px;
-  height: 28px;
+  height: 32px;
   text-align: center;
+  font-size: 16px;
+  border: 1px solid #999;
+  border-radius: 4px;
+}
+.continue-container {
+  text-align: center;
+  cursor: pointer;
+  font-weight: 600;
+}
+.continue-container {
+  text-align: center;
+  font-weight: 800;           /* extra bold */
+  font-size: 18px;            /* bigger */
+  color: #000309;             /* bright blue */
+  cursor: pointer;
 
-  border: 1px solid #cfcfcf;
+
+  padding: 8px 14px;
   border-radius: 6px;
 
-  font-size: 16px;
+  background: #e8f0ff;        /* light blue highlight */
+  border: 1px solid #9dbdff;  /* subtle border */
 
-  /* remove default number arrows */
-  -moz-appearance: textfield;
+  transition: 0.2s ease-in-out;
+}
+.continue-container:hover {
+  background: #d2e1ff;        /* slightly darker on hover */
+  border-color: #7faaff;      /* darker border on hover */
+}
+.cart-page {
+  max-width: 1100px;     /* keeps it professional width */
+  margin: 20px auto;     /* gap on left + right + top + bottom */
+  padding: 16px;         /* inside padding */
 }
 
-.qty-input:focus {
-  outline: none;
-  border: 2px solid #2e8b57; /* green highlight like your design */
+/* your order card box */
+.order-card,
+.extra-card {
+  border-radius: 10px;
+  padding: 14px;
+  margin-top: 12px;
+}
+.cart-wrapper {
+  max-width: 900px; /* keeps box centered and not full width */
+  margin: 20px auto;    /* gaps on left & right & center align */
+  padding: 10px;        /* inner breathing space */
 }
 
-  input::-webkit-inner-spin-button,
-  input::-webkit-outer-spin-button {
-    -webkit-appearance: none;
-    margin: 0;
-  }
+/* content column (desktop will look like mobile) */
+.cart-column {
+  width: 100%;
+  max-width: 480px;      /* 🔥 Forces mobile sized card on big screen */
 }
 
-.qty-pill {
+/* optional spacing for beauty */
+.order-card,
+.extra-card {
+  margin-top: 12px;
+}
+.instruction-row {
   display: flex;
   align-items: center;
-  gap: 6px;
+  gap: 12px;             /* space between label and box */
 }
 
-/* force box to appear */
-.qty-input {
-  width: 36px;
-  height: 28px;
-  text-align: center;
+/* keep box straight and same height */
+.instruction-box {
+  width: 90%;
+  max-width: 260px;      /* adjust if needed */
+  height: 40px;
+  resize: none;
+}
+@media (max-width: 600px) {
 
-  border: 1px solid #bfbfbf !important;
-  border-radius: 6px;
+  :host ::ng-deep .pay-btn {
+    font-size: 14px !important;
+    padding: 4px 8px !important;
+    height: 32px !important;
+    border-radius: 6px !important;
 
-  background: white;
-  font-size: 15px;
+    /* STOP full width expansion */
+    width: max-content !important;
+    min-width: 140px !important;
 
-  /* remove arrows */
-  -moz-appearance: textfield;
+    /* center it */
+    display: block;
+    margin: 8px auto !important;
+  }
+}
+.auth-links {
+  margin-top: 6px;
+  font-size: 14px;
 }
 
-.qty-input:focus {
-  outline: none;
-  border: 2px solid #1b8a6b !important; /* green focus */
+.link {
+  color: #0b66ff;
+  cursor: pointer;
+  text-decoration: underline;
+}
+.extra-card {
+  position: relative;
 }
 
-/* Chrome spin buttons off */
-.qty-input::-webkit-outer-spin-button,
-.qty-input::-webkit-inner-spin-button {
-  -webkit-appearance: none;
-  margin: 0;
+/* move to bottom-right */
+.auth-links {
+  position: absolute;
+  right: 12px;
+  bottom: 10px;
+  font-size: 14px;
 }
 
-.divider {
-  border: none;
-  height: 0;
-  margin: 0;
+.link {
+  color: #0b66ff;
+  cursor: pointer;
+  text-decoration: underline;
 }
+.auth-links {
+  text-align: right;
+  margin-top: 6px;
+}
+
+.link {
+  color: #0b66ff;
+  cursor: pointer;
+  text-decoration: underline;
+  font-size: 14px;
+}
+
+

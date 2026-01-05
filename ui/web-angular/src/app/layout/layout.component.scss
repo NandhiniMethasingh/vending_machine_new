@@ -47,10 +47,10 @@ position: relative;
 .menu-item {
   padding: 0.75rem 1.25rem;
   margin: 0.2rem 0.75rem;
-  border-radius: 0;              /* ❌ remove pill shape */
+  border-radius: 0;            
   cursor: pointer;
 
-  background: none !important;   /* ❌ remove grey bg */
+  background: none !important;  
   color: #334155;
   font-weight: 500;
 
@@ -58,13 +58,13 @@ position: relative;
   transition: color 0.15s ease;
 }
 
-/* HOVER – TEXT ONLY (NO BG) */
+
 .menu-item:hover {
-  background: none !important;   /* ❌ no hover bg */
-  color: #2563eb;                /* ✅ Poseidon blue text */
+  background: none !important;   
+  color: #2563eb;               
 }
 
-/* ACTIVE / FOCUS / SELECT – FORCE REMOVE */
+
 .menu-item:active,
 .menu-item:focus,
 .menu-item:focus-visible {
@@ -79,9 +79,9 @@ position: relative;
 }
 
 .menu-toggle-btn {
-  position: fixed;
-  top: 1rem;
-  left: 1rem;
+  position: absolute;  /* or just delete position */
+  top: 12px;
+  left: 12px;
   z-index: 1100;
   width: 44px;
   height: 44px;
@@ -120,13 +120,33 @@ position: relative;
 .layout-sidebar.open {
     transform: translateX(0);
 }
-/* BACKDROP OVERLAY – AMAZON STYLE */
+/* BACKDROP OVERLAY  */
 .overlay {
   position: fixed;
   inset: 0;
 
-  background: rgba(0, 0, 0, 0.45);  /* ✅ dull background */
+  background: rgba(0, 0, 0, 0.45);  
   z-index: 1000;
 
   transition: background 0.25s ease;
 }
+
+.fixed-menu-btn {
+  position: fixed !important;
+  top: 12px;
+  left: 12px;
+  z-index: 99999;
+  width: 44px;
+  height: 44px;
+  border-radius: 50%;
+  border: none;
+  background: white;
+  box-shadow: 0 4px 16px rgba(0,0,0,.18);
+}
+
+.menu-button {
+  position: fixed;
+  top: 12px;
+  left: 12px;
+}
+

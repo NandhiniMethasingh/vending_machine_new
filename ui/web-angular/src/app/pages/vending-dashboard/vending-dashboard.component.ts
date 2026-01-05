@@ -10,6 +10,7 @@ import { VendingDashboardViewModel } from '../../viewmodels/vending-dashboard.vi
 import { CartService } from '../../services/cart.service';
 import { SkeletonModule } from 'primeng/skeleton';
 
+
 /* POPUP MODULES */
 import { DialogModule } from 'primeng/dialog';
 import { InputTextModule } from 'primeng/inputtext';
@@ -64,10 +65,10 @@ export class VendingDashboardComponent implements OnInit {
 
     setTimeout(() => {
       this.products = [
-        { name: 'Energy Drink', price: 45, stock: 12, image: 'assets/redbull.png' },
-        { name: 'Potato Chips', price: 30, stock: 8, image: 'assets/lays.png' },
-        { name: 'Chocolate Bar', price: 25, stock: 10, image: 'assets/chocolate.png' },
-        { name: 'Soda Can', price: 35, stock: 6, image: 'assets/coke.png' }
+        { name: 'Energy Drink', price: 45, stock: 12, image: 'assets/redbull.png', color: '#1E40AF' },
+        { name: 'Potato Chips', price: 30, stock: 8, image: 'assets/lays.png', color: '#DC2626' },
+        { name: 'ChocolateBar', price: 25, stock: 10, image: 'assets/chocolate.png', color: '#7C3AED' },
+        { name: 'Soda Can', price: 35, stock: 6, image: 'assets/coke.png', color: '#B91C1C' }
       ];
       this.loading = false;
     }, 2000);
@@ -110,6 +111,7 @@ export class VendingDashboardComponent implements OnInit {
     if (!item.quantity) {
       item.quantity = 0;
     }
+
     item.quantity++;
 
     const payload: any = {
@@ -122,6 +124,18 @@ export class VendingDashboardComponent implements OnInit {
     };
 
     this.cartService.addToCart(payload as any);
+
+    const selected = this.vm.selectedItems.find(
+      (x: any) =>
+        x.product.productId === item.productId ||
+        x.product.slotId === item.slotId
+    );
+
+    if (selected) {
+      selected.quantity = item.quantity;
+    }
+
+    this.updateTotal();
   }
 
   decreaseQty(item: any) {
@@ -135,6 +149,44 @@ export class VendingDashboardComponent implements OnInit {
     if (item.quantity < 0) {
       item.quantity = 0;
     }
+
+    const selected = this.vm.selectedItems.find(
+      (x: any) =>
+        x.product.productId === item.productId ||
+        x.product.slotId === item.slotId
+    );
+
+    if (selected) {
+      selected.quantity = item.quantity;
+
+      if (item.quantity === 0) {
+        this.vm.selectedItems = this.vm.selectedItems.filter(
+          (x: any) =>
+            x.product.productId !== item.productId &&
+            x.product.slotId !== item.slotId
+        );
+      }
+    }
+
+    this.updateTotal();
+  }
+
+  updateTotal() {
+    this.vm.totalAmount = this.vm.selectedItems.reduce(
+      (sum: number, s: any) =>
+        sum + Number(s.product.price) * Number(s.quantity),
+      0
+    );
+  }
+
+  /* ⭐ NEW — BUY NOW CLICK HANDLER */
+  buyNow(item: any) {
+    console.log('Buy Now clicked:', item);
+
+    // 👉 We will add actual behavior after you choose:
+    // A) direct checkout
+    // B) add to cart & open cart
+    // C) open payment screen
   }
 
   goToCart() {
@@ -149,9 +201,7 @@ export class VendingDashboardComponent implements OnInit {
     this.activeIcon = type;
   }
 
-  /* SEND OTP */
   sendOtp() {
-
     this.isSubmitted = true;
 
     if (!this.user.name || !this.userIdentifier) {
@@ -168,9 +218,7 @@ export class VendingDashboardComponent implements OnInit {
     this.showVerifyOtpPopup = true;
   }
 
-  /* VERIFY OTP */
   verifyOtp() {
-
     if (this.enteredOtp === this.generatedOtp) {
 
       alert("OTP Verified Successfully");
@@ -184,7 +232,6 @@ export class VendingDashboardComponent implements OnInit {
     }
   }
 
-  /* RESEND OTP */
   resendOtp() {
     this.generatedOtp = Math.floor(100000 + Math.random() * 900000).toString();
     console.log("Resent OTP = " + this.generatedOtp);

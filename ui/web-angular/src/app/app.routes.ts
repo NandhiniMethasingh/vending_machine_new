@@ -5,14 +5,14 @@ import { ProfileComponent } from './profile/profile.component';
 import { AppLayoutComponent } from './layout/layout.component';
 import { CreateAccountComponent } from './create-account/create-account.component';
 import { ProductsComponent } from './products/products.component';
-
+import { NgModule } from '@angular/core';
+import { RouterModule } from '@angular/router';
 import { inject } from '@angular/core';
 import { Router } from '@angular/router';
-
 import { isOtpVerified } from './app.config';
 
 export const routes: Routes = [
-
+  
   // redirect home → dashboard
   { path: '', redirectTo: 'dashboard', pathMatch: 'full' },
 

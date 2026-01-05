@@ -52,4 +52,5 @@ export class CreateAccountComponent {
       state: { accountCreated: true }
     });
   }
-}
+
+}   

@@ -8,6 +8,7 @@ export interface Product {
   stock: number;
   image: string;
   quantity?: number; 
+  color?: string;
 }
 
 
@@ -17,6 +18,7 @@ export interface SelectedItem {
   slotId: string;
   price: number;
   name: string;
+  color?: string;
   image: string;
 }
 
