@@ -1,4 +1,3 @@
-1. tb_code_list
 CREATE TABLE tb_code_list (
   cl_id INT AUTO_INCREMENT PRIMARY KEY,
   cl_group VARCHAR(255),
@@ -11,7 +10,6 @@ CREATE TABLE tb_code_list (
   cl_timestamp TIMESTAMP DEFAULT CURRENT_TIMESTAMP
 ) ENGINE=InnoDB;
 
-2. tb_location_mtr
 CREATE TABLE tb_location_mtr (
   loc_id INT AUTO_INCREMENT PRIMARY KEY,
   loc_name INT NOT NULL,
@@ -23,7 +21,6 @@ CREATE TABLE tb_location_mtr (
   FOREIGN KEY (loc_status) REFERENCES tb_code_list(cl_id)
 ) ENGINE=InnoDB;
 
-3. tb_organization
 CREATE TABLE tb_organization (
   org_id INT AUTO_INCREMENT PRIMARY KEY,
   org_name VARCHAR(255),
@@ -38,7 +35,6 @@ CREATE TABLE tb_organization (
   FOREIGN KEY (org_status) REFERENCES tb_code_list(cl_id)
 ) ENGINE=InnoDB;
 
-4. tb_person_mtr
 CREATE TABLE tb_person_mtr (
   person_id INT AUTO_INCREMENT PRIMARY KEY,
   person_type INT NOT NULL,
@@ -60,7 +56,6 @@ CREATE TABLE tb_person_mtr (
   FOREIGN KEY (person_org_id) REFERENCES tb_organization(org_id)
 ) ENGINE=InnoDB;
 
-5. tb_department_mtr
 CREATE TABLE tb_department_mtr (
   dept_id INT AUTO_INCREMENT PRIMARY KEY,
   dept_org_id INT,
@@ -73,7 +68,6 @@ CREATE TABLE tb_department_mtr (
   FOREIGN KEY (dept_status) REFERENCES tb_code_list(cl_id)
 ) ENGINE=InnoDB;
 
-6. tb_employee_mtr
 CREATE TABLE tb_employee_mtr (
   emp_id VARCHAR(30) PRIMARY KEY,
   emp_person_id INT NOT NULL,
@@ -95,7 +89,6 @@ CREATE TABLE tb_employee_mtr (
   FOREIGN KEY (emp_status) REFERENCES tb_code_list(cl_id)
 ) ENGINE=InnoDB;
 
-7. tb_customer_mtr
 CREATE TABLE tb_customer_mtr (
   cus_id VARCHAR(30) PRIMARY KEY,
   cus_name VARCHAR(255),
@@ -111,7 +104,6 @@ CREATE TABLE tb_customer_mtr (
   FOREIGN KEY (cus_status) REFERENCES tb_code_list(cl_id)
 ) ENGINE=InnoDB;
 
-8. tb_user
 CREATE TABLE tb_user (
   user_id INT AUTO_INCREMENT PRIMARY KEY,
   user_person_id INT NOT NULL,
@@ -129,7 +121,6 @@ CREATE TABLE tb_user (
   FOREIGN KEY (user_status) REFERENCES tb_code_list(cl_id)
 ) ENGINE=InnoDB;
 
-9. tb_vending_machines
 CREATE TABLE tb_vending_machines (
   vm_mch_id INT AUTO_INCREMENT PRIMARY KEY,
   vm_mch_serial_number VARCHAR(128) UNIQUE NOT NULL,
@@ -144,8 +135,7 @@ CREATE TABLE tb_vending_machines (
   FOREIGN KEY (vm_mch_status) REFERENCES tb_code_list(cl_id)
 ) ENGINE=InnoDB;
 
-10.tb_vm_location (vending machine location)
-  CREATE TABLE tb_vm_location (
+CREATE TABLE tb_vm_location (
   vm_location_id INT AUTO_INCREMENT PRIMARY KEY,
   vm_location_name VARCHAR(255) NOT NULL, 
   vm_org_id INT NOT NULL,         
@@ -156,7 +146,6 @@ CREATE TABLE tb_vending_machines (
   FOREIGN KEY (vm_status) REFERENCES tb_code_list(cl_id)
 ) ENGINE=InnoDB;
 
-11.tb_vm_location_mapping
 CREATE TABLE tb_vm_location_mapping (
   vm_loc_map_id INT AUTO_INCREMENT PRIMARY KEY,
   vm_loc_vm_mch_id INT NOT NULL,      -- FK to tb_vending_machines
@@ -172,7 +161,6 @@ CREATE TABLE tb_vm_location_mapping (
   FOREIGN KEY (vm_loc_vm_mch_id) REFERENCES tb_vending_machines(vm_mch_id)
 ) ENGINE=InnoDB;
 
-12. tb_item_mtr
 CREATE TABLE tb_items_mtr (
   item_id INT AUTO_INCREMENT PRIMARY KEY,
   item_name VARCHAR(255),
@@ -190,7 +178,6 @@ CREATE TABLE tb_items_mtr (
   FOREIGN KEY (item_status) REFERENCES tb_code_list(cl_id)
 ) ENGINE=InnoDB;
 
-13. tb_vending_machine_row
 CREATE TABLE tb_vending_machine_row (
   vm_row_id INT AUTO_INCREMENT PRIMARY KEY,
   vm_row_vm_mch_id INT NOT NULL,
@@ -205,7 +192,6 @@ CREATE TABLE tb_vending_machine_row (
   UNIQUE KEY uq_machine_slot (vm_row_vm_mch_id, vm_row_number)
 ) ENGINE=InnoDB;
 
-14. tb_vm_row_item
 CREATE TABLE tb_vm_row_item (
   vmi_id INT AUTO_INCREMENT PRIMARY KEY,
   vmi_vm_mch_id INT NOT NULL,
@@ -224,7 +210,7 @@ CREATE TABLE tb_vm_row_item (
   UNIQUE KEY uq_vm_slot (vmi_vm_mch_id, vmi_row_id)
 ) ENGINE=InnoDB;
 
-15. CREATE TABLE tb_vm_row_stock (
+CREATE TABLE tb_vm_row_stock (
   vms_id INT AUTO_INCREMENT PRIMARY KEY,
   vms_vmi_id INT NOT NULL,
   vms_quantity INT NOT NULL,
@@ -237,7 +223,6 @@ CREATE TABLE tb_vm_row_item (
   FOREIGN KEY (vms_vmi_id) REFERENCES tb_vm_row_item(vmi_id)
 ) ENGINE=InnoDB;
 
-16. tb_rate_card_mtr
 CREATE TABLE tb_rate_card_mtr (
   rcm_id INT AUTO_INCREMENT PRIMARY KEY,
   rcm_person_id INT NOT NULL,
@@ -256,7 +241,6 @@ CREATE TABLE tb_rate_card_mtr (
   FOREIGN KEY (rcm_status) REFERENCES tb_code_list(cl_id)
 ) ENGINE=InnoDB;
 
-17. tb_cart
 CREATE TABLE tb_cart (
   crt_id INT AUTO_INCREMENT PRIMARY KEY,
   crt_session_id VARCHAR(64) NOT NULL,
@@ -273,7 +257,6 @@ CREATE TABLE tb_cart (
   INDEX idx_cart_session_machine (crt_session_id, crt_vm_mch_id)
 ) ENGINE=InnoDB;
 
-18. tb_cart_items
 CREATE TABLE tb_cart_items (
   cit_id INT AUTO_INCREMENT PRIMARY KEY,
   cit_cart_id INT NOT NULL,
@@ -291,7 +274,6 @@ CREATE TABLE tb_cart_items (
   FOREIGN KEY (cit_status) REFERENCES tb_code_list(cl_id)
 ) ENGINE=InnoDB;
 
-19. tb_orders
 CREATE TABLE tb_orders (
   ord_id INT AUTO_INCREMENT PRIMARY KEY,
   ord_session_id VARCHAR(64) NOT NULL,
@@ -312,7 +294,6 @@ CREATE TABLE tb_orders (
   INDEX idx_orders_session_id (ord_session_id)
 ) ENGINE=InnoDB;
 
-20. tb_order_items
 CREATE TABLE tb_order_items (
   oit_id INT AUTO_INCREMENT PRIMARY KEY,
   oit_order_id INT NOT NULL,
@@ -329,7 +310,6 @@ CREATE TABLE tb_order_items (
   FOREIGN KEY (oit_item_status) REFERENCES tb_code_list(cl_id)
 ) ENGINE=InnoDB;
 
-21. tb_dispense_logs
 CREATE TABLE tb_dispense_logs (
   dsp_id INT AUTO_INCREMENT PRIMARY KEY,
   dsp_order_id INT,
@@ -347,7 +327,6 @@ CREATE TABLE tb_dispense_logs (
 ) ENGINE=InnoDB;
 
 
-22. tb_payments
 CREATE TABLE tb_payments (
   pay_id INT AUTO_INCREMENT PRIMARY KEY,
   pay_session_id VARCHAR(64),
@@ -375,7 +354,6 @@ CREATE TABLE tb_payments (
   FOREIGN KEY (pay_order_id) REFERENCES tb_orders(ord_id),
   FOREIGN KEY (pay_status) REFERENCES tb_code_list(cl_id),
   FOREIGN KEY (pay_payment_mode) REFERENCES tb_code_list(cl_id),
-  INDEX idx_pay_attempt_key (pay_attempt_key),
   
   -- Indexes for performance
   INDEX idx_pay_session_id (pay_session_id),
@@ -385,8 +363,7 @@ CREATE TABLE tb_payments (
 ) ENGINE=InnoDB;
 
 
-23.tb_fulfillment
-  CREATE TABLE tb_fulfillment (
+CREATE TABLE tb_fulfillment (
   ffl_id INT AUTO_INCREMENT PRIMARY KEY,
   ffl_order_id INT NOT NULL,
   ffl_vm_mch_id INT NOT NULL,
@@ -402,8 +379,7 @@ CREATE TABLE tb_payments (
   FOREIGN KEY (ffl_status) REFERENCES tb_code_list(cl_id)
 ) ENGINE=InnoDB;
 
-24.tb_fulfillment_items
-  CREATE TABLE tb_fulfillment_items (
+CREATE TABLE tb_fulfillment_items (
   ffli_id INT AUTO_INCREMENT PRIMARY KEY,
   ffli_ffl_id INT NOT NULL,
   ffli_vm_mch_id INT NOT NULL,
@@ -422,8 +398,7 @@ CREATE TABLE tb_payments (
   FOREIGN KEY (ffli_item_id) REFERENCES tb_items_mtr(item_id)
 ) ENGINE=InnoDB;
 
-25.tb_vm_refill — Refill / Restock Log
-  CREATE TABLE tb_vm_refill (
+CREATE TABLE tb_vm_refill (
   rfl_id INT AUTO_INCREMENT PRIMARY KEY,
   rfl_vm_mch_id INT NOT NULL,          
   rfl_row_id INT NOT NULL,            

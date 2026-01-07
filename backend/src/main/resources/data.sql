@@ -1,278 +1,238 @@
-1. tb_code_list
-INSERT INTO tb_code_list (cl_id, cl_group, cl_label, cl_status, cl_order) VALUES
-(1,'loc_name','CHENNAI',1,1),
-(2,'loc_name','BENGALURU',1,2),
-(3,'person_type','LOADMAN',1,3),
-(4,'person_type','MECHANIC',1,4),
-(5,'person_type','ADMIN',1,5),
-(6,'person_type','CUSTOMER',1,6),
-(7,'person_sex','FEMALE',1,7),
-(8,'person_sex','MALE',1,8),
-(9,'person_active','YES',1,9),
-(10,'person_active','NO',1,10),
-(11,'emp_type','LOADMAN',1,11),
-(12,'emp_type','MECHANIC',1,12),
-(13,'emp_type','ADMIN',1,13),
-(14,'user_status','ACTIVE',1,14),
-(15,'user_status','INACTIVE',1,15),
-(16,'mch_status','ACTIVE',1,16),
-(17,'mch_status','INACTIVE',1,17),
-(18,'mch_status','MAINTENANCE',1,18),
-(19,'item_category','BEVERAGES',1,19),
-(20,'item_category','DRINK',1,20),
-(21,'item_category','CHIPS',1,21),
-(22,'item_category','CHOCOLATE',1,22),
-(23,'crt_status','EMPTY',1,23),
-(24,'crt_status','FILLED',1,24),
-(25,'crt_status','CHECKOUT',1,25),
-(26,'ord_status','CREATED',1,26),
-(27,'ord_status','PAID',1,27),
-(28,'ord_status','FAILED',1,28),
-(29,'ord_status','DISPENSING',1,29),
-(30,'ord_status','COMPLETED',1,30),
-(31,'ord_status','CANCELLED',1,31),
-(32,'oit_item_status','PENDING',1,32),
-(33,'oit_item_status','PAID',1,33),
-(34,'oit_item_status','DISPENSING',1,34),
-(35,'oit_item_status','DISPENSED',1,35),
-(36,'oit_item_status','FAILED',1,36),
-(37,'oit_item_status','REFUNDED',1,37),
-(38,'dsp_status','PENDING',1,38),
-(39,'dsp_status','IN_PROGRESS',1,39),
-(40,'dsp_status','SUCCESS',1,40),
-(41,'dsp_status','FAILED',1,41),
-(42,'dsp_status','RETRYING',1,42),
-(43,'dsp_status','CANCELLED',1,43),
-(44,'log_status','OPEN',1,44),
-(45,'log_status','IN_PROGRESS',1,45),
-(46,'log_status','ON_HOLD',1,46),
-(47,'log_status','RESOLVED',1,47),
-(48,'log_status','CLOSED',1,48),
-(49,'pay_status','SUCCESS',1,49),
-(50,'pay_status','PENDING',1,50),
-(51,'pay_status','CANCELLED',1,51),
-(52,'pay_status','FAILED',1,52),
-(53,'pay_status','REFUNDED',1,53),
-(54,'pay_payment_mode','UPI',1,54),
-(55,'pay_payment_mode','NETBANKING',1,55),
-(56,'pay_payment_mode','CARD',1,56),
-(57,'rfl_status','REFILLED',1,57),
-(58,'rfl_status','PARTIALLY_FILLED',1,58),
-(59,'rfl_status','CANCELLED',1,59),
-(60,'rfl_status','FAILED',1,60);
+-- Sample Data for Vending Machine Database
+-- This file contains sample data for testing the vending dashboard API
 
-2. tb_location_mtr
-INSERT INTO tb_location_mtr VALUES
-(1,1,9,'2025-01-01 10:00:00','2025-01-01 10:00:00','2025-01-01 10:00:00');
+-- Insert into tb_code_list (Master data for codes)
+INSERT INTO tb_code_list (cl_group, cl_label, cl_status, cl_order, cl_value) VALUES
+('STATUS', 'ACTIVE', '1', 1, 1),
+('STATUS', 'INACTIVE', '1', 2, 0),
+('STATUS', 'PENDING', '1', 3, 2),
+('PERSON_TYPE', 'ADMIN', '1', 1, 1),
+('PERSON_TYPE', 'OPERATOR', '1', 2, 2),
+('PERSON_TYPE', 'CUSTOMER', '1', 3, 3),
+('ITEM_CATEGORY', 'BEVERAGES', '1', 1, 1),
+('ITEM_CATEGORY', 'SNACKS', '1', 2, 2),
+('ITEM_CATEGORY', 'CANDIES', '1', 3, 3),
+('ITEM_CATEGORY', 'HEALTHY', '1', 4, 4),
+('PAYMENT_MODE', 'CASH', '1', 1, 1),
+('PAYMENT_MODE', 'CARD', '1', 2, 2),
+('PAYMENT_MODE', 'UPI', '1', 3, 3);
 
-3. tb_organization
-INSERT INTO tb_organization VALUES
-(1,'SmartVend Pvt Ltd',1,'9876543210','info@smartvend.com',14,
- '2025-01-01 10:00:00','2025-01-01 10:00:00','2025-01-01 10:00:00');
+-- Insert into tb_location_mtr
+INSERT INTO tb_location_mtr (loc_name, loc_status) VALUES
+(1, 1),  -- Bangalore
+(2, 1),  -- Mumbai
+(3, 1),  -- Delhi
+(4, 1);  -- Chennai
 
-4. tb_person_mtr
-INSERT INTO tb_person_mtr VALUES
-(1,5,0,'Admin','User','ADM-001',9,1,
- '2025-01-01 10:00:00','2025-01-01 10:00:00','2025-01-01 10:00:00'),
-(2,6,0,'Guest','Customer','CUS-001',9,1,
- '2025-01-01 10:00:00','2025-01-01 10:00:00','2025-01-01 10:00:00');
+-- Insert into tb_organization
+INSERT INTO tb_organization (org_name, org_loc_id, org_phone, org_email, org_status) VALUES
+('Vending Solutions India', 1, '08012345678', 'info@vendingindia.com', 1),
+('Smart Vending Systems', 2, '02287654321', 'contact@smartvending.com', 1),
+('Quick Vend Services', 3, '01123456789', 'support@quickvend.com', 1);
 
-5. tb_department_mtr
-INSERT INTO tb_department_mtr VALUES
-(1,1,'Operations',44,
- '2025-01-01 10:00:00','2025-01-01 10:00:00','2025-01-01 10:00:00');
+-- Insert into tb_person_mtr
+INSERT INTO tb_person_mtr (person_type, person_title, person_fname, person_mname, person_lname, person_uid, person_status, person_org_id) VALUES
+(1, 1, 'Admin', '', 'User', 'ADMIN001', 1, 1),
+(2, 1, 'John', '', 'Smith', 'OPR001', 1, 1),
+(2, 1, 'Sarah', '', 'Johnson', 'OPR002', 1, 2),
+(3, 1, 'Raj', '', 'Kumar', 'CUST001', 1, 1),
+(3, 1, 'Priya', '', 'Sharma', 'CUST002', 1, 2);
 
-6. tb_employee_mtr
-INSERT INTO tb_employee_mtr VALUES
-('EMP-001',1,1,1,13,1,'2024-01-01',
- '9876543210','admin@smartvend.com',9,
- '2025-01-01 10:00:00','2025-01-01 10:00:00','2025-01-01 10:00:00');
+-- Insert into tb_department_mtr
+INSERT INTO tb_department_mtr (dept_org_id, dept_name, dept_status) VALUES
+(1, 'Operations', 1),
+(1, 'Maintenance', 1),
+(2, 'Sales', 1),
+(2, 'Support', 1);
 
-7. tb_customer_mtr
-INSERT INTO tb_customer_mtr VALUES
-('CUS-001','Guest Customer',2,'guest@mail.com','9000000000',
- 'HASHEDPWD',9,
- '2025-01-01 10:00:00','2025-01-01 10:00:00','2025-01-01 10:00:00');
+-- Insert into tb_user
+INSERT INTO tb_user (user_person_id, user_org_id, user_name, user_email_id, user_password, user_mobile, user_status) VALUES
+(1, 1, 'admin_user', 'admin@vendingindia.com', '$2a$10$N.zmdr9k7uOCQb376NoUnuTJ8iAt6Z5EHsM8lE9lBOsl7iKTVEFDa', '9876543210', 1), -- password: admin123
+(2, 1, 'john_smith', 'john.smith@vendingindia.com', '$2a$10$N.zmdr9k7uOCQb376NoUnuTJ8iAt6Z5EHsM8lE9lBOsl7iKTVEFDa', '9876543211', 1),
+(3, 2, 'sarah_johnson', 'sarah.j@smartvending.com', '$2a$10$N.zmdr9k7uOCQb376NoUnuTJ8iAt6Z5EHsM8lE9lBOsl7iKTVEFDa', '9876543212', 1);
 
-8. tb_user
-INSERT INTO tb_user VALUES
-(1,1,1,'admin','admin@smartvend.com','HASHEDPWD','9876543210',14,
- '2025-01-01 10:00:00','2025-01-01 10:00:00','2025-01-01 10:00:00');
+-- Insert into tb_items_mtr
+INSERT INTO tb_items_mtr (item_name, item_description, item_image_url, item_category, item_gst_percentage, item_hsn_code, item_tax_rate, item_status) VALUES
+('Coca Cola', 'Refreshing cola drink 330ml', 'https://example.com/images/coke.jpg', 1, 18.00, '22011000', 18.00, 1),
+('Pepsi', 'Refreshing cola drink 330ml', 'https://example.com/images/pepsi.jpg', 1, 18.00, '22011000', 18.00, 1),
+('Sprite', 'Lemon and lime drink 330ml', 'https://example.com/images/sprite.jpg', 1, 18.00, '22011000', 18.00, 1),
+('Fanta', 'Orange flavored drink 330ml', 'https://example.com/images/fanta.jpg', 1, 18.00, '22011000', 18.00, 1),
+('Lays Classic', 'Classic potato chips 40g', 'https://example.com/images/lays.jpg', 2, 18.00, '19059000', 18.00, 1),
+('Kurkure', 'Crunchy snacks 40g', 'https://example.com/images/kurkure.jpg', 2, 18.00, '19059000', 18.00, 1),
+('Bingo', 'Mad angles snacks 40g', 'https://example.com/images/bingo.jpg', 2, 18.00, '19059000', 18.00, 1),
+('Dairy Milk Silk', 'Premium chocolate 60g', 'https://example.com/images/dairymilk.jpg', 3, 18.00, '18063200', 18.00, 1),
+('KitKat', 'Chocolate wafer 40g', 'https://example.com/images/kitkat.jpg', 3, 18.00, '18063200', 18.00, 1),
+('5 Star', 'Caramel chocolate 30g', 'https://example.com/images/5star.jpg', 3, 18.00, '18063200', 18.00, 1),
+('Real Fruit Juice', 'Mixed fruit juice 250ml', 'https://example.com/images/real.jpg', 4, 12.00, '20099000', 12.00, 1),
+('Tropicana', 'Orange juice 250ml', 'https://example.com/images/tropicana.jpg', 4, 12.00, '20099000', 12.00, 1),
+('Bisleri Water', 'Mineral water 500ml', 'https://example.com/images/bisleri.jpg', 4, 18.00, '22011010', 18.00, 1),
+('Red Bull', 'Energy drink 250ml', 'https://example.com/images/redbull.jpg', 1, 28.00, '22021000', 28.00, 1),
+('Mirinda', 'Orange drink 330ml', 'https://example.com/images/mirinda.jpg', 1, 18.00, '22011000', 18.00, 1);
 
-9. tb_vending_machines
-INSERT INTO tb_vending_machines VALUES
-(1,'VM-CHN-001',1,16,
- '2025-01-01 10:00:00','2025-01-01 10:00:00','2025-01-01 10:00:00');
+-- Insert into tb_vm_location
+INSERT INTO tb_vm_location (vm_location_name, vm_org_id, vm_status) VALUES
+('Bangalore Airport Terminal 1', 1, 1),
+('Bangalore Metro Station', 1, 1),
+('Mumbai Airport Terminal 2', 2, 1),
+('Mumbai Central Railway Station', 2, 1),
+('Delhi Airport Terminal 3', 3, 1),
+('Delhi Metro Rajiv Chowk', 3, 1),
+('Chennai Airport', 1, 1),
+('Chennai Central Station', 1, 1),
+('Bangalore IT Park', 1, 1),
+('Mumbai Shopping Mall', 2, 1);
 
-10. tb_vm_location
-INSERT INTO tb_vm_location VALUES
-(1,'IIITDM Campus',1,9,
- '2025-01-01 10:00:00','2025-01-01 10:00:00','2025-01-01 10:00:00');
+-- Insert into tb_vending_machines
+INSERT INTO tb_vending_machines (vm_mch_serial_number, vm_mch_org_id, vm_mch_status, vm_mch_last_restocked, vm_mch_last_maintained) VALUES
+('VM-BLR-001', 1, 1, '2025-01-06 10:00:00', '2025-01-01 09:00:00'),
+('VM-BLR-002', 1, 1, '2025-01-06 11:00:00', '2025-01-02 10:00:00'),
+('VM-BLR-003', 1, 1, '2025-01-06 12:00:00', '2025-01-03 11:00:00'),
+('VM-MUM-001', 2, 1, '2025-01-06 09:00:00', '2025-01-01 08:00:00'),
+('VM-MUM-002', 2, 1, '2025-01-06 10:30:00', '2025-01-02 09:30:00'),
+('VM-DEL-001', 3, 1, '2025-01-06 08:00:00', '2025-01-01 07:00:00'),
+('VM-DEL-002', 3, 1, '2025-01-06 09:30:00', '2025-01-02 08:30:00'),
+('VM-CHN-001', 1, 1, '2025-01-06 11:30:00', '2025-01-03 10:30:00'),
+('VM-BLR-004', 1, 1, '2025-01-06 13:00:00', '2025-01-04 12:00:00'),
+('VM-MUM-003', 2, 1, '2025-01-06 14:00:00', '2025-01-04 13:00:00');
 
-11. tb_vm_location_mapping
-INSERT INTO tb_vm_location_mapping VALUES
-(1,1,1,'1st Floor','2025-01-01',
- '2025-01-01 10:00:00','2025-01-01 10:00:00','2025-01-01 10:00:00');
+-- Insert into tb_vm_location_mapping
+INSERT INTO tb_vm_location_mapping (vm_loc_vm_mch_id, vm_loc_vm_location_id, vm_loc_additional_loc_info, vm_date_of_installation) VALUES
+(1, 1, 'Near Gate 5', '2024-01-01 09:00:00'),
+(2, 2, 'Platform 2', '2024-01-15 10:00:00'),
+(3, 3, 'Near Food Court', '2024-02-01 11:00:00'),
+(4, 4, 'Main Hall', '2024-02-15 09:00:00'),
+(5, 5, 'International Departures', '2024-03-01 08:00:00'),
+(6, 6, 'Platform 1', '2024-03-15 09:30:00'),
+(7, 7, 'Domestic Arrivals', '2024-04-01 10:00:00'),
+(8, 8, 'Platform 3', '2024-04-15 11:00:00'),
+(9, 9, 'Building A - Ground Floor', '2024-05-01 12:00:00'),
+(10, 10, 'Food Court Area', '2024-05-15 13:00:00');
 
-12. tb_items_mtr
-INSERT INTO tb_items_mtr VALUES
-(1,'Mineral Water',19,18.00,'220110',18.00,9,
- '2025-01-01 10:00:00','2025-01-01 10:00:00','2025-01-01 10:00:00');
+-- Insert into tb_vending_machine_row
+INSERT INTO tb_vending_machine_row (vm_row_vm_mch_id, vm_row_number, vm_row_max_capacity, vm_row_status) VALUES
+-- Machine 1 (VM-BLR-001) - 10 rows
+(1, 1, 10, 1), (1, 2, 10, 1), (1, 3, 10, 1), (1, 4, 10, 1), (1, 5, 10, 1),
+(1, 6, 10, 1), (1, 7, 10, 1), (1, 8, 10, 1), (1, 9, 10, 1), (1, 10, 10, 1),
+-- Machine 2 (VM-BLR-002) - 10 rows
+(2, 1, 10, 1), (2, 2, 10, 1), (2, 3, 10, 1), (2, 4, 10, 1), (2, 5, 10, 1),
+(2, 6, 10, 1), (2, 7, 10, 1), (2, 8, 10, 1), (2, 9, 10, 1), (2, 10, 10, 1),
+-- Machine 3 (VM-BLR-003) - 10 rows
+(3, 1, 10, 1), (3, 2, 10, 1), (3, 3, 10, 1), (3, 4, 10, 1), (3, 5, 10, 1),
+(3, 6, 10, 1), (3, 7, 10, 1), (3, 8, 10, 1), (3, 9, 10, 1), (3, 10, 10, 1);
 
- 13. tb_vending_machine_row
-INSERT INTO tb_vending_machine_row
-(vm_row_id, vm_row_vm_mch_id, vm_row_number, vm_row_status,
- vm_row_created_at, vm_row_updated_on, vm_row_timestamp)
-VALUES
-(1, 1, 1, 9,
- '2025-01-01 10:00:00',
- '2025-01-01 10:00:00',
- '2025-01-01 10:00:00');
+-- Insert into tb_vm_row_item
+INSERT INTO tb_vm_row_item (vmi_vm_mch_id, vmi_row_id, vmi_item_id, vmi_status) VALUES
+-- Machine 1 (VM-BLR-001) - Items in each row
+(1, 1, 1, 1),  -- Coca Cola
+(1, 2, 2, 1),  -- Pepsi
+(1, 3, 3, 1),  -- Sprite
+(1, 4, 4, 1),  -- Fanta
+(1, 5, 5, 1),  -- Lays Classic
+(1, 6, 6, 1),  -- Kurkure
+(1, 7, 7, 1),  -- Bingo
+(1, 8, 8, 1),  -- Dairy Milk Silk
+(1, 9, 9, 1),  -- KitKat
+(1, 10, 10, 1), -- 5 Star
+-- Machine 2 (VM-BLR-002) - Items in each row
+(2, 11, 11, 1), -- Real Fruit Juice
+(2, 12, 12, 1), -- Tropicana
+(2, 13, 13, 1), -- Bisleri Water
+(2, 14, 14, 1), -- Red Bull
+(2, 15, 1, 1),  -- Coca Cola
+(2, 16, 2, 1),  -- Pepsi
+(2, 17, 5, 1),  -- Lays Classic
+(2, 18, 6, 1),  -- Kurkure
+(2, 19, 8, 1),  -- Dairy Milk Silk
+(2, 20, 9, 1),  -- KitKat
+-- Machine 3 (VM-BLR-003) - Items in each row
+(3, 21, 15, 1), -- Mirinda
+(3, 22, 3, 1),  -- Sprite
+(3, 23, 4, 1),  -- Fanta
+(3, 24, 11, 1), -- Real Fruit Juice
+(3, 25, 13, 1), -- Bisleri Water
+(3, 26, 14, 1), -- Red Bull
+(3, 27, 5, 1),  -- Lays Classic
+(3, 28, 7, 1),  -- Bingo
+(3, 29, 10, 1), -- 5 Star
+(3, 30, 8, 1);  -- Dairy Milk Silk
 
-14. tb_vm_row_item
-INSERT INTO tb_vm_row_item
-(vmi_id, vmi_vm_mch_id, vmi_row_id, vmi_item_id, vmi_status,
- vmi_created_at, vmi_updated_on, vmi_timestamp)
-VALUES
-(1, 1, 1, 1, 9,
- '2025-01-01 10:00:00',
- '2025-01-01 10:00:00',
- '2025-01-01 10:00:00');
+-- Insert into tb_vm_row_stock
+INSERT INTO tb_vm_row_stock (vms_vmi_id, vms_quantity, vms_last_loading_date) VALUES
+-- Machine 1 stock
+(1, 8, '2025-01-06 10:00:00'),   -- Coca Cola
+(2, 6, '2025-01-06 10:00:00'),   -- Pepsi
+(3, 10, '2025-01-06 10:00:00'),  -- Sprite
+(4, 4, '2025-01-06 10:00:00'),   -- Fanta
+(5, 7, '2025-01-06 10:00:00'),   -- Lays Classic
+(6, 9, '2025-01-06 10:00:00'),   -- Kurkure
+(7, 5, '2025-01-06 10:00:00'),   -- Bingo
+(8, 3, '2025-01-06 10:00:00'),   -- Dairy Milk Silk
+(9, 6, '2025-01-06 10:00:00'),   -- KitKat
+(10, 8, '2025-01-06 10:00:00'),  -- 5 Star
+-- Machine 2 stock
+(11, 12, '2025-01-06 11:00:00'),  -- Real Fruit Juice
+(12, 10, '2025-01-06 11:00:00'),  -- Tropicana
+(13, 15, '2025-01-06 11:00:00'),  -- Bisleri Water
+(14, 6, '2025-01-06 11:00:00'),   -- Red Bull
+(15, 9, '2025-01-06 11:00:00'),   -- Coca Cola
+(16, 7, '2025-01-06 11:00:00'),   -- Pepsi
+(17, 8, '2025-01-06 11:00:00'),   -- Lays Classic
+(18, 11, '2025-01-06 11:00:00'),  -- Kurkure
+(19, 4, '2025-01-06 11:00:00'),   -- Dairy Milk Silk
+(20, 5, '2025-01-06 11:00:00'),   -- KitKat
+-- Machine 3 stock
+(21, 7, '2025-01-06 12:00:00'),   -- Mirinda
+(22, 9, '2025-01-06 12:00:00'),   -- Sprite
+(23, 5, '2025-01-06 12:00:00'),   -- Fanta
+(24, 11, '2025-01-06 12:00:00'),  -- Real Fruit Juice
+(25, 18, '2025-01-06 12:00:00'),  -- Bisleri Water
+(26, 4, '2025-01-06 12:00:00'),   -- Red Bull
+(27, 6, '2025-01-06 12:00:00'),   -- Lays Classic
+(28, 8, '2025-01-06 12:00:00'),   -- Bingo
+(29, 7, '2025-01-06 12:00:00'),   -- 5 Star
+(30, 3, '2025-01-06 12:00:00');   -- Dairy Milk Silk
 
-15. tb_vm_row_stock
-INSERT INTO tb_vm_row_stock
-(vms_id, vms_vmi_id, vms_quantity,
- vms_created_at, vms_updated_on, vms_timestamp)
-VALUES
-(1, 1, 10,
- '2025-01-01 10:00:00',
- '2025-01-01 10:00:00',
- '2025-01-01 10:00:00');
+-- Insert into tb_rate_card_mtr
+INSERT INTO tb_rate_card_mtr (rcm_person_id, rcm_item_id, rcm_vm_location_id, rcm_item_price, rcm_effective_date_from, rcm_status) VALUES
+-- Bangalore Airport Location (ID: 1) pricing
+(1, 1, 1, 35.00, '2025-01-01', 1),  -- Coca Cola
+(1, 2, 1, 35.00, '2025-01-01', 1),  -- Pepsi
+(1, 3, 1, 35.00, '2025-01-01', 1),  -- Sprite
+(1, 4, 1, 35.00, '2025-01-01', 1),  -- Fanta
+(1, 5, 1, 25.00, '2025-01-01', 1),  -- Lays Classic
+(1, 6, 1, 20.00, '2025-01-01', 1),  -- Kurkure
+(1, 7, 1, 20.00, '2025-01-01', 1),  -- Bingo
+(1, 8, 1, 80.00, '2025-01-01', 1),  -- Dairy Milk Silk
+(1, 9, 1, 40.00, '2025-01-01', 1),  -- KitKat
+(1, 10, 1, 30.00, '2025-01-01', 1), -- 5 Star
+(1, 11, 1, 45.00, '2025-01-01', 1), -- Real Fruit Juice
+(1, 12, 1, 45.00, '2025-01-01', 1), -- Tropicana
+(1, 13, 1, 20.00, '2025-01-01', 1), -- Bisleri Water
+(1, 14, 1, 120.00, '2025-01-01', 1), -- Red Bull
+(1, 15, 1, 35.00, '2025-01-01', 1), -- Mirinda
+-- Bangalore Metro Location (ID: 2) pricing
+(1, 1, 2, 30.00, '2025-01-01', 1),  -- Coca Cola
+(1, 2, 2, 30.00, '2025-01-01', 1),  -- Pepsi
+(1, 3, 2, 30.00, '2025-01-01', 1),  -- Sprite
+(1, 4, 2, 30.00, '2025-01-01', 1),  -- Fanta
+(1, 5, 2, 20.00, '2025-01-01', 1),  -- Lays Classic
+(1, 6, 2, 18.00, '2025-01-01', 1),  -- Kurkure
+(1, 7, 2, 18.00, '2025-01-01', 1),  -- Bingo
+(1, 8, 2, 75.00, '2025-01-01', 1),  -- Dairy Milk Silk
+(1, 9, 2, 35.00, '2025-01-01', 1),  -- KitKat
+(1, 10, 2, 25.00, '2025-01-01', 1), -- 5 Star
+(1, 11, 2, 40.00, '2025-01-01', 1), -- Real Fruit Juice
+(1, 12, 2, 40.00, '2025-01-01', 1), -- Tropicana
+(1, 13, 2, 15.00, '2025-01-01', 1), -- Bisleri Water
+(1, 14, 2, 110.00, '2025-01-01', 1), -- Red Bull
+(1, 15, 2, 30.00, '2025-01-01', 1); -- Mirinda
 
-16. tb_rate_card_mtr
-INSERT INTO tb_rate_card_mtr
-(rcm_id, rcm_person_id, rcm_item_id, rcm_vm_location_id,
- rcm_item_price, rcm_effective_date_from, rcm_status,
- rcm_created_at, rcm_updated_on, rcm_timestamp)
-VALUES
-(1, 1, 1, 1,
- 20.00, '2025-01-01', 9,
- '2025-01-01 10:00:00',
- '2025-01-01 10:00:00',
- '2025-01-01 10:00:00');
-
-17. tb_cart
-INSERT INTO tb_cart
-(crt_id, crt_session_id, crt_vm_mch_id,
- crt_total_pieces, crt_total_amount, crt_status,
- crt_created_at, crt_updated_on, crt_timestamp)
-VALUES
-(1, 'SESSION-001', 1,
- 1, 23.60, 24,
- '2025-01-01 10:00:00',
- '2025-01-01 10:00:00',
- '2025-01-01 10:00:00');
-
-18. tb_cart_items
-INSERT INTO tb_cart_items
-(cit_id, cit_cart_id, cit_item_id, cit_quantity,
- cit_unit_price, cit_tax_rate, cit_status, cit_total_amount,
- cit_created_at, cit_updated_on, cit_timestamp)
-VALUES
-(1, 1, 1, 1,
- 20.00, 18.00, 9, 23.60,
- '2025-01-01 10:00:00',
- '2025-01-01 10:00:00',
- '2025-01-01 10:00:00');
-
-19. tb_orders
-INSERT INTO tb_orders
-(ord_id, ord_session_id, ord_vm_mch_id, ord_cart_id,
- ord_paid_status, ord_total_quantity, ord_total_amount, ord_status,
- ord_created_at, ord_updated_on, ord_timestamp)
-VALUES
-(1, 'SESSION-001', 1, 1,
- 27, 1, 23.60, 26,
- '2025-01-01 10:00:00',
- '2025-01-01 10:00:00',
- '2025-01-01 10:00:00');
-
-20. tb_order_items
-INSERT INTO tb_order_items
-(oit_id, oit_order_id, oit_item_id, oit_item_status,
- oit_unit_price, oit_total_quantity, oit_total_amount,
- oit_created_at, oit_updated_on, oit_timestamp)
-VALUES
-(1, 1, 1, 33,
- 20.00, 1, 23.60,
- '2025-01-01 10:00:00',
- '2025-01-01 10:00:00',
- '2025-01-01 10:00:00');
-
-21. tb_dispense_logs
-INSERT INTO tb_dispense_logs
-(dsp_id, dsp_order_id, dsp_row_id, dsp_vm_mch_id,
- dsp_quantity, dsp_status,
- dsp_created_at, dsp_updated_on, dsp_timestamp)
-VALUES
-(1, 1, 1, 1,
- 1, 38,
- '2025-01-01 10:00:00',
- '2025-01-01 10:00:00',
- '2025-01-01 10:00:00');
-
-22. tb_payments
-INSERT INTO tb_payments
-(pay_id, pay_session_id, pay_vm_mch_id, pay_order_id,
- pay_total_amount, pay_status, pay_payment_mode, pay_attempt_key,
- pay_created_at, pay_updated_on, pay_timestamp)
-VALUES
-(1, 'SESSION-001', 1, 1,
- 23.60, 49, 54, 'ATTEMPT-001',
- '2025-01-01 10:00:00',
- '2025-01-01 10:00:00',
- '2025-01-01 10:00:00');
-
-23. tb_fulfillment
-INSERT INTO tb_fulfillment
-(ffl_id, ffl_order_id, ffl_vm_mch_id, ffl_status,
- ffl_created_at, ffl_updated_on, ffl_timestamp)
-VALUES
-(1, 1, 1, 40,
- '2025-01-01 10:00:00',
- '2025-01-01 10:00:00',
- '2025-01-01 10:00:00');
-
-24. tb_fulfillment_items
-INSERT INTO tb_fulfillment_items
-(ffli_id, ffli_ffl_id, ffli_vm_mch_id, ffli_row_id, ffli_item_id,
- ffli_quantity, ffli_requested_qty, ffli_delivered_qty,
- ffli_created_at, ffli_updated_on, ffli_timestamp)
-VALUES
-(1, 1, 1, 1, 1,
- 1, 1, 1,
- '2025-01-01 10:00:00',
- '2025-01-01 10:00:00',
- '2025-01-01 10:00:00');
-
-25. tb_vm_refill 
-INSERT INTO tb_vm_refill
-(rfl_id, rfl_vm_mch_id, rfl_row_id, rfl_item_id,
- rfl_quantity, rfl_person_id,
- rfl_refill_date, rfl_last_date_of_refill,
- rfl_status,
- rfl_created_at, rfl_updated_on, rfl_timestamp)
-VALUES
-(1, 1, 1, 1,
- 20, 1,
- '2025-01-01 09:30:00',
- '2025-01-01 09:30:00',
- 57,
- '2025-01-01 09:30:00',
- '2025-01-01 09:30:00',
- '2025-01-01 09:30:00');
-
-
-
-
-
+-- Insert sample refill logs
+INSERT INTO tb_vm_refill (rfl_vm_mch_id, rfl_row_id, rfl_item_id, rfl_quantity, rfl_person_id, rfl_refill_date, rfl_last_date_of_refill, rfl_status) VALUES
+(1, 1, 1, 20, 2, '2025-01-01 09:30:00', '2025-01-01 09:30:00', 1),
+(1, 2, 2, 20, 2, '2025-01-01 09:35:00', '2025-01-01 09:35:00', 1),
+(1, 3, 3, 20, 2, '2025-01-01 09:40:00', '2025-01-01 09:40:00', 1),
+(2, 11, 11, 25, 2, '2025-01-01 10:00:00', '2025-01-01 10:00:00', 1),
+(2, 12, 12, 25, 2, '2025-01-01 10:05:00', '2025-01-01 10:05:00', 1),
+(3, 21, 15, 15, 2, '2025-01-01 10:30:00', '2025-01-01 10:30:00', 1),
+(3, 22, 3, 15, 2, '2025-01-01 10:35:00', '2025-01-01 10:35:00', 1);
