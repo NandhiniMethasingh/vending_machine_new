@@ -24,7 +24,7 @@
       <!-- LEFT SIDE -->
       <div class="left-part">
         <div class="prod-name">{{ item.name }}</div>
-        <div class="gst-text">(GST Rate: 5%)</div>
+        <div class="unit-price">Unit Price: ₹{{ item.price }}</div>
       </div>
 
       <!-- QUANTITY -->
@@ -58,12 +58,6 @@
       <span>₹ {{ subTotal }}</span>
     </div>
 
-    <!-- TOTAL GST -->
-    <div class="row">
-      <span>Total GST</span>
-      <span>₹ {{ gstTotal }}</span>
-    </div>
-
     <!-- GST DETAILS -->
     <div class="gst-box">
       <div>GST @5%</div>
@@ -79,6 +73,12 @@
       </div>
     </div>
 
+    <!-- TOTAL GST -->
+    <div class="row">
+      <span>Total GST</span>
+      <span>₹ {{ gstTotal }}</span>
+    </div>
+
     <hr />
 
     <!-- TOTAL -->
@@ -91,27 +91,57 @@
 
   <!-- ADDITIONAL INFO -->
   <div class="extra-card" *ngIf="items.length > 0">
-    <h3 class="title">ADDITIONAL INFO</h3>
+    <h3 class="title"> USER INFO</h3>
 
-    <!-- ⭐⭐⭐ ADDED CHECKBOX HERE ⭐⭐⭐ -->
+    <!-- CHECKBOX -->
     <div class="instruction-row">
       <label>
-        <input type="checkbox">
-
+        <input type="checkbox" [(ngModel)]="createUser">
         Create User
       </label>
     </div>
-    <div class="auth-links"> &nbsp;
-  <span class="link" (click)="goToCreate()">Create</span>
-   &nbsp; /  &nbsp;
-  <span class="link" (click)="skip()">Skip</span>
-</div>
+
+    <!-- LINKS LINE -->
+
+    <!-- ⭐ EXPANDING FORM AREA ⭐ -->
+    <div *ngIf="createUser" class="form-area">
+
+      <div>
+        <label>Username</label>
+        <input type="text" placeholder="Enter username">
+      </div>
+
+      <div>
+        <label>Phone Number</label>
+        <input type="text" placeholder="Enter phone number">
+      </div>
+
+      <div>
+        <label>Email ID</label>
+        <input type="email" placeholder="Enter email">
+      </div>
+
+      <button class="create-btn" (click)="createAccount()">
+        Create Account
+      </button>
+
+      <!-- ⭐⭐ ADDED BELOW — Skip under button ⭐⭐ -->
+    <div class="skip-below" (click) = "skip()">
+      <span class="link" (click)="skip()">Skip</span> 
+    </div>
+
+    </div>
 
   </div>
 
   <!-- PAY BUTTON -->
-  <button class="pay-btn" *ngIf="items.length > 0" (click)="goToCheckout()">
+  <button
+    class="pay-btn"
+    *ngIf="items.length > 0"
+    (click)="proceedToPay()">
+
     PROCEED TO PAY – ₹ {{ grandTotal }}
+
   </button>
 
 </div>
@@ -120,4 +150,3 @@
 <ng-template #empty>
   <p>No items in cart.</p>
 </ng-template>
-

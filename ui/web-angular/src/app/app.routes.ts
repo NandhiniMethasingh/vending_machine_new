@@ -10,11 +10,15 @@ import { RouterModule } from '@angular/router';
 import { inject } from '@angular/core';
 import { Router } from '@angular/router';
 import { isOtpVerified } from './app.config';
+import { LoadingComponent } from './shared/loading/loading.component';
+import { PaymentSuccessComponent } from './pages/payment-success/payment-success.component';
 
 export const routes: Routes = [
   
   // redirect home → dashboard
   { path: '', redirectTo: 'dashboard', pathMatch: 'full' },
+   { path: 'loading', component: LoadingComponent },
+   { path: 'payment-success', component: PaymentSuccessComponent },
 
   // guarded vending page
   {

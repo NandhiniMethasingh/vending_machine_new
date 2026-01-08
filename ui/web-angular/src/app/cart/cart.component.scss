@@ -220,7 +220,7 @@
   }
 }
 .auth-links {
-  margin-top: 6px;
+  margin-top: 9px;
   font-size: 14px;
 }
 
@@ -255,7 +255,128 @@
   color: #0b66ff;
   cursor: pointer;
   text-decoration: underline;
+  font-size: 16px;
+}
+.proceed-pay-btn {
+  cursor: pointer;
+}
+body {
+  background: #111316;
+  font-family: Roboto, Arial;
+}
+
+.pos-card {
+  width: 420px;
+  margin: auto;
+  margin-top: 20px;
+  background: #1C1F24;
+  padding: 16px 20px;
+  border-radius: 10px;
+  border: 1px solid #2C3138;
+  color: #E8EAED;
+}
+
+.pos-table {
+  width: 100%;
+  border-collapse: collapse;
   font-size: 14px;
 }
 
+.pos-table th {
+  text-align: left;
+  padding-bottom: 6px;
+  color: #A1A7B2;
+  font-weight: 500;
+}
 
+.pos-table td {
+  padding: 6px 0;
+}
+
+.right {
+  text-align: right;
+}
+
+.divider td {
+  border-bottom: 1px solid #2C3138;
+  padding-top: 8px;
+}
+.user-card{
+  border: 1px solid #ddd;
+  padding: 12px;
+  border-radius: 10px;
+}
+
+.form-area{
+  margin-top: 15px;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.skip-link{
+  align-self: flex-end;
+  cursor: pointer;
+}
+.skip-link:hover{
+  text-decoration: underline;
+}
+.form-area div {
+  display: flex;
+  flex-direction: column;
+  margin-bottom: 16px;
+}
+
+.form-area label {
+  margin-bottom: 4px;
+  font-weight: 500;
+}
+
+.form-area input {
+  width: 100%;
+  padding: 8px 10px;
+  border-radius: 4px;
+  border: 1px solid #bfc4ce;
+  box-sizing: border-box;
+}
+.create-btn{
+  padding: 9px 18px;
+  background: #f2c200;
+  border-radius: 900px;
+  border: none;
+  font-weight: 600;
+  cursor: pointer;
+
+  /* important changes */
+  width: auto;
+  display: inline-block;
+  margin-top: 1px;
+  margin-right: 12px;
+}
+.action-row{
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-top: 20px;
+}
+
+.create-btn{
+  padding: 10px 36px;
+  background: #f2c200;
+  border-radius: 60px;
+  border: none;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.skip-link{
+  color: #007bff;
+  cursor: pointer;
+}
+.skip-below{
+  width: 100%;
+  text-align: right;   /* ⬅ moves Skip to right */
+  margin-top: 6px;
+  color: #0066ff;
+  cursor: pointer;
+}

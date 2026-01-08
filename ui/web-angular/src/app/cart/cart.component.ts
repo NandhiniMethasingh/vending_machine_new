@@ -5,11 +5,13 @@ import { ButtonModule } from 'primeng/button';
 import { CommonModule } from '@angular/common';
 import { DialogModule } from 'primeng/dialog';
 import { Router } from '@angular/router';
+import { BehaviorSubject } from 'rxjs';
+import { FormsModule } from '@angular/forms';
 
 @Component({
   selector: 'app-cart',
   standalone: true,
-  imports: [CommonModule, ButtonModule, CardModule, DialogModule],
+  imports: [CommonModule, FormsModule, ButtonModule, CardModule, DialogModule],
   templateUrl: './cart.component.html',
   styleUrls: ['./cart.component.scss']
 })
@@ -144,9 +146,19 @@ export class CartComponent {
   goToCreate() {
   this.router.navigate(['/create-account']);
 }
-  skip() {
-  // choose where to go
-  this.router.navigate(['/home']);
+skip() {
+  this.createUser = false;
+}
+
+createAccount() {
+  console.log("Account create clicked");
+}
+
+proceedToPay() {
+  this.router.navigate(['/loading']);
+     setTimeout(() => {
+      this.router.navigate(['/payment-success']);
+   }, 2000);
 }
 
 

@@ -1,20 +1,86 @@
+<style>
+  .page {  
+    padding-top: 2px !important;
+  }
+
+  /* ⭐⭐⭐ ADDED — greeting style */
+  .user-greet {
+    font-size: 16px;
+    font-weight: 600;
+    margin-top: -6px;
+  }
+
+  .product-actions {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    grid-template-areas:
+      "counter counter"
+      "add buy";
+    gap: 8px;
+  }
+
+  .qty-pill-wrapper {
+    grid-area: counter;
+  }
+
+  .add-btn-strong {
+    grid-area: add;
+  }
+
+  .buy-now-btn {
+    grid-area: buy;
+  }
+
+  .add-btn-strong,
+  .buy-now-btn {
+    width: 100%;
+  }
+
+  .qty-input {
+    width: 45px;
+    text-align: center;
+    border: none;
+    outline: none;
+    font-size: 18px;
+    font-weight: 600;
+    background: transparent;
+  }
+
+  span.p-button {
+    position: static !important;
+    display: inline-flex !important;
+  }
+
+  .add-btn-strong,
+  .buy-now-btn {
+    display: flex !important;
+    justify-content: center;
+    align-items: center;
+    white-space: nowrap;
+  }
+
+  @media (max-width: 480px) {
+    .product-actions {
+      grid-template-columns: 1fr 1fr;
+      grid-template-areas:
+        "counter counter"
+        "add buy";
+    }
+  }
+</style>
+
 <div class="page">
+
   <!-- TOP BAR -->
   <header class="topbar">
-    <div class="topbar-left">
-      <div class="logo-circle">VM</div>
-      <div>
-        <h2>VendPro</h2>
-        <p class="subtitle">
-          {{ vm.machine?.location }}
-          •
-          <span
-            [ngClass]="vm.machine?.status === 'ACTIVE' ? 'status-active' : 'status-inactive'">
-            {{ vm.machine?.status }}
-          </span>
-        </p>
-      </div>
-    </div>
+<div class="topbar-left">
+
+  <p class="user-greet" style="font-size:18px;font-weight:700;">
+    {{ userName ? (userName + ', Hi!') : 'Guest User, Hi!' }}
+  </p>
+
+</div>
+
 
     <div class="topbar-right">
       <p-avatar
@@ -36,17 +102,14 @@
 
       <div class="product-grid" *ngIf="vm.products.length; else loadingState">
 
-        <!-- PRODUCT CARD -->
         <p-card class="product-card" *ngFor="let p of vm.products">
 
           <div class="product-card-inner">
 
-            <!-- IMAGE -->
             <div class="product-media">
               <img [src]="p.image" alt="{{ p.name }}" />
             </div>
 
-            <!-- INFO -->
             <div class="product-info">
               <h4>{{ p.name }}</h4>
               <p class="price">₹{{ p.price }}</p>
@@ -60,39 +123,9 @@
               </p>
             </div>
 
-            <!-- ACTIONS -->
             <div class="product-actions">
 
-              <!-- ADD BUTTON -->
-              <button
-                *ngIf="!p.quantity || p.quantity === 0"
-                pButton
-                class="add-btn-strong action-btn"
-                label="Add"
-                (click)="addToCart(p)"
-                [disabled]="p.stock === 0"
-                [ngStyle]="{
-                  'border': '3px solid ' + (p.color || '#7C3AED'),
-                  'color': (p.color || '#7C3AED')
-                }">
-              </button>
-
-              <!-- BUY NOW BUTTON -->
-              <button
-                pButton
-                class="buy-now-btn action-btn"
-                label="Buy Now"
-                (click)="buyNow(p)"
-                [disabled]="p.stock === 0"
-                [ngStyle]="{
-                  'border': '2px solid ' + (p.color || '#7C3AED'),
-                  'color': (p.color || '#7C3AED'),
-                  'background': 'white'
-                }">
-              </button>
-
-              <!-- COUNTER -->
-              <div *ngIf="p.quantity && p.quantity > 0" class="qty-pill-wrapper">
+              <div class="qty-pill-wrapper">
 
                 <div
                   class="qty-pill"
@@ -110,7 +143,14 @@
                     −
                   </button>
 
-                  <div class="qty-value">{{ p.quantity }}</div>
+                  <input
+                    type="number"
+                    class="qty-input"
+                    [(ngModel)]="p.quantity"
+                    [ngModel]="p.quantity || 0"
+                    (ngModelChange)="onQtyInput(p); calculateDashboardTotal()"
+                    min="0"
+                  />
 
                   <button
                     class="qty-btn qty-btn-plus"
@@ -122,7 +162,34 @@
 
                 </div>
               </div>
+
+              <button
+                pButton
+                class="add-btn-strong action-btn"
+                label="Add"
+                (click)="addToCart(p)"
+                [disabled]="p.stock === 0"
+                [ngStyle]="{
+                  'border': '3px solid ' + (p.color || '#7C3AED'),
+                  'color': (p.color || '#7C3AED')
+                }">
+              </button>
+
+              <button
+                pButton
+                class="buy-now-btn action-btn"
+                label="Buy Now"
+                (click)="buyNow(p)"
+                [disabled]="p.stock === 0"
+                [ngStyle]="{
+                  'border': '4px solid ' + (p.color || '#7C3AED'),
+                  'color': (p.color || '#7C3AED'),
+                  'background': 'white'
+                }">
+              </button>
+
             </div>
+
           </div>
         </p-card>
       </div>
@@ -137,28 +204,11 @@
       <p-card>
         <div class="cart-summary">
 
-          <div class="left">
-            <h4>Selected Items</h4>
-
-            <div class="items" *ngIf="vm.selectedItems.length; else emptyCart">
-
-              <div class="item" *ngFor="let item of vm.selectedItems">
-                <span class="sel-name">{{ item.product.name }}</span>
-                <span class="sel-qty-price">
-                  {{ item.quantity }} - {{ item.product.price * item.quantity }}
-                </span>
-              </div>
-            </div>
-
-            <ng-template #emptyCart>
-              <p class="empty">No items selected.</p>
-            </ng-template>
-          </div>
-
           <div class="right">
+
             <div class="total">
               <span>Total</span>
-              <span class="amount">₹{{ vm.totalAmount }}</span>
+              <span class="amount">₹{{ totalAmount }}</span>
             </div>
 
             <div class="buttons">
@@ -171,5 +221,6 @@
         </div>
       </p-card>
     </section>
+
   </main>
 </div>

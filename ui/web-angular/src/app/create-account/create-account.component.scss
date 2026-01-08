@@ -72,3 +72,54 @@
 .auth-btn:active {
   transform: scale(.98);
 }
+.create-container {
+  position: relative;
+}
+
+/* Close icon */
+.close-btn {
+  position: absolute;
+  top: 10px;
+  right: 10px;
+  background: transparent;
+  border: none;
+  font-size: 20px;
+  cursor: pointer;
+}
+
+/* Title spacing */
+.title {
+  text-align: center;
+  margin-top: 30px;
+  margin-bottom: 10px;
+  font-weight: 700;
+}
+
+@media (max-width: 600px) {
+  .form-input {
+    padding: 4px 8px;
+  }
+}
+@media (max-width: 400px) {
+  .card {
+    padding: 0 16px;
+  }
+}
+.create-btn {
+  width: 100%;
+  padding: 16px 0;
+  background: #f2c200;
+  border: none;
+  border-radius: 30px;
+  font-size: 15px;
+  font-weight: 600;
+  cursor: pointer;
+  margin-top: 10px;
+}
+
+.create-btn:hover {
+  opacity: .9;
+}
+.create-btn:active {
+  transform: scale(.98);
+}
