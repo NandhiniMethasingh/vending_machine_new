@@ -42,6 +42,9 @@ export class VendingDashboardComponent implements OnInit, OnDestroy {
   // ⭐ added (optional mirror of vm.totalAmount)
   totalAmount: number = 0;
 
+  // Sidebar state
+  sidebarOpen: boolean = false;
+
   constructor(
     public vm: VendingDashboardViewModel,
     private router: Router,
@@ -51,8 +54,6 @@ export class VendingDashboardComponent implements OnInit, OnDestroy {
   showLoader = false;
   loading = true;
   products: any[] = [];
-
-  activeIcon: 'profile' | 'cart' | null = null;
 
   // USER POPUP
   showUserPopup = true;
@@ -76,19 +77,46 @@ export class VendingDashboardComponent implements OnInit, OnDestroy {
     this.vm.products.forEach((p: any) => p.quantity = 0);
 
     // ⭐⭐⭐ ADDED — LOAD NAME FROM LOCAL STORAGE
-    this.userName = localStorage.getItem('username');
+    if (typeof localStorage !== 'undefined') {
+      this.userName = localStorage.getItem('username');
+    }
 
 
     // 🟢 LIVE TOTAL PRICE AUTO UPDATE
     this.cartSub = this.cartService.items$.subscribe((items: any[]) => {
+      console.log('Cart items updated:', items);
+      
+      // Update selectedItems from cart service - properly map to SelectedItem interface
+      this.vm.selectedItems = items.map(item => ({
+        product: {
+          slotId: item.slotId,
+          productId: item.productId,
+          name: item.name,
+          price: item.price,
+          stock: item.stock || 0,
+          image: item.image,
+          color: item.color
+        },
+        quantity: item.quantity,
+        slotId: item.slotId,
+        price: item.price,
+        name: item.name,
+        image: item.image,
+        color: item.color
+      }));
 
+      // Calculate total from cart items
       this.vm.totalAmount = items.reduce(
-        (sum: number, s: any) =>
-          sum + Number(s.price) * Number(s.quantity || 0),
+        (sum: number, item: any) =>
+          sum + Number(item.price) * Number(item.quantity || 0),
         0
       );
 
+      // Update display total
       this.totalAmount = this.vm.totalAmount;
+      
+      // Also sync with local products array
+      this.syncProductsWithCart(items);
     });
 
     setTimeout(() => {
@@ -166,10 +194,12 @@ export class VendingDashboardComponent implements OnInit, OnDestroy {
     }
     this.calculateDashboardTotal();
     this.updateTotal();
+    // Update cart service with new quantity
+    this.updateCartQuantity(item);
   }
 
   decreaseQty(item: any) {
-    if (!item.quantity) return;
+    if (!item.quantity || item.quantity <= 0) return;
 
     item.quantity--;
     this.cartService.updateQuantity(item.slotId, -1);
@@ -195,10 +225,12 @@ export class VendingDashboardComponent implements OnInit, OnDestroy {
     }
     this.calculateDashboardTotal();
     this.updateTotal();
+    // Update cart service with new quantity
+    this.updateCartQuantity(item);
   }
 
   onQtyInput(item: any) {
-    if (!item.quantity || item.quantity < 1) item.quantity = 1;
+    if (!item.quantity || item.quantity < 0) item.quantity = 0;
     if (item.quantity > item.stock) item.quantity = item.stock;
 
     const selected = this.vm.selectedItems.find(
@@ -212,6 +244,8 @@ export class VendingDashboardComponent implements OnInit, OnDestroy {
     this.cartService.updateQuantity(item.slotId, Number(item.quantity));
     this.calculateDashboardTotal();
     this.updateTotal();
+    // Update cart service with new quantity
+    this.updateCartQuantity(item);
   }
 
   updateTotal() {
@@ -245,12 +279,9 @@ export class VendingDashboardComponent implements OnInit, OnDestroy {
     this.router.navigate(['/cart']);
   }
 
-  goToProfile() {
-    this.router.navigate(['/profile']);
-  }
-
-  setActive(type: 'profile' | 'cart') {
-    this.activeIcon = type;
+  // Sidebar toggle method
+  toggleSidebar() {
+    this.sidebarOpen = !this.sidebarOpen;
   }
 
   sendOtp() {
@@ -271,8 +302,10 @@ export class VendingDashboardComponent implements OnInit, OnDestroy {
       alert('OTP Verified Successfully');
 
       // ⭐⭐⭐ ADDED — SAVE USER NAME FOR HEADER USE
-      localStorage.setItem('username', this.user.name);
-      this.userName = this.user.name;
+      if (typeof localStorage !== 'undefined') {
+        localStorage.setItem('username', this.user.name);
+        this.userName = this.user.name;
+      }
 
       this.showVerifyOtpPopup = false;
       this.router.navigate(['/dashboard']);
@@ -287,10 +320,49 @@ export class VendingDashboardComponent implements OnInit, OnDestroy {
   }
 
   calculateDashboardTotal() {
-    this.totalAmount = this.products.reduce((sum, p: any) =>
-      sum + (Number(p.price) * Number(p.quantity || 0))
-    , 0);
+    // Calculate total from cart service items instead of local products
+    this.totalAmount = this.vm.selectedItems.reduce(
+      (sum: number, item: any) =>
+        sum + Number(item.price) * Number(item.quantity || 0),
+      0
+    );
     console.log("TOTAL = ", this.totalAmount);
+  }
+
+  // Helper method to sync products with cart
+  syncProductsWithCart(cartItems: any[]) {
+    cartItems.forEach(cartItem => {
+      const product = this.products.find(p => 
+        p.productId === cartItem.productId || p.slotId === cartItem.slotId
+      );
+      if (product) {
+        product.quantity = cartItem.quantity;
+      }
+    });
+  }
+
+  // Helper method to update cart service with current quantity
+  updateCartQuantity(item: any) {
+    if (item.quantity > 0) {
+      // Use updateQuantity with the difference instead of absolute value
+      const cartItem = this.vm.selectedItems.find(s => 
+        s.product.slotId === item.slotId || s.slotId === item.slotId
+      );
+      const currentQty = cartItem ? cartItem.quantity : 0;
+      const difference = item.quantity - currentQty;
+      
+      if (difference !== 0) {
+        this.cartService.updateQuantity(item.slotId, difference);
+      }
+    } else {
+      // Remove from cart if quantity is 0 by updating with negative current quantity
+      const cartItem = this.vm.selectedItems.find(s => 
+        s.product.slotId === item.slotId || s.slotId === item.slotId
+      );
+      if (cartItem) {
+        this.cartService.updateQuantity(item.slotId, -cartItem.quantity);
+      }
+    }
   }
 
 }

@@ -1,17 +1,5 @@
 <div class="layout-wrapper">
 
-  <!-- MENU BUTTON (TOP-LEFT FLOATING) -->
-  <button
-    class="menu-toggle-btn"
-    (click)="toggleSidebar()"
-    aria-label="Toggle menu">
-
-    <i
-      class="pi"
-      [ngClass]="sidebarOpen ? 'pi-arrow-left' : 'pi-bars'">
-    </i>
-  </button>
-
   <!-- SIDEBAR -->
   <div class="layout-sidebar" [class.open]="sidebarOpen">
     <ul class="menu">
