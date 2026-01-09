@@ -2,6 +2,39 @@
 
 A simple Spring Boot server that simulates payment gateway functionality for testing the vending machine application.
 
+## Quick Start
+
+1. **Start the server:**
+```bash
+cd simulate-payment-server
+mvn spring-boot:run
+```
+
+2. **Server runs on port 8081**
+
+3. **Test with a payment request:**
+```powershell
+$headers = @{"Content-Type" = "application/json"}
+$body = @{
+    orderId = "ORD12345"
+    amount = 105.00
+    currency = "INR"
+    paymentMethod = "credit_card"
+    customerEmail = "test@example.com"
+    description = "Vending Machine Purchase"
+} | ConvertTo-Json
+
+Invoke-RestMethod -Uri "http://localhost:8081/api/v1/payment/process" -Method POST -Headers $headers -Body $body
+```
+
+4. **When prompted in terminal, input payment outcome:**
+   - `y` - Accept payment (SUCCESS)
+   - `n` - Reject payment (FAILED)
+   - `t` - Timeout error
+   - `i` - Insufficient funds
+   - `c` - Card declined
+   - `s` - Server error
+
 ## Features
 
 - **Interactive Payment Processing**: When a payment request is received, the server prompts in the terminal for payment outcome
@@ -77,18 +110,6 @@ Choose payment outcome:
 - **i** - Insufficient funds error
 - **c** - Card declined by bank
 - **s** - Server error from gateway
-
-## Running the Server
-
-1. Start the server:
-```bash
-cd simulate-payment-server
-mvn spring-boot:run
-```
-
-2. Server runs on port 8081
-
-3. Send payment requests to test different scenarios
 
 ## Testing with PowerShell
 

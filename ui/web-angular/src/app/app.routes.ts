@@ -20,22 +20,12 @@ export const routes: Routes = [
    { path: 'loading', component: LoadingComponent },
    { path: 'payment-success', component: PaymentSuccessComponent },
 
-  // guarded vending page
+  // Main vending dashboard route
   {
     path: 'vending-dashboard',
     loadComponent: () =>
       import('./pages/vending-dashboard/vending-dashboard.component')
-        .then(m => m.VendingDashboardComponent),
-
-    canActivate: [
-      () => {
-        if (isOtpVerified()) return true;
-
-        const router = inject(Router);
-        router.navigateByUrl('/');
-        return false;
-      }
-    ]
+        .then(m => m.VendingDashboardComponent)
   },
 
   // NOT GUARDED dashboard inside layout

@@ -1,304 +1,452 @@
 # Vending Machine Backend API Documentation
 
-## API Endpoints
+This document provides comprehensive documentation for all API endpoints available in the Vending Machine Backend service.
 
-### 1. Register Temporary User
-**Endpoint:** `POST /api/v1/temp-user/register`
+## Base URL
+```
+http://localhost:8080
+```
 
-**Description:** Registers a new temporary user or returns existing session if user already exists based on device ID or email.
+## Common Response Format
 
-**Input Payload:**
+All API responses follow a standardized format using the `ApiResponse` wrapper:
+
 ```json
 {
-  "name": "string",
-  "email": "string",
-  "mobile": "string",
-  "deviceId": "string"
+  "success": true,
+  "message": "Operation successful",
+  "data": { ... },
+  "errorCode": null,
+  "timestamp": "2024-01-01T12:00:00"
 }
 ```
 
-**Output Payload:**
+### Response Fields
+- **success**: Boolean indicating if the operation was successful
+- **message**: Human-readable message describing the result
+- **data**: The actual response payload (varies by endpoint)
+- **errorCode**: Error code (only present when success is false)
+- **timestamp**: ISO timestamp of the response
+
+---
+
+## Authentication APIs
+
+### POST /auth/login
+**Description**: Authenticate user and return JWT token for subsequent API calls.
+
+**Request Parameters**:
+- `email` (query param, required): User email address
+- `password` (query param, required): User password
+
+**Request Example**:
+```
+POST /auth/login?email=user@example.com&password=password123
+```
+
+**Response Payload**:
 ```json
 {
-  "sessionId": "string",
-  "name": "string",
-  "message": "string",
-  "requiresMachineAccess": "boolean"
+  "success": true,
+  "message": "Login successful",
+  "data": "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9...",
+  "errorCode": null,
+  "timestamp": "2024-01-01T12:00:00"
+}
+```
+
+**Error Response**:
+```json
+{
+  "success": false,
+  "message": "Invalid credentials",
+  "errorCode": "AUTH_FAILED",
+  "timestamp": "2024-01-01T12:00:00"
 }
 ```
 
 ---
 
-### 2. Validate User Session
-**Endpoint:** `GET /api/v1/temp-user/validate/{sessionId}`
+### GET /auth/health
+**Description**: Health check endpoint to verify the authentication service is running.
 
-**Description:** Validates if a user session is still active and returns user information.
+**Request Parameters**: None
 
-**Input Payload:** None (sessionId in path)
-
-**Output Payload:**
+**Response Payload**:
 ```json
 {
-  "sessionId": "string",
-  "name": "string",
-  "email": "string",
-  "mobile": "string",
-  "deviceId": "string",
-  "valid": "boolean"
+  "success": true,
+  "message": "Auth service is running",
+  "data": "Auth service is running",
+  "errorCode": null,
+  "timestamp": "2024-01-01T12:00:00"
 }
 ```
 
 ---
 
-### 3. Get User by Device ID
-**Endpoint:** `GET /api/v1/temp-user/device/{deviceId}`
+## Cart Management APIs
 
-**Description:** Retrieves user information based on device ID.
+### POST /cart/create
+**Description**: Creates a new shopping cart for guest users (via sessionId) or logged-in users (via userId).
 
-**Input Payload:** None (deviceId in path)
-
-**Output Payload:**
+**Request Body**:
 ```json
 {
-  "sessionId": "string",
-  "name": "string",
-  "email": "string",
-  "mobile": "string",
-  "deviceId": "string"
+  "machineId": 1,
+  "sessionId": "guest-session-123",
+  "userId": null
 }
 ```
 
----
+**Request Fields**:
+- `machineId`: Integer - Vending machine ID (required)
+- `sessionId`: String - Guest session identifier (optional)
+- `userId`: Integer - Logged-in user ID (optional)
 
-### 4. Get Machine Details (Public)
-**Endpoint:** `GET /api/v1/public/machine/{secretCode}`
-
-**Description:** Retrieves vending machine details and available products without requiring user authentication.
-
-**Input Payload:** None (secretCode in path)
-
-**Output Payload:**
+**Response Payload**:
 ```json
 {
-  "machineId": "integer",
-  "serialNumber": "string",
-  "location": "string",
-  "status": "string",
-  "products": [
-    {
-      "productId": "integer",
-      "name": "string",
-      "description": "string",
-      "price": "decimal",
-      "imageUrl": "string",
-      "stock": "integer"
-    }
-  ]
-}
-```
-
----
-
-### 5. Get Machine Details (With Session)
-**Endpoint:** `GET /api/v1/public/machine/{secretCode}/with-session/{sessionId}`
-
-**Description:** Retrieves vending machine details and available products along with user's cart information.
-
-**Input Payload:** None (secretCode and sessionId in path)
-
-**Output Payload:**
-```json
-{
-  "machineId": "integer",
-  "serialNumber": "string",
-  "location": "string",
-  "status": "string",
-  "products": [
-    {
-      "productId": "integer",
-      "name": "string",
-      "description": "string",
-      "price": "decimal",
-      "imageUrl": "string",
-      "stock": "integer"
-    }
-  ],
-  "user": {
-    "sessionId": "string",
-    "name": "string"
+  "success": true,
+  "message": "Cart created successfully",
+  "data": {
+    "cartId": 123,
+    "sessionId": "guest-session-123",
+    "vmMchId": 1,
+    "items": [],
+    "totalItems": 0,
+    "totalAmount": 0.00,
+    "message": "Cart created successfully"
   },
-  "cart": {
-    "cartId": "integer",
-    "totalPieces": "integer",
-    "totalAmount": "decimal",
-    "status": "string"
-  }
+  "errorCode": null,
+  "timestamp": "2024-01-01T12:00:00"
 }
 ```
 
 ---
 
-### 6. Add Item to Cart
-**Endpoint:** `POST /api/v1/cart/add`
+### GET /cart
+**Description**: Retrieves an existing cart by session ID or user ID.
 
-**Description:** Adds an item to the user's cart or updates quantity if item already exists.
+**Request Parameters**:
+- `sessionId` (query param, optional): Guest session identifier
+- `userId` (query param, optional): Logged-in user ID
 
-**Input Payload:**
+**Request Example**:
+```
+GET /cart?sessionId=guest-session-123
+```
+
+**Response Payload**:
 ```json
 {
-  "sessionId": "string",
-  "machineId": "integer",
-  "itemId": "integer",
-  "quantity": "integer",
-  "unitPrice": "decimal",
-  "taxRate": "decimal"
+  "success": true,
+  "message": "Cart retrieved successfully",
+  "data": {
+    "cartId": 123,
+    "sessionId": "guest-session-123",
+    "vmMchId": 1,
+    "items": [
+      {
+        "itemId": 456,
+        "quantity": 2,
+        "itemName": "Soda",
+        "itemDescription": "Refreshing cola drink",
+        "itemImageUrl": "https://example.com/soda.jpg",
+        "itemCategory": 1,
+        "unitPrice": 1.50,
+        "totalAmount": 3.00
+      }
+    ],
+    "totalItems": 2,
+    "totalAmount": 3.00,
+    "message": "Cart retrieved successfully"
+  },
+  "errorCode": null,
+  "timestamp": "2024-01-01T12:00:00"
 }
 ```
 
-**Output Payload:**
+---
+
+### POST /cart/items
+**Description**: Adds or updates multiple items in the cart. If an item already exists, its quantity is updated.
+
+**Request Body**:
 ```json
 {
-  "cartId": "integer",
-  "totalPieces": "integer",
-  "totalAmount": "decimal",
-  "status": "string",
+  "sessionId": "guest-session-123",
+  "userId": null,
   "items": [
     {
-      "cartItemId": "integer",
-      "itemId": "integer",
-      "quantity": "integer",
-      "unitPrice": "decimal",
-      "taxRate": "decimal",
-      "totalAmount": "decimal"
+      "itemId": 456,
+      "quantity": 2
+    },
+    {
+      "itemId": 457,
+      "quantity": 1
     }
   ]
 }
 ```
 
+**Request Fields**:
+- `sessionId`: String - Guest session identifier (optional)
+- `userId`: Integer - Logged-in user ID (optional)
+- `items`: Array of ItemQuantityRequest objects
+  - `itemId`: Integer - Item ID to add/update
+  - `quantity`: Integer - Quantity to set (not add)
+
+**Response Payload**: Same format as GET /cart response
+
 ---
 
-### 7. Get Cart by Session
-**Endpoint:** `GET /api/v1/cart/session/{sessionId}`
+### DELETE /cart/items
+**Description**: Removes multiple items from the cart.
 
-**Description:** Retrieves the user's active cart with all items.
-
-**Input Payload:** None (sessionId in path)
-
-**Output Payload:**
+**Request Body**:
 ```json
 {
-  "cartId": "integer",
-  "totalPieces": "integer",
-  "totalAmount": "decimal",
-  "status": "string",
-  "items": [
-    {
-      "cartItemId": "integer",
-      "itemId": "integer",
-      "quantity": "integer",
-      "unitPrice": "decimal",
-      "taxRate": "decimal",
-      "totalAmount": "decimal"
-    }
-  ]
+  "sessionId": "guest-session-123",
+  "userId": null,
+  "itemIds": [456, 457]
+}
+```
+
+**Request Fields**:
+- `sessionId`: String - Guest session identifier (optional)
+- `userId`: Integer - Logged-in user ID (optional)
+- `itemIds`: Array of Integers - Item IDs to remove from cart
+
+**Response Payload**: Same format as GET /cart response
+
+---
+
+### POST /cart/checkout
+**Description**: Converts the cart to an order and initiates the payment process.
+
+**Request Body**:
+```json
+{
+  "sessionId": "guest-session-123",
+  "userId": null,
+  "paymentMode": "CREDIT_CARD"
+}
+```
+
+**Request Fields**:
+- `sessionId`: String - Guest session identifier (optional)
+- `userId`: Integer - Logged-in user ID (optional)
+- `paymentMode`: String - Payment method (e.g., "CREDIT_CARD", "CASH", "DIGITAL_WALLET")
+
+**Response Payload**:
+```json
+{
+  "success": true,
+  "message": "Checkout initiated successfully",
+  "data": "ORDER-12345",
+  "errorCode": null,
+  "timestamp": "2024-01-01T12:00:00"
 }
 ```
 
 ---
 
-### 8. Remove Item from Cart
-**Endpoint:** `DELETE /api/v1/cart/{cartId}/item/{itemId}`
+## Vending Dashboard APIs
 
-**Description:** Removes a specific item from the user's cart and updates totals.
+### GET /dashboard/machine/{machineId}
+**Description**: Retrieves all items with quantity and pricing for a specific vending machine. Requires JWT authentication.
 
-**Input Payload:** None (cartId and itemId in path)
+**Request Parameters**:
+- `machineId` (path param, required): Vending machine ID (must be positive integer)
 
-**Output Payload:** HTTP 200 OK (no body)
+**Request Headers**:
+- `Authorization: Bearer <JWT_TOKEN>`
 
----
+**Request Example**:
+```
+GET /dashboard/machine/1
+Authorization: Bearer eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9...
+```
 
-### 9. Clear Cart
-**Endpoint:** `DELETE /api/v1/cart/{cartId}/clear`
+**Response Payload**:
+```json
+{
+  "success": true,
+  "message": "Items retrieved successfully",
+  "data": {
+    "items": [
+      {
+        "itemId": 456,
+        "itemName": "Soda",
+        "itemDescription": "Refreshing cola drink",
+        "itemImageUrl": "https://example.com/soda.jpg",
+        "itemCategory": 1,
+        "quantity": 10,
+        "price": 1.50
+      },
+      {
+        "itemId": 457,
+        "itemName": "Chips",
+        "itemDescription": "Crunchy potato chips",
+        "itemImageUrl": "https://example.com/chips.jpg",
+        "itemCategory": 2,
+        "quantity": 5,
+        "price": 2.00
+      }
+    ],
+    "machineId": 1,
+    "message": "Items retrieved successfully"
+  },
+  "errorCode": null,
+  "timestamp": "2024-01-01T12:00:00"
+}
+```
 
-**Description:** Removes all items from the user's cart and resets totals.
-
-**Input Payload:** None (cartId in path)
-
-**Output Payload:** HTTP 200 OK (no body)
-
----
-
-## Business Logic Flow
-
-### 1. User Registration and Session Management
-- User opens the vending machine application
-- Application registers the user with device information
-- System creates a temporary user session
-- Session ID is used for all subsequent API calls
-
-### 2. Machine Selection and Product Browsing
-- User selects or is assigned to a specific vending machine
-- System retrieves machine details and available products
-- User can browse products without authentication (public endpoint)
-- With valid session, user also sees their current cart status
-
-### 3. Cart Management
-- User adds products to cart
-- System validates session and creates/updates cart
-- Cart totals are automatically calculated including taxes
-- User can modify quantities, remove items, or clear cart
-
-### 4. Data Persistence
-- All cart operations are persisted in database
-- Session validation ensures data security
-- Cart state is maintained across user sessions
-
----
-
-## API Endpoint Sequence by Business Logic
-
-### Initial User Flow:
-1. `POST /api/v1/temp-user/register` - Register user and get session
-2. `GET /api/v1/public/machine/{secretCode}/with-session/{sessionId}` - Get machine details with cart info
-
-### Product Selection Flow:
-3. `GET /api/v1/public/machine/{secretCode}` - Browse products (optional)
-4. `POST /api/v1/cart/add` - Add selected items to cart
-5. `GET /api/v1/cart/session/{sessionId}` - View updated cart
-
-### Cart Management Flow:
-6. `POST /api/v1/cart/add` - Add more items or update quantities
-7. `DELETE /api/v1/cart/{cartId}/item/{itemId}` - Remove specific items
-8. `DELETE /api/v1/cart/{cartId}/clear` - Clear entire cart
-9. `GET /api/v1/cart/session/{sessionId}` - View final cart state
-
-### Session Validation Flow:
-- Any endpoint requiring session validation will call:
-  `GET /api/v1/temp-user/validate/{sessionId}` internally
-
-### Error Recovery Flow:
-- If session expires: Return to step 1
-- If machine not found: Return to machine selection
-- If cart operations fail: Retry with validation
+**Error Response**:
+```json
+{
+  "success": false,
+  "message": "Machine ID must be positive",
+  "errorCode": "INVALID_REQUEST",
+  "timestamp": "2024-01-01T12:00:00"
+}
+```
 
 ---
 
-## Database Impact Summary
+### GET /dashboard/health
+**Description**: Health check endpoint to verify the dashboard service is running. No authentication required.
 
-### Tables Affected:
-- **tb_temp_users**: User registration and session management
-- **tb_cart**: Cart creation and total updates
-- **tb_cart_items**: Individual cart item operations
-- **tb_vending_machines**: Machine details retrieval
-- **tb_items**: Product information retrieval
+**Request Parameters**: None
 
-### Transaction Management:
-- All cart operations are wrapped in database transactions
-- Session validation ensures data consistency
-- Cart totals are recalculated on each operation
+**Response Payload**:
+```json
+{
+  "success": true,
+  "message": "Dashboard service is running",
+  "data": "Dashboard service is running",
+  "errorCode": null,
+  "timestamp": "2024-01-01T12:00:00"
+}
+```
 
-### Security Considerations:
-- Session validation on all protected endpoints
-- Input validation for all payloads
-- Cart ownership verification for cart operations
-- Proper error handling without exposing sensitive data
+---
+
+## Data Transfer Objects (DTOs)
+
+### CartItemDto
+Represents an item in the shopping cart.
+
+```json
+{
+  "itemId": 456,
+  "quantity": 2,
+  "itemName": "Soda",
+  "itemDescription": "Refreshing cola drink",
+  "itemImageUrl": "https://example.com/soda.jpg",
+  "itemCategory": 1,
+  "unitPrice": 1.50,
+  "totalAmount": 3.00
+}
+```
+
+### VendingDashboardItemDto
+Represents an item available in a vending machine.
+
+```json
+{
+  "itemId": 456,
+  "itemName": "Soda",
+  "itemDescription": "Refreshing cola drink",
+  "itemImageUrl": "https://example.com/soda.jpg",
+  "itemCategory": 1,
+  "quantity": 10,
+  "price": 1.50
+}
+```
+
+---
+
+## Error Codes
+
+| Error Code | Description |
+|------------|-------------|
+| `AUTH_FAILED` | Authentication failed due to invalid credentials |
+| `CART_CREATE_FAILED` | Failed to create cart |
+| `CART_UPDATE_FAILED` | Failed to update cart items |
+| `CART_DELETE_FAILED` | Failed to delete cart items |
+| `INVALID_REQUEST` | Request parameters are invalid |
+| `INTERNAL_ERROR` | Internal server error occurred |
+
+---
+
+## Authentication
+
+Most endpoints require JWT authentication. To authenticate:
+
+1. Call `POST /auth/login` with valid credentials
+2. Extract the JWT token from the response data
+3. Include the token in the Authorization header for subsequent requests:
+   ```
+   Authorization: Bearer <your-jwt-token>
+   ```
+
+**Note**: The following endpoints do NOT require authentication:
+- `POST /auth/login`
+- `GET /auth/health`
+- `POST /cart/create`
+- `GET /cart`
+- `POST /cart/items`
+- `DELETE /cart/items`
+- `POST /cart/checkout`
+- `GET /dashboard/health`
+
+---
+
+## Usage Examples
+
+### Complete Cart Flow
+
+1. **Create a cart**:
+```bash
+curl -X POST http://localhost:8080/cart/create \
+  -H "Content-Type: application/json" \
+  -d '{"machineId": 1, "sessionId": "guest-123"}'
+```
+
+2. **Add items to cart**:
+```bash
+curl -X POST http://localhost:8080/cart/items \
+  -H "Content-Type: application/json" \
+  -d '{"sessionId": "guest-123", "items": [{"itemId": 456, "quantity": 2}]}'
+```
+
+3. **View cart**:
+```bash
+curl "http://localhost:8080/cart?sessionId=guest-123"
+```
+
+4. **Checkout**:
+```bash
+curl -X POST http://localhost:8080/cart/checkout \
+  -H "Content-Type: application/json" \
+  -d '{"sessionId": "guest-123", "paymentMode": "CREDIT_CARD"}'
+```
+
+### Get Vending Machine Items
+
+```bash
+curl -X GET http://localhost:8080/dashboard/machine/1 \
+  -H "Authorization: Bearer <your-jwt-token>"
+```
+
+---
+
+## Notes
+
+- All monetary values are handled using `BigDecimal` for precision
+- Session IDs are used for guest users, while user IDs are used for authenticated users
+- The API supports both guest and authenticated user flows
+- Error responses include specific error codes for programmatic handling
+- All timestamps are in ISO 8601 format (UTC)

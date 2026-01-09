@@ -6,28 +6,20 @@ Content-Type: application/json
 
 {
   "orderId": "ORD12345",
-  "amount": 105.00,
-  "currency": "INR",
-  "paymentMethod": "credit_card",
-  "customerEmail": "test@example.com",
-  "description": "Vending Machine Purchase"
+  "amount": 105.00
 }
 
-### 2. Process Payment with different method
+### 2. Process Payment with different amount
 POST http://localhost:8081/api/v1/payment/process
 Content-Type: application/json
 
 {
   "orderId": "ORD12346",
-  "amount": 52.50,
-  "currency": "INR",
-  "paymentMethod": "debit_card",
-  "customerPhone": "9876543210",
-  "description": "Cart Item Purchase"
+  "amount": 52.50
 }
 
 ### 3. Get Payment Status
-GET http://localhost:8081/api/v1/payment/status/PAY_{{paymentId}}
+GET http://localhost:8081/api/v1/payment/status/PAY_1234567890
 
 ### 4. Test Invalid Request (should fail validation)
 POST http://localhost:8081/api/v1/payment/process
@@ -35,9 +27,7 @@ Content-Type: application/json
 
 {
   "orderId": "",
-  "amount": 0,
-  "currency": "",
-  "paymentMethod": ""
+  "amount": 0
 }
 
 ### 5. Test Non-existent Payment Status
