@@ -71,27 +71,40 @@
 
 <div class="page">
 
-  <!-- TOP BAR -->
-  <header class="topbar">
-<div class="topbar-left">
+<!-- HEADER + MENU -->
+<div class="layout-wrapper">
 
-  <p class="user-greet" style="font-size:18px;font-weight:700;">
-    {{ userName ? (userName + ', Hi!') : 'Guest User, Hi!' }}
-  </p>
+  <div class="header-container">
+
+    <!-- TOP BAR -->
+    <header class="topbar">
+      <span class="user-text">Guest User, Hi!</span>
+
+      <button class="menu-btn" (click)="toggleMenu()">
+        ☰
+      </button>
+    </header>
+
+    <!-- PUSH DOWN MENU -->
+    <div class="top-dropdown" [class.open]="menuOpen">
+<div class="menu-item" (click)="goToProducts()">
+  Product
+</div>
+
+      <a>settings</a>
+      
+
+    </div>
+
+  </div>
 
 </div>
 
+<!-- KEEP YOUR EXISTING PAGE CONTENT BELOW -->
+<div class="page-content">
+  <!-- products / cards / cart / etc -->
+</div>
 
-    <div class="topbar-right">
-      <p-avatar
-        icon="pi pi-user"
-        shape="circle"
-        styleClass="cursor-pointer icon-btn"
-        [ngClass]="{ 'active': activeIcon === 'profile' }"
-        (click)="setActive('profile'); goToProfile()">
-      </p-avatar>
-    </div>
-  </header>
 
   <!-- MAIN CONTENT -->
   <main class="content">
@@ -206,10 +219,7 @@
 
           <div class="right">
 
-            <div class="total">
-              <span>Total</span>
-              <span class="amount">₹{{ totalAmount }}</span>
-            </div>
+
 
             <div class="buttons">
               <button class="footer-btn" (click)="goToCart()">

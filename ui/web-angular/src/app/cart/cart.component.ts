@@ -36,6 +36,12 @@ export class CartComponent {
   ) {
     this.refresh();
   }
+  private itemsSubject = new BehaviorSubject<any[]>([]);
+items$ = this.itemsSubject.asObservable();
+
+updateItems(items: any[]) {
+  this.itemsSubject.next([...items]);
+}
 
   // =========================
   // 🔁 REFRESH CART + TOTALS
@@ -169,5 +175,6 @@ proceedToPay() {
   goToDashboard() {
     this.router.navigate(['/dashboard']);
   }
+  
 
 }
