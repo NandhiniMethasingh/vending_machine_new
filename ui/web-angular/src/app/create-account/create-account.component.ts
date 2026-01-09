@@ -55,4 +55,8 @@ export class CreateAccountComponent {
       state: { accountCreated: true }
     });
   }
+  onClose() {
+  this.router.navigate(['/']); // change route if needed
 }
+
+}   

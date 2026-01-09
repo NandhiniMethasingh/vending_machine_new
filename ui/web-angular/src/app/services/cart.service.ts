@@ -1,5 +1,7 @@
 import { Injectable } from '@angular/core';
 import { SelectedItem } from '../models/product.model';
+import { BehaviorSubject } from 'rxjs';
+import { map } from 'rxjs/operators';
 
 @Injectable({
   providedIn: 'root'
@@ -8,25 +10,38 @@ export class CartService {
 
   cartItems: SelectedItem[] = [];
 
-  /**
-   * Add to cart.
-   * Accepts a SelectedItem-like object. If an item with the same slotId exists,
-   * we increase its quantity by the incoming item's quantity (or by 1 if not provided).
-   */
+  // 🟢 observable stream for dashboard total auto-update
+  items$ = new BehaviorSubject<SelectedItem[]>([]);
+
+  // ⭐ NEW — live total observable (optional but useful)
+  total$ = this.items$.pipe(
+    map(items =>
+      items.reduce(
+        (sum, i) => sum + (Number(i.price) || 0) * (i.quantity || 0),
+        0
+      )
+    )
+  );
+
   addToCart(item: SelectedItem) {
     const existing = this.cartItems.find(x => x.slotId === item.slotId);
 
-    const incomingQty = (item.quantity && Number(item.quantity)) ? Number(item.quantity) : 1;
+    const incomingQty =
+      (item.quantity && Number(item.quantity))
+        ? Number(item.quantity)
+        : 1;
 
     if (existing) {
       existing.quantity += incomingQty;
     } else {
-      // ensure quantity is set when pushing
       this.cartItems.push({
         ...item,
         quantity: incomingQty
       });
     }
+
+    // 🟢 notify subscribers
+    this.items$.next(this.cartItems);
   }
 
   getCartItems() {
@@ -35,20 +50,30 @@ export class CartService {
 
   updateQuantity(slotId: string, change: number) {
     const item = this.cartItems.find(x => x.slotId === slotId);
+
     if (!item) return;
 
     item.quantity += change;
+
     if (item.quantity <= 0) {
       this.cartItems = this.cartItems.filter(x => x.slotId !== slotId);
     }
+
+    // ⭐⭐ NEW — emit AFTER mutation
+    this.items$.next(this.cartItems);
   }
 
   getTotal() {
-    return this.cartItems.reduce((sum, i) => sum + (Number(i.price) || 0) * (i.quantity || 0), 0);
+    return this.cartItems.reduce(
+      (sum, i) => sum + (Number(i.price) || 0) * (i.quantity || 0),
+      0
+    );
   }
 
-  // optional helper
   clear() {
     this.cartItems = [];
+
+    // 🟢 notify subscribers
+    this.items$.next(this.cartItems);
   }
 }

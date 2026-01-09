@@ -1,34 +1,36 @@
-<h2 class="page-heading">Item added to cart</h2>
+<!-- MAIN WRAPPER -->
+<div class="cart-wrapper">
 
-<!-- show empty state if cart empty -->
-<ng-container *ngIf="(cartService.getCartItems() || []).length > 0; else emptyState">
-  <div *ngFor="let item of cartService.getCartItems()" class="cart-card">
+  <!-- CONTINUE SHOPPING -->
+  <div class="continue-container" (click)="goToDashboard()">
+    << 🛒 <b>Continue Shopping</b>
+  </div>
 
-    <!-- LEFT: product details (kept your original bindings) -->
-    <div class="card-left">
-      <div class="card-meta">By Dabba & Co.</div>
+  <!-- ORDER SUMMARY CARD -->
+  <div class="order-card" *ngIf="items.length > 0; else empty">
 
-      <!-- original title -->
-      <h3 class="card-title">{{ item.name }}</h3>
+    <h3 class="title">ORDER SUMMARY</h3>
 
-      <!-- original price -->
-      <p class="card-price">₹{{ item.price }}</p>
-
-      <!-- optional details button (kept markup minimal) -->
-      <button pButton class="details-btn" label="More Details" (click)="openDetails(item)"></button>
+    <!-- STORE / BRAND NAME -->
+    <div class="store-header">
+      <div class="store-name">Demo & Co.</div>
     </div>
 
-    <!-- RIGHT: image + floating qty pill -->
-    <div class="card-right">
-      <!-- original image binding unchanged -->
-      <img [src]="item.image" class="cart-img" alt="{{ item.name }}" />
+    <hr />
 
-      <!-- the qty pill uses your existing increase/decrease calls -->
-      <div class="qty-pill">
+    <!-- CART ITEMS -->
+    <div *ngFor="let item of items" class="cart-row">
 
-        <button type="button" class="qty-btn" (click)="decrease(item.slotId)">−</button>
+      <!-- LEFT SIDE -->
+      <div class="left-part">
+        <div class="prod-name">{{ item.name }}</div>
+        <div class="unit-price">Unit Price: ₹{{ item.price }}</div>
+      </div>
 
-        <!-- ✅ CHANGED HERE: made quantity editable -->
+      <!-- QUANTITY -->
+      <div class="qty-box">
+        <button (click)="decrease(item.slotId)">−</button>
+
         <input
           class="qty-input"
           type="number"
@@ -38,51 +40,113 @@
           min="1"
         />
 
-        <button type="button" class="qty-btn" (click)="increase(item.slotId)">+</button>
+        <button (click)="increase(item.slotId)">+</button>
+      </div>
 
+      <!-- PRICE -->
+      <div class="price">
+        ₹ {{ item.price * item.quantity }}
+      </div>
+
+    </div>
+
+    <hr />
+
+    <!-- SUBTOTAL -->
+    <div class="row">
+      <span>Sub Total</span>
+      <span>₹ {{ subTotal }}</span>
+    </div>
+
+    <!-- GST DETAILS -->
+    <div class="gst-box">
+      <div>GST @5%</div>
+
+      <div class="row">
+        <span>CGST @2.50%</span>
+        <span>₹ {{ gstTotal / 2 }}</span>
+      </div>
+
+      <div class="row">
+        <span>SGST @2.50%</span>
+        <span>₹ {{ gstTotal / 2 }}</span>
       </div>
     </div>
 
+    <!-- TOTAL GST -->
+    <div class="row">
+      <span>Total GST</span>
+      <span>₹ {{ gstTotal }}</span>
+    </div>
+
+    <hr />
+
+    <!-- TOTAL -->
+    <div class="total-row">
+      <b>TOTAL</b>
+      <b>₹ {{ grandTotal }}</b>
+    </div>
+
   </div>
 
-  <hr class="divider" />
+  <!-- ADDITIONAL INFO -->
+  <div class="extra-card" *ngIf="items.length > 0">
+    <h3 class="title"> USER INFO</h3>
 
-  <div class="total-row">
-    <h3>Total: <span class="amount">₹{{ cartService.getTotal() }}</span></h3>
+    <!-- CHECKBOX -->
+    <div class="instruction-row">
+      <label>
+        <input type="checkbox" [(ngModel)]="createUser">
+        Create User
+      </label>
+    </div>
+
+    <!-- LINKS LINE -->
+
+    <!-- ⭐ EXPANDING FORM AREA ⭐ -->
+    <div *ngIf="createUser" class="form-area">
+
+      <div>
+        <label>Username</label>
+        <input type="text" placeholder="Enter username">
+      </div>
+
+      <div>
+        <label>Phone Number</label>
+        <input type="text" placeholder="Enter phone number">
+      </div>
+
+      <div>
+        <label>Email ID</label>
+        <input type="email" placeholder="Enter email">
+      </div>
+
+      <button class="create-btn" (click)="createAccount()">
+        Create Account
+      </button>
+
+      <!-- ⭐⭐ ADDED BELOW — Skip under button ⭐⭐ -->
+    <div class="skip-below" (click) = "skip()">
+      <span class="link" (click)="skip()">Skip</span> 
+    </div>
+
+    </div>
+
   </div>
-</ng-container>
 
-<ng-template #emptyState>
-  <p class="empty">No items in cart.</p>
+  <!-- PAY BUTTON -->
+  <button
+    class="pay-btn"
+    *ngIf="items.length > 0"
+    (click)="proceedToPay()">
+
+    PROCEED TO PAY – ₹ {{ grandTotal }}
+
+  </button>
+
+</div>
+
+<!-- EMPTY CART -->
+<ng-template #empty>
+  <p>No items in cart.</p>
 </ng-template>
-
-<p-dialog
-  [(visible)]="showDetailsDialog"
-  [modal]="true"
-  [dismissableMask]="true"
-  [style]="{ width: '420px' }"
-  [showHeader]="false"
->
-  <div class="popup-card">
-
-    <div class="popup-image">
-      <img
-        [src]="selectedProduct?.image"
-        alt="{{ selectedProduct?.name }}"
-      />
-      <span class="close-btn" (click)="closeDetails()">×</span>
-    </div>
-
-    <div class="popup-content">
-      <h3 class="popup-title">{{ selectedProduct?.name }}</h3>
-
-      <div class="popup-price">₹{{ selectedProduct?.price }}</div>
-
-      <p class="popup-desc">
-        {{ selectedProduct?.description }}
-        Made with quality ingredients and packed with flavor, Best enjoyed fresh for maximum taste.
-      </p>
-    </div>
-
-  </div>
-</p-dialog>

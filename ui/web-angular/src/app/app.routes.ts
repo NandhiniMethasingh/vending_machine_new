@@ -5,16 +5,20 @@ import { ProfileComponent } from './profile/profile.component';
 import { AppLayoutComponent } from './layout/layout.component';
 import { CreateAccountComponent } from './create-account/create-account.component';
 import { ProductsComponent } from './products/products.component';
-
+import { NgModule } from '@angular/core';
+import { RouterModule } from '@angular/router';
 import { inject } from '@angular/core';
 import { Router } from '@angular/router';
-
 import { isOtpVerified } from './app.config';
+import { LoadingComponent } from './shared/loading/loading.component';
+import { PaymentSuccessComponent } from './pages/payment-success/payment-success.component';
 
 export const routes: Routes = [
-
+  
   // redirect home → dashboard
   { path: '', redirectTo: 'dashboard', pathMatch: 'full' },
+   { path: 'loading', component: LoadingComponent },
+   { path: 'payment-success', component: PaymentSuccessComponent },
 
   // guarded vending page
   {
@@ -44,11 +48,14 @@ export const routes: Routes = [
         loadComponent: () =>
           import('./pages/vending-dashboard/vending-dashboard.component')
             .then(m => m.VendingDashboardComponent)
-      }
+      },
+            {
+        path: 'products',
+        component: ProductsComponent
+      },
     ]
   },
 
-  { path: 'products', component: ProductsComponent },
   { path: 'create-account', component: CreateAccountComponent },
   { path: 'profile', component: ProfileComponent },
   { path: 'cart', component: CartComponent },
