@@ -70,74 +70,28 @@
 </style>
 
 <div class="page">
-<<<<<<< HEAD
-=======
-  <p-toast></p-toast>
+
   <!-- TOP BAR -->
   <header class="topbar">
-    <div class="topbar-left">
-      <div class="logo-circle">VM</div>
-      <div>
-        <h2>Vending Console</h2>
-        <p class="subtitle">
-          {{ vm.machine?.location }}
-          •
-          <span
-            [ngClass]="vm.machine?.status === 'ACTIVE' ? 'status-active' : 'status-inactive'"
-          >
-            {{ vm.machine?.status }}
-          </span>
-          <span *ngIf="sessionId && user.name" class="user-welcome">
-            • Welcome, {{ user.name }}!
-          </span>
-        </p>
-      </div>
+<div class="topbar-left">
+
+  <p class="user-greet" style="font-size:18px;font-weight:700;">
+    {{ userName ? (userName + ', Hi!') : 'Guest User, Hi!' }}
+  </p>
+
+</div>
+
+
+    <div class="topbar-right">
+      <p-avatar
+        icon="pi pi-user"
+        shape="circle"
+        styleClass="cursor-pointer icon-btn"
+        [ngClass]="{ 'active': activeIcon === 'profile' }"
+        (click)="setActive('profile'); goToProfile()">
+      </p-avatar>
     </div>
->>>>>>> e9ec18aa52342512705495cdbea46dc19a19a2c2
-
-<!-- HEADER + MENU -->
-<div class="layout-wrapper">
-
-  <div class="header-container">
-
-    <!-- TOP BAR -->
-    <header class="topbar">
-      <span class="user-text">Guest User, Hi!</span>
-
-      <button class="menu-btn" (click)="toggleMenu()">
-        ☰
-      </button>
-    </header>
-
-    <!-- PUSH DOWN MENU -->
-    <div class="top-dropdown" [class.open]="menuOpen">
-<div class="menu-item" (click)="goToProducts()">
-  Product
-</div>
-
-      <a>settings</a>
-      
-
-      <!-- 🚪 LOGOUT BUTTON -->
-      <p-button
-        icon="pi pi-sign-out"
-        label="Logout"
-        styleClass="p-button-outlined p-button-sm"
-        (click)="logout()"
-        *ngIf="sessionId">
-      </p-button>
-
-    </div>
-
-  </div>
-
-</div>
-
-<!-- KEEP YOUR EXISTING PAGE CONTENT BELOW -->
-<div class="page-content">
-  <!-- products / cards / cart / etc -->
-</div>
-
+  </header>
 
   <!-- MAIN CONTENT -->
   <main class="content">
@@ -252,7 +206,10 @@
 
           <div class="right">
 
-
+            <div class="total">
+              <span>Total</span>
+              <span class="amount">₹{{ totalAmount }}</span>
+            </div>
 
             <div class="buttons">
               <button class="footer-btn" (click)="goToCart()">
@@ -267,63 +224,3 @@
 
   </main>
 </div>
-
-<p-dialog
-  [(visible)]="showUserPopup"
-  [modal]="true"
-  [closable]="true"
-  [dismissableMask]="false"
-  [draggable]="false"
-  [resizable]="false"
-  [style]="{
-      width: '350px',
-      maxWidth: '95vw',
-      borderRadius: '14px'
-  }"
-  [contentStyle]="{ 'min-height': '260px', 'padding': '1.5rem' }"
->
-
-
-  <ng-template pTemplate="header">
-    <span style="font-size: 18px; font-weight: 600; width: 100%; text-align: center; display: block;">
-      Sign in / Create account
-    </span>
-  </ng-template>
-
-  <div class="login-card">
-    <input
-      type="text"
-      pInputText
-      placeholder="Enter your name"
-      [(ngModel)]="user.name"
-      class="boxed-input"
-      name="name"
-      required
-    />
-
-    <input
-      type="text"
-      pInputText
-      placeholder="Enter email / Mobile.No"
-      [(ngModel)]="user.email"
-      class="boxed-input"
-      name="email"
-      required
-    />
-
-      <div *ngIf="isSubmitted && !user.name" style="color:red; font-size: 12px;">
-         Username is required
-      </div>
-  </div>
-
-<div class="otp-center">
-  <button
-    pButton
-    type="button"
-    label="Register"
-    (click)="registerUser()"
-    class="otp-btn">
-  </button>
-</div>
-
-</p-dialog>

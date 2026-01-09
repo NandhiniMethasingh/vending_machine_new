@@ -1,8 +1,7 @@
-import { Component } from '@angular/core';
+import { Component, ViewChild, AfterViewInit } from '@angular/core';
 import { RouterOutlet } from '@angular/router';
 import { CommonModule } from '@angular/common';
 import { RouterModule } from '@angular/router';
-import { LayoutService } from '../services/layout.service';
 
 @Component({
   selector: 'app-layout',
@@ -11,21 +10,17 @@ import { LayoutService } from '../services/layout.service';
   imports: [RouterOutlet, CommonModule, RouterModule],
   styleUrls: ['./layout.component.scss']
 })
-export class AppLayoutComponent {
-
-  constructor(public layoutService: LayoutService) {}
+export class AppLayoutComponent implements AfterViewInit {
 
   sidebarOpen = false;
 
   toggleSidebar() {
     this.sidebarOpen = !this.sidebarOpen;
   }
-  menuOpen = false;
 
-toggleMenu() {
-  this.menuOpen = !this.menuOpen;
+  // 🔹 ADD THIS
+  ngAfterViewInit(): void {
+    setTimeout(() => {
+    }, 0);
+  }
 }
-
-
-}
-

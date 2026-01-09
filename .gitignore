@@ -22,7 +22,8 @@ app.*.map.json
 *.iml
 *.ipr
 *.iws
-package-lock.json
+.angular/
+
 # Android
 **/android/**/gradle-wrapper.jar
 **/android/.gradle

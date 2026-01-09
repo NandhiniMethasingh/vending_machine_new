@@ -20,12 +20,22 @@ export const routes: Routes = [
    { path: 'loading', component: LoadingComponent },
    { path: 'payment-success', component: PaymentSuccessComponent },
 
-  // Main vending dashboard route
+  // guarded vending page
   {
     path: 'vending-dashboard',
     loadComponent: () =>
       import('./pages/vending-dashboard/vending-dashboard.component')
-        .then(m => m.VendingDashboardComponent)
+        .then(m => m.VendingDashboardComponent),
+
+    canActivate: [
+      () => {
+        if (isOtpVerified()) return true;
+
+        const router = inject(Router);
+        router.navigateByUrl('/');
+        return false;
+      }
+    ]
   },
 
   // NOT GUARDED dashboard inside layout
@@ -38,14 +48,11 @@ export const routes: Routes = [
         loadComponent: () =>
           import('./pages/vending-dashboard/vending-dashboard.component')
             .then(m => m.VendingDashboardComponent)
-      },
-            {
-        path: 'products',
-        component: ProductsComponent
-      },
+      }
     ]
   },
 
+  { path: 'products', component: ProductsComponent },
   { path: 'create-account', component: CreateAccountComponent },
   { path: 'profile', component: ProfileComponent },
   { path: 'cart', component: CartComponent },

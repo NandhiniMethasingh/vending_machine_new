@@ -43,11 +43,6 @@
   color: #64748b;
 }
 
-.user-welcome {
-  color: #16a34a;
-  font-weight: 600;
-}
-
 .status-active {
   color: lab(30.62% 74.7 -101.06);
 }
@@ -1217,39 +1212,302 @@
   background: white;
   color: #3f51b5;
 }
-/* MOBILE COMPACT PRIME NG DIALOG */
+
+html, body {
+  margin-top: 0 !important;
+  padding-top: 0 !important;
+}
+
+.menu-button {
+  position: fixed;
+  top: 12px;
+  left: 12px;
+  z-index: 1000;     /* keeps it above other content */
+}
+
+
+/* 📱 MOBILE VIEW ONLY — remove extra space above VendPro card */
+@media (max-width: 768px) {
+
+  body {
+    margin-top: 0 !important;
+    padding-top: 0 !important;
+  }
+
+  .content {
+    margin-top: 0 !important;
+    padding-top: 4px !important;
+  }
+
+  header.topbar {
+    margin-top: 0 !important;
+    padding-top: 0 !important;
+  }
+
+  .products-section {
+    margin-top: 4px !important;
+    padding-top: 0 !important;
+  }
+}
+.dashboard-content,
+.page,
+main {
+  margin-top: 0rem !important;
+  padding-top: 8px !important;  /* adjust as you like */
+}
+.qty-input::-webkit-outer-spin-button,
+.qty-input::-webkit-inner-spin-button{
+  -webkit-appearance: none;
+  margin: 0;
+}
+
+.qty-input[type=number]{
+  -moz-appearance: textfield;
+}
+.qty-input{
+  width: 35px;
+  text-align: center;
+  border: none;
+  outline: none;
+  font-size: 18px;
+  font-weight: 600;
+  background: transparent;
+}
+.total-wrapper {
+  display: flex;
+  justify-content: center;   /* centers left-right */
+  align-items: center;        /* centers up-down */
+  gap: 12px;                  /* spacing between items */
+  width: 100%;
+}
+.total-container {
+  width: 100%;
+  display: flex;
+  justify-content: center;
+}
+.cart-summary {
+  text-align: center;
+}
+.product-actions {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  grid-template-areas:
+    "counter counter"
+    "add buy";
+  gap: 10px;
+}
+.qty-pill-wrapper {
+  grid-area: counter;
+}
+
+.add-btn-strong {
+  grid-area: add;
+}
+
+.buy-now-btn {
+  grid-area: buy;
+}
+.add-btn-strong,
+.buy-now-btn {
+  width: 100%;
+  white-space: nowrap;
+  text-align: center;
+}
+.qty-pill-wrapper,
+.qty-pill {
+  width: 100%;
+}
+.action-btn {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+}
 @media (max-width: 480px) {
 
-  :host ::ng-deep .p-dialog {
-    width: 88vw !important;
-    border-radius: 14px;
+  :host ::ng-deep .product-actions {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    grid-template-areas:
+      "counter counter"
+      "add buy";
+    gap: 10px;
   }
 
-  :host ::ng-deep .p-dialog-header {
-    padding: 9px 14px !important;
-  }
+  :host ::ng-deep .qty-pill-wrapper { grid-area: counter; }
+  :host ::ng-deep .add-btn-strong   { grid-area: add; }
+  :host ::ng-deep .buy-now-btn      { grid-area: buy; }
 
-  :host ::ng-deep .p-dialog-content {
-    padding: 20px 14px !important;
+  :host ::ng-deep .add-btn-strong,
+  :host ::ng-deep .buy-now-btn {
+    width: 100%;
+    white-space: nowrap;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+  } 
   }
+  /* 1) Product actions container = 2 row grid */
+.product-actions {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  grid-template-areas:
+    "counter counter"
+    "add buy";
+  gap: 10px;
+}
 
-  /* compact input fields */
-  :host ::ng-deep .p-inputtext {
-    height: 34px;
-    font-size: 13px;
-    padding: 6px 8px;
-  }
+/* 2) quantity pill on top full width */
+.qty-pill-wrapper {
+  grid-area: counter;
+  width: 100%;
+}
 
-  /* compact button */
-  :host ::ng-deep .p-button {
-    height: 34px;
-    font-size: 13px;
-    padding: 4px 10px;
+/* 3) buttons placed left–right */
+.add-btn-strong {
+  grid-area: add;
+}
+
+.buy-now-btn {
+  grid-area: buy;
+}
+
+/* 4) make both buttons equal width */
+.add-btn-strong,
+.buy-now-btn {
+  width: 100%;
+  display: flex !important;
+  justify-content: center;
+  align-items: center;
+  white-space: nowrap;
+}
+
+/* 5) PRIME NG FIX — stop floating Buy Now above */
+span.p-button {
+  position: static !important;
+  display: inline-flex !important;
+}
+/* applies to ALL screen sizes */
+.product-actions {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+/* quantity pill full width */
+.qty-pill-wrapper {
+  width: 100%;
+}
+
+/* put Add + Buy Now in same row */
+.action-buttons-row {
+  display: flex;
+  justify-content: space-between;
+  gap: 10px;
+}
+
+/* make both same width */
+.add-btn-strong,
+.buy-now-btn {
+  flex: 1;
+}
+/* STRONG FIX — penetrate Angular + PrimeNG wrappers */
+:host ::ng-deep .product-actions {
+  display: grid !important;
+  grid-template-columns: 1fr 1fr !important;
+  grid-template-areas:
+    "counter counter"
+    "add buy" !important;
+  gap: 10px;
+}
+
+/* map areas */
+:host ::ng-deep .qty-pill-wrapper { grid-area: counter !important; }
+:host ::ng-deep .add-btn-strong   { grid-area: add !important; }
+:host ::ng-deep .buy-now-btn      { grid-area: buy !important; }
+
+/* keep buttons from jumping */
+:host ::ng-deep span.p-button {
+  position: static !important;
+  display: flex !important;
+}
+
+/* equal width side by side */
+:host ::ng-deep .add-btn-strong,
+:host ::ng-deep .buy-now-btn {
+  width: 100% !important;
+  justify-content: center;
+}
+@media (max-width: 480px) {
+  .add-btn-strong,
+  .buy-now-btn {
+    padding: 12px 22px !important;   /* height  / width space */
+    font-size: 14px;
   }
 }
-/* space between label and input */
-:host ::ng-deep label {
-  display: block;
-  margin-bottom: 10px;
+@media (max-width: 480px) {
+  .product-actions {
+    gap: 16px !important;   /* was 8px */
+  }
+}
+@media (max-width: 480px) {
+
+  .add-btn-strong,
+  .buy-now-btn {
+    padding: 12px 22px !important;   /* increase pill size */
+    font-size: 10px !important;      /* bigger text */
+    min-width: 62px !important;     /* ensures wider button */
+  }
+}
+/* PRIME NG OVERRIDE FLEX FIX */
+:host ::ng-deep .cart-summary {
+  display: flex !important;
+  justify-content: space-between !important;
+  align-items: center !important;
+  width: 100% !important;
 }
 
+/* group total + price on left */
+:host ::ng-deep .cart-summary .total {
+  display: flex !important;
+  gap: 8px !important;
+  font-size: 18px !important;
+  font-weight: 600 !important;
+}
+
+/* push button to right */
+:host ::ng-deep .cart-summary .buttons {
+  margin-left: auto !important;
+}
+
+/* style button (optional) */
+:host ::ng-deep .footer-btn {
+  padding: 10px 18px !important;
+  border-radius: 30px !important;
+}
+:host ::ng-deep .right {
+  display: flex !important;
+  justify-content: space-between !important;
+  align-items: center !important;
+  width: 100% !important;
+}
+
+:host ::ng-deep .right .total {
+  display: flex !important;
+  gap: 8px !important;
+}
+
+:host ::ng-deep .right .buttons {
+  margin-left: auto !important;
+}
+/* make total stick to the left */
+:host ::ng-deep .cart-summary .total {
+  margin-right: auto !important;
+  text-align: left !important;
+}
+
+/* ensure the whole row stays in one line */
+:host ::ng-deep .cart-summary .right {
+  display: flex !important;
+  width: 100% !important;
+  align-items: center !important;
+}
