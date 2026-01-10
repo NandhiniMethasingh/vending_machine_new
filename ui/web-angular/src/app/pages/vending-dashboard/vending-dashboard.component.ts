@@ -5,7 +5,7 @@ import { ButtonModule } from 'primeng/button';
 import { AvatarModule } from 'primeng/avatar';
 import { DividerModule } from 'primeng/divider';
 import { BadgeModule } from 'primeng/badge';
-import { Router } from '@angular/router';
+import { Router, ActivatedRoute } from '@angular/router';
 import { VendingDashboardViewModel } from '../../viewmodels/vending-dashboard.viewmodel';
 import { CartService } from '../../services/cart.service';
 import { SkeletonModule } from 'primeng/skeleton';
@@ -13,9 +13,6 @@ import { DialogModule } from 'primeng/dialog';
 import { InputTextModule } from 'primeng/inputtext';
 import { FormsModule } from '@angular/forms';
 import { Subscription } from 'rxjs';
-
-// loader
-import { LoadingComponent } from '../../shared/loading/loading.component';
 
 @Component({
   selector: 'app-vending-dashboard',
@@ -30,8 +27,7 @@ import { LoadingComponent } from '../../shared/loading/loading.component';
     SkeletonModule,
     DialogModule,
     InputTextModule,
-    FormsModule,
-    LoadingComponent
+    FormsModule
   ],
   providers: [VendingDashboardViewModel],
   templateUrl: './vending-dashboard.component.html',
@@ -48,12 +44,12 @@ export class VendingDashboardComponent implements OnInit, OnDestroy {
   constructor(
     public vm: VendingDashboardViewModel,
     private router: Router,
+    private route: ActivatedRoute,
     private cartService: CartService
   ) {}
 
   showLoader = false;
   loading = true;
-  products: any[] = [];
 
   // USER POPUP
   showUserPopup = true;
@@ -115,21 +111,71 @@ export class VendingDashboardComponent implements OnInit, OnDestroy {
       // Update display total
       this.totalAmount = this.vm.totalAmount;
       
-      // Also sync with local products array
+      // Also sync with vm.products array
       this.syncProductsWithCart(items);
     });
 
-    setTimeout(() => {
-      this.products = [
-        { name: 'Energy Drink', price: 45, stock: 12, image: 'assets/redbull.png', color: '#1E40AF' },
-        { name: 'Potato Chips', price: 30, stock: 8, image: 'assets/lays.png', color: '#DC2626' },
-        { name: 'ChocolateBar', price: 25, stock: 10, image: 'assets/chocolate.png', color: '#7C3AED' },
-        { name: 'Soda Can', price: 35, stock: 6, image: 'assets/coke.png', color: '#B91C1C' }
-      ];
+    this.loadProductsFromApi();
+  }
+
+  // New method to load products from API
+  loadProductsFromApi(): void {
+    console.log('🔄 Starting API load...');
+    
+    // Get machine ID from route params or use default 1
+    this.route.params.subscribe(params => {
+      const machineId = params['machineId'] ? +params['machineId'] : 1;
+      console.log('🏭 Machine ID:', machineId);
       
-      this.vm.products.forEach((p: any) => p.quantity = 0);
-      this.loading = false;
-    }, 2000);
+      this.vm.load(machineId); // Pass machine ID to load method
+    });
+    
+    // Subscribe to service to get real data
+    this.vm.products$.subscribe((products: any[]) => {
+      console.log('📦 Products received:', products?.length || 0, 'items');
+      console.log('📦 vm.products length:', this.vm.products?.length || 0);
+      
+      if (products && products.length > 0) {
+        // Products are already in vm.products, just set loading to false
+        this.vm.products.forEach((p: any) => p.quantity = 0);
+        this.loading = false;
+        console.log('✅ Loading complete, loading=false');
+      } else {
+        console.log('⚠️ No products received');
+      }
+    });
+
+    // Fallback timeout in case API takes too long
+    setTimeout(() => {
+      if (this.loading) {
+        console.warn('⏰ API taking too long, using fallback data');
+        this.loadFallbackData();
+      }
+    }, 5000);
+  }
+
+  // Fallback method for when API is unavailable
+  loadFallbackData(): void {
+    const fallbackProducts = [
+      { name: 'Energy Drink', price: 45, stock: 12, image: 'assets/redbull.png', color: '#1E40AF' },
+      { name: 'Potato Chips', price: 30, stock: 8, image: 'assets/lays.png', color: '#DC2626' },
+      { name: 'ChocolateBar', price: 25, stock: 10, image: 'assets/chocolate.png', color: '#7C3AED' },
+      { name: 'Soda Can', price: 35, stock: 6, image: 'assets/coke.png', color: '#B91C1C' }
+    ];
+    
+    // Map fallback data to match Product interface and assign to vm.products
+    this.vm.products = fallbackProducts.map((item, index) => ({
+      slotId: (index + 1).toString(),
+      productId: (index + 1).toString(),
+      name: item.name,
+      price: item.price,
+      stock: item.stock,
+      image: item.image,
+      color: item.color
+    }));
+    
+    this.vm.products.forEach((p: any) => p.quantity = 0);
+    this.loading = false;
   }
 
   ngOnDestroy(): void {
@@ -332,7 +378,7 @@ export class VendingDashboardComponent implements OnInit, OnDestroy {
   // Helper method to sync products with cart
   syncProductsWithCart(cartItems: any[]) {
     cartItems.forEach(cartItem => {
-      const product = this.products.find(p => 
+      const product = this.vm.products.find(p => 
         p.productId === cartItem.productId || p.slotId === cartItem.slotId
       );
       if (product) {

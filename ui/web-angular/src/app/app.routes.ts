@@ -48,6 +48,12 @@ export const routes: Routes = [
         loadComponent: () =>
           import('./pages/vending-dashboard/vending-dashboard.component')
             .then(m => m.VendingDashboardComponent)
+      },
+      {
+        path: 'dashboard/:machineId',
+        loadComponent: () =>
+          import('./pages/vending-dashboard/vending-dashboard.component')
+            .then(m => m.VendingDashboardComponent)
       }
     ]
   },
