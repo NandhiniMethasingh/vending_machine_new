@@ -8,15 +8,21 @@ motor_dispense_service.py
 - IR pin is COMMON for all slots
 - Enforces MINIMUM spin duration with retry logic
 """
+# sample curl command:
+# curl -X POST http://127.0.0.1:8080/dispense \
+# -H "Content-Type: application/json" \
+# -d '[{"slot_id":1,"no_of_rotation":2,"device_id":"pi4"},{"slot_id":2,"no_of_rotation":2,"device_id":"pi4"}]'
 
 from __future__ import annotations
 
 import os, json, time, queue, signal, threading, logging
+import requests
 from dataclasses import dataclass
 from http.server import ThreadingHTTPServer, BaseHTTPRequestHandler
 from typing import Dict, List
 
 import lgpio
+from device_auth import DeviceAuth
 
 # ---------------- Logging ----------------
 logging.basicConfig(
@@ -45,6 +51,7 @@ class DispenseRequest:
     slot_id: int
     no_of_rotation: float
     device_id: str
+    auth_token: str = None
 
 # ---------------- IR CONFIRM ----------------
 class IRConfirm:
@@ -203,10 +210,53 @@ class MotorService:
 
         self.host = cfg["server"]["host"]
         self.port = cfg["server"]["port"]
+        
+        # Initialize device authentication
+        self.device_auth = DeviceAuth(cfg_path)
+        self.device_id = cfg["server"]["device_id"]
+        
+        # Start device registration and heartbeat
+        self._initialize_device()
 
     def enqueue(self, reqs: List[DispenseRequest]):
         for r in reqs:
             self.queue.put(r)
+    
+    def _initialize_device(self):
+        """Initialize device connection to server"""
+        log.info("Initializing device connection...")
+        
+        # Wait for network connectivity
+        max_wait = 60
+        for i in range(max_wait):
+            if self.device_auth.test_connectivity():
+                break
+            if i % 10 == 0:
+                log.info("Waiting for server connectivity...")
+            time.sleep(1)
+        
+        # Register/authenticate device
+        if self.device_auth.authenticate_device():
+            self.device_auth.start_heartbeat()
+            log.info("Device successfully connected to server")
+        else:
+            log.warning("Failed to connect to server, will retry...")
+            # Retry connection in background
+            threading.Thread(target=self._retry_connection, daemon=True).start()
+    
+    def _retry_connection(self):
+        """Retry connection to server"""
+        retry_interval = self.device_auth.network_config["retry_interval"]
+        
+        while not self.stop.is_set():
+            if not self.device_auth.is_connected:
+                log.info("Retrying server connection...")
+                if self.device_auth.authenticate_device():
+                    self.device_auth.start_heartbeat()
+                    log.info("Device reconnected to server")
+                    break
+            
+            self.stop.wait(retry_interval)
 
     def _worker(self):
         while not self.stop.is_set():
@@ -223,6 +273,8 @@ class MotorService:
 
     def shutdown(self):
         self.stop.set()
+        if hasattr(self, 'device_auth'):
+            self.device_auth.stop_heartbeat_thread()
         self.ir.close()
         for c in self.controllers.values():
             c.close()
@@ -237,22 +289,58 @@ class Handler(BaseHTTPRequestHandler):
             self.end_headers()
             return
 
-        body = json.loads(self.rfile.read(int(self.headers["Content-Length"])))
-        if isinstance(body, dict):
-            body = [body]
+        # Validate JWT token
+        if not self._validate_auth():
+            self.send_response(401)
+            self.end_headers()
+            return
 
-        reqs = [
-            DispenseRequest(
-                int(b["slot_id"]),
-                float(b["no_of_rotation"]),
-                b["device_id"]
-            )
-            for b in body
-        ]
+        try:
+            body = json.loads(self.rfile.read(int(self.headers["Content-Length"])))
+            if isinstance(body, dict):
+                body = [body]
 
-        self.svc.enqueue(reqs)
-        self.send_response(202)
-        self.end_headers()
+            reqs = [
+                DispenseRequest(
+                    int(b["slot_id"]),
+                    float(b["no_of_rotation"]),
+                    b["device_id"],
+                    b.get("auth_token")
+                )
+                for b in body
+            ]
+
+            self.svc.enqueue(reqs)
+            self.send_response(202)
+            self.end_headers()
+            
+        except Exception as e:
+            log.error(f"Error processing dispense request: {e}")
+            self.send_response(400)
+            self.end_headers()
+    
+    def _validate_auth(self) -> bool:
+        """Validate JWT token from request"""
+        auth_header = self.headers.get("Authorization")
+        device_id_header = self.headers.get("X-Device-ID")
+        
+        if not auth_header or not auth_header.startswith("Bearer "):
+            log.warning("Missing or invalid Authorization header")
+            return False
+        
+        if not device_id_header or device_id_header != self.svc.device_id:
+            log.warning(f"Invalid device ID: {device_id_header}")
+            return False
+        
+        token = auth_header[7:]  # Remove 'Bearer ' prefix
+        
+        # For now, just check if token matches our stored token
+        # In production, you'd validate the JWT signature and expiration
+        if token == self.svc.device_auth.jwt_token:
+            return True
+        
+        log.warning("Invalid JWT token")
+        return False
 
     def log_message(self, *_):
         pass

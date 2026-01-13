@@ -13,6 +13,7 @@ import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
 import java.math.BigDecimal;
+import java.time.LocalDateTime;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Optional;
@@ -33,32 +34,59 @@ public class CartWriteService {
     @Autowired
     private VmRowItemRepository vmRowItemRepository;
 
+    /**
+     * Generate a unique session ID with timestamp and UUID
+     */
+    private String generateUniqueSessionId() {
+        String timestamp = String.valueOf(System.currentTimeMillis());
+        String uuid = UUID.randomUUID().toString().replace("-", "").substring(0, 8);
+        return "SESSION_" + timestamp + "_" + uuid;
+    }
+
+    /**
+     * Check if session has expired (24 hours from creation)
+     */
+    private boolean isSessionExpired(LocalDateTime createdAt) {
+        return createdAt != null && createdAt.plusHours(24).isBefore(LocalDateTime.now());
+    }
+
     public CartResponseDto createCart(CartCreateRequest request) {
-        logger.info("Creating cart for session ID: {} and machine ID: {}", request.getSessionId(), request.getMachineId());
+        logger.info("Creating cart for machine ID: {}", request.getMachineId());
         
         try {
+            // Generate unique session ID if not provided
+            String sessionId = request.getSessionId();
+            if (sessionId == null || sessionId.trim().isEmpty()) {
+                sessionId = generateUniqueSessionId();
+                logger.info("Generated new session ID: {}", sessionId);
+            }
+            
             // Create new cart
             Cart cart = new Cart();
-            cart.setSessionId(request.getSessionId());
+            cart.setSessionId(sessionId);
             cart.setVmMchId(request.getMachineId());
             cart.setStatus(1); // Active
+            cart.setCreatedAt(LocalDateTime.now());
+            cart.setUpdatedOn(LocalDateTime.now());
             cart = cartRepository.save(cart);
 
             logger.info("Successfully created cart {} for session ID: {} and machine ID: {}", 
-                       cart.getCartId(), request.getSessionId(), request.getMachineId());
+                       cart.getCartId(), sessionId, request.getMachineId());
             
             CartResponseDto response = new CartResponseDto();
             response.setCartId(cart.getCartId());
             response.setSessionId(cart.getSessionId());
             response.setVmMchId(cart.getVmMchId());
+            response.setStatus(cart.getStatus());
+            response.setCreatedAt(cart.getCreatedAt());
+            response.setUpdatedOn(cart.getUpdatedOn());
             response.setItems(new ArrayList<>());
             response.setTotalPieces(0);
             response.setTotalAmount(BigDecimal.ZERO);
-            response.setMessage("Cart created successfully");
+            response.setMessage("Cart created successfully with session ID: " + sessionId);
             return response;
         } catch (Exception e) {
-            logger.error("Failed to create cart for session ID: {} and machine ID: {}", 
-                        request.getSessionId(), request.getMachineId(), e);
+            logger.error("Failed to create cart for machine ID: {}", request.getMachineId(), e);
             CartResponseDto response = new CartResponseDto();
             response.setSessionId(request.getSessionId());
             response.setVmMchId(request.getMachineId());

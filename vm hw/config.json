@@ -1,0 +1,46 @@
+{
+  "chip": 0,
+  "debounce_micros": 5000,
+
+  "ir_confirm_pin": 23,
+  "ir_high_confirm_sec": 1.0,
+
+  "motors": [
+    {
+      "slot_id": 1,
+      "name": "motor_1",
+      "relay_pin": 17,
+      "sensor_pin": 27,
+      "relay_active_level": 0,
+      "min_spin_time": 0.25
+    },
+    {
+      "slot_id": 2,
+      "name": "motor_2",
+      "relay_pin": 18,
+      "sensor_pin": 22,
+      "relay_active_level": 0,
+      "min_spin_time": 0.25
+    }
+  ],
+
+  "server": {
+    "host": "192.168.1.100",
+    "port": 8080,
+    "device_id": "vm_pi_001",
+    "api_endpoints": {
+      "register": "/api/device/register",
+      "authenticate": "/api/device/auth",
+      "heartbeat": "/api/device/heartbeat"
+    }
+  },
+  "network": {
+    "connection_timeout": 30,
+    "retry_interval": 60,
+    "heartbeat_interval": 300
+  },
+  "auth": {
+    "token_file": "device_token.json",
+    "initial_token": "vending_device_initial_token_2024"
+  }
+}

@@ -1,0 +1,37 @@
+### Test Cart Creation with Backend-Generated Session ID
+POST http://localhost:8080/api/v1/cart/create
+Content-Type: application/json
+
+{
+  "machineId": 1,
+  "userId": null
+}
+
+###
+
+### Test Cart Creation with Provided Session ID (Should Still Work)
+POST http://localhost:8080/api/v1/cart/create
+Content-Type: application/json
+
+{
+  "machineId": 1,
+  "sessionId": "CUSTOM_SESSION_123",
+  "userId": null
+}
+
+###
+
+### Test Cart Retrieval (Replace SESSION_ID with actual returned session ID)
+GET http://localhost:8080/api/v1/cart?sessionId=REPLACE_WITH_ACTUAL_SESSION_ID
+Content-Type: application/json
+
+###
+
+### Test Cart Creation for Different Machine
+POST http://localhost:8080/api/v1/cart/create
+Content-Type: application/json
+
+{
+  "machineId": 2,
+  "userId": null
+}

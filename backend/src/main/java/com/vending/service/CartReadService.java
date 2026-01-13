@@ -8,6 +8,8 @@ import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
+import java.time.LocalDateTime;
+
 @Service
 @Transactional(readOnly = true)
 public class CartReadService {
@@ -19,6 +21,13 @@ public class CartReadService {
     @Autowired
     public CartReadService(CartReadRepository cartReadRepository) {
         this.cartReadRepository = cartReadRepository;
+    }
+    
+    /**
+     * Check if session has expired (24 hours from creation)
+     */
+    private boolean isSessionExpired(LocalDateTime createdAt) {
+        return createdAt != null && createdAt.plusHours(24).isBefore(LocalDateTime.now());
     }
     
     public CartResponseDto getCartBySession(String sessionId) {
@@ -35,6 +44,12 @@ public class CartReadService {
             if (cart == null) {
                 logger.info("No active cart found for session ID: {}", sessionId);
                 return createEmptyCartResponse(sessionId, null, "Cart not found");
+            }
+            
+            // Check if session has expired
+            if (cart.getCreatedAt() != null && isSessionExpired(cart.getCreatedAt())) {
+                logger.warn("Session expired for session ID: {} (created: {})", sessionId, cart.getCreatedAt());
+                return createEmptyCartResponse(sessionId, null, "Session expired - please create a new cart");
             }
             
             cart.setMessage("Cart retrieved successfully");
@@ -66,6 +81,12 @@ public class CartReadService {
             if (cart == null) {
                 logger.info("No active cart found for session ID: {} and machine ID: {}", sessionId, vmMchId);
                 return createEmptyCartResponse(sessionId, vmMchId, "Cart not found");
+            }
+            
+            // Check if session has expired
+            if (cart.getCreatedAt() != null && isSessionExpired(cart.getCreatedAt())) {
+                logger.warn("Session expired for session ID: {} (created: {})", sessionId, cart.getCreatedAt());
+                return createEmptyCartResponse(sessionId, vmMchId, "Session expired - please create a new cart");
             }
             
             cart.setMessage("Cart retrieved successfully");

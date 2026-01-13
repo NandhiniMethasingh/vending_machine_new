@@ -7,9 +7,8 @@ public class CartCreateRequest {
 
     public CartCreateRequest() {}
 
-    public CartCreateRequest(Integer machineId, String sessionId, Integer userId) {
+    public CartCreateRequest(Integer machineId, Integer userId) {
         this.machineId = machineId;
-        this.sessionId = sessionId;
         this.userId = userId;
     }
 
