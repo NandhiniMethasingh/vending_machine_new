@@ -161,9 +161,9 @@
         <p class="section-subtitle">Select items to add to cart</p>
       </div>
 
-      <div class="product-grid" *ngIf="vm.products.length; else loadingState">
+      <div class="product-grid" *ngIf="vm.products && vm.products.length > 0; else loadingState">
 
-        <p-card class="product-card" *ngFor="let p of vm.products">
+        <p-card class="product-card" *ngFor="let p of vm.products; trackBy: trackByProductId">
 
           <div class="product-card-inner">
 

@@ -1,0 +1,28 @@
+spring:
+  application:
+    name: simulate-payment-server
+    
+  # Server Configuration
+  server:
+    port: ${PAYMENT_SIMULATOR_PORT:8081}
+    host: ${PAYMENT_SIMULATOR_HOST:localhost}
+    
+  # Logging Configuration
+  logging:
+    level:
+      com.vendingmachine: ${LOGGING_LEVEL:INFO}
+    pattern:
+      console: "%d{yyyy-MM-dd HH:mm:ss} - %msg%n"
+      file: "%d{yyyy-MM-dd HH:mm:ss} [%thread] %-5level %logger{36} - %msg%n"
+    file:
+      name: logs/payment-simulator.log
+
+# Management/Actuator Configuration
+management:
+  endpoints:
+    web:
+      exposure:
+        include: health,info,env
+  endpoint:
+    env:
+      show-values: always

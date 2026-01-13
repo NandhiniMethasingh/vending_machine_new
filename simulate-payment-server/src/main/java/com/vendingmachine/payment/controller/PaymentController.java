@@ -27,6 +27,7 @@ public class PaymentController {
             errorResponse.setSuccess(false);
             errorResponse.setMessage("Payment processing failed: " + e.getMessage());
             errorResponse.setPaymentId(null);
+            errorResponse.setOrderId(null);
             return ResponseEntity.badRequest().body(errorResponse);
         }
     }
@@ -41,6 +42,7 @@ public class PaymentController {
             errorResponse.setSuccess(false);
             errorResponse.setMessage("Failed to get payment status: " + e.getMessage());
             errorResponse.setPaymentId(paymentId);
+            errorResponse.setOrderId(null);
             return ResponseEntity.badRequest().body(errorResponse);
         }
     }

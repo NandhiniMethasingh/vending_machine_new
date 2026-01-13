@@ -69,8 +69,22 @@ export class VendingDashboardComponent implements OnInit, OnDestroy {
 
 
   ngOnInit(): void {
-    this.vm.load();
-    this.vm.products.forEach((p: any) => p.quantity = 0);
+    // Get machine ID from route params or use default 1
+    this.route.params.subscribe(params => {
+      const machineId = params['machineId'] ? +params['machineId'] : 1;
+      console.log('🏭 Machine ID:', machineId);
+      
+      this.vm.load(machineId); // Pass machine ID to load method
+    });
+
+    // ⭐⭐⭐ FIXED — Initialize products after API load
+    this.vm.products$.subscribe((products: any[]) => {
+      if (products && products.length > 0) {
+        products.forEach((p: any) => p.quantity = 0);
+        this.loading = false;
+        console.log('✅ Loading complete, loading=false');
+      }
+    });
 
     // ⭐⭐⭐ ADDED — LOAD NAME FROM LOCAL STORAGE
     if (typeof localStorage !== 'undefined') {
@@ -110,12 +124,7 @@ export class VendingDashboardComponent implements OnInit, OnDestroy {
 
       // Update display total
       this.totalAmount = this.vm.totalAmount;
-      
-      // Also sync with vm.products array
-      this.syncProductsWithCart(items);
     });
-
-    this.loadProductsFromApi();
   }
 
   // New method to load products from API
@@ -128,6 +137,15 @@ export class VendingDashboardComponent implements OnInit, OnDestroy {
       console.log('🏭 Machine ID:', machineId);
       
       this.vm.load(machineId); // Pass machine ID to load method
+      
+      // Set loading to false after a short delay to allow vm.products to be populated
+      setTimeout(() => {
+        if (this.vm.products && this.vm.products.length > 0) {
+          this.vm.products.forEach((p: any) => p.quantity = 0);
+          this.loading = false;
+          console.log('✅ Loading complete, loading=false');
+        }
+      }, 100);
     });
     
     // Subscribe to service to get real data
@@ -294,14 +312,6 @@ export class VendingDashboardComponent implements OnInit, OnDestroy {
     this.updateCartQuantity(item);
   }
 
-  updateTotal() {
-    this.vm.totalAmount = this.vm.selectedItems.reduce(
-      (sum: number, s: any) =>
-        sum + Number(s.product.price) * Number(s.quantity || 0),
-      0
-    );
-  }
-
   buyNow(item: any) {
     if (!item.quantity || item.quantity === 0) {
       item.quantity = 1;
@@ -318,10 +328,6 @@ export class VendingDashboardComponent implements OnInit, OnDestroy {
 
     this.cartService.addToCart(payload as any);
 
-    this.router.navigate(['/cart']);
-  }
-
-  goToCart() {
     this.router.navigate(['/cart']);
   }
 
@@ -390,13 +396,12 @@ export class VendingDashboardComponent implements OnInit, OnDestroy {
   // Helper method to update cart service with current quantity
   updateCartQuantity(item: any) {
     if (item.quantity > 0) {
-      // Use updateQuantity with the difference instead of absolute value
+      // Use updateQuantity with difference instead of absolute value
       const cartItem = this.vm.selectedItems.find(s => 
         s.product.slotId === item.slotId || s.slotId === item.slotId
       );
       const currentQty = cartItem ? cartItem.quantity : 0;
       const difference = item.quantity - currentQty;
-      
       if (difference !== 0) {
         this.cartService.updateQuantity(item.slotId, difference);
       }
@@ -411,4 +416,41 @@ export class VendingDashboardComponent implements OnInit, OnDestroy {
     }
   }
 
+  ngOnDestroy(): void {
+    if (this.cartSub) this.cartSub.unsubscribe();
+  }
+
+  addToCart(item: any) {
+    item.quantity = 1;
+
+    const payload: any = {
+      slotId: item.slotId,
+      productId: item.productId,
+      name: item.name,
+      price: Number(item.price),
+      image: item.image,
+      quantity: 1
+    };
+
+    this.cartService.addToCart(payload as any);
+
+    const idx = this.vm.selectedItems.findIndex(
+      (s: any) =>
+        s.product.productId === item.productId ||
+        s.product.slotId === item.slotId
+    );
+
+    if (idx >= 0) {
+      this.vm.selectedItems[idx].quantity += 1;
+    } else {
+      this.vm.selectedItems.push({ product: item, quantity: 1 } as any);
+    }
+    this.calculateDashboardTotal();
+    this.updateTotal();
+  }
+
+  // TrackBy function for ngFor performance
+  trackByProductId(index: number, product: any): string {
+    return product.productId;
+  }
 }

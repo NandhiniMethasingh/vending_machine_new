@@ -3,14 +3,16 @@ package com.vendingmachine.payment.dto;
 public class PaymentResponse {
     
     private String paymentId;
+    private String orderId;
     private boolean success;
     private String message;
     
     // Constructors
     public PaymentResponse() {}
     
-    public PaymentResponse(String paymentId, boolean success, String message) {
+    public PaymentResponse(String paymentId, String orderId, boolean success, String message) {
         this.paymentId = paymentId;
+        this.orderId = orderId;
         this.success = success;
         this.message = message;
     }
@@ -22,6 +24,14 @@ public class PaymentResponse {
     
     public void setPaymentId(String paymentId) {
         this.paymentId = paymentId;
+    }
+    
+    public String getOrderId() {
+        return orderId;
+    }
+    
+    public void setOrderId(String orderId) {
+        this.orderId = orderId;
     }
     
     public boolean isSuccess() {

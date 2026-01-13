@@ -35,6 +35,7 @@ public class PaymentService {
         
         PaymentResponse response = new PaymentResponse();
         response.setPaymentId(paymentId);
+        response.setOrderId(request.getOrderId());
         
         switch (choice) {
             case "y":
@@ -90,6 +91,7 @@ public class PaymentService {
             notFound.setSuccess(false);
             notFound.setMessage("Payment not found");
             notFound.setPaymentId(paymentId);
+            notFound.setOrderId(null);
             return notFound;
         }
         return response;
