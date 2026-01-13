@@ -46,10 +46,10 @@ INSERT INTO tb_department_mtr (dept_org_id, dept_name, dept_status) VALUES
 (2, 'Support', 1);
 
 -- Insert into tb_user
-INSERT INTO tb_user (user_person_id, user_org_id, user_name, user_email_id, user_password, user_mobile, user_status) VALUES
-(1, 1, 'admin_user', 'admin@vendingindia.com', '$2a$10$N.zmdr9k7uOCQb376NoUnuTJ8iAt6Z5EHsM8lE9lBOsl7iKTVEFDa', '9876543210', 1), -- password: admin123
-(2, 1, 'john_smith', 'john.smith@vendingindia.com', '$2a$10$N.zmdr9k7uOCQb376NoUnuTJ8iAt6Z5EHsM8lE9lBOsl7iKTVEFDa', '9876543211', 1),
-(3, 2, 'sarah_johnson', 'sarah.j@smartvending.com', '$2a$10$N.zmdr9k7uOCQb376NoUnuTJ8iAt6Z5EHsM8lE9lBOsl7iKTVEFDa', '9876543212', 1);
+INSERT INTO tb_user (user_person_id, user_org_id, user_name, user_email_id, user_password, user_mobile, user_jwt_token, user_jwt_expires_at, user_status) VALUES
+(1, 1, 'admin_user', 'admin@vendingindia.com', '$2a$10$N.zmdr9k7uOCQb376NoUnuTJ8iAt6Z5EHsM8lE9lBOsl7iKTVEFDa', '9876543210', 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.admin.token.long.lived', '2026-12-31 23:59:59', 1), -- password: admin123
+(2, 1, 'john_smith', 'john.smith@vendingindia.com', '$2a$10$N.zmdr9k7uOCQb376NoUnuTJ8iAt6Z5EHsM8lE9lBOsl7iKTVEFDa', '9876543211', 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.john.token.long.lived', '2026-12-31 23:59:59', 1),
+(3, 2, 'sarah_johnson', 'sarah.j@smartvending.com', '$2a$10$N.zmdr9k7uOCQb376NoUnuTJ8iAt6Z5EHsM8lE9lBOsl7iKTVEFDa', '9876543212', 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.sarah.token.long.lived', '2026-12-31 23:59:59', 1);
 
 -- Insert into tb_items_mtr
 INSERT INTO tb_items_mtr (item_name, item_description, item_image_url, item_category, item_gst_percentage, item_hsn_code, item_tax_rate, item_status) VALUES
@@ -236,3 +236,58 @@ INSERT INTO tb_vm_refill (rfl_vm_mch_id, rfl_row_id, rfl_item_id, rfl_quantity, 
 (2, 12, 12, 25, 2, '2025-01-01 10:05:00', '2025-01-01 10:05:00', 1),
 (3, 21, 15, 15, 2, '2025-01-01 10:30:00', '2025-01-01 10:30:00', 1),
 (3, 22, 3, 15, 2, '2025-01-01 10:35:00', '2025-01-01 10:35:00', 1);
+
+-- Insert sample carts (session-based and user-associated)
+INSERT INTO tb_cart (crt_session_id, crt_vm_mch_id, crt_user_id, crt_total_pieces, crt_total_amount, crt_status) VALUES
+('session-guest-001', 1, NULL, 2, 70.00, 1),  -- Guest cart - ACTIVE
+('session-registered-001', 1, 2, 3, 105.00, 1),  -- User John Smith's cart - ACTIVE
+('session-registered-002', 2, 3, 1, 45.00, 1),  -- User Sarah Johnson's cart - ACTIVE
+('session-guest-002', 3, NULL, 0, 0.00, 1),  -- Empty guest cart - ACTIVE
+('session-guest-003', 1, NULL, 1, 35.00, 3),  -- Guest cart - CHECKED_OUT
+('session-registered-003', 2, 2, 2, 60.00, 3); -- User cart - CHECKED_OUT
+
+-- Insert sample cart items
+INSERT INTO tb_cart_items (cit_cart_id, cit_item_id, cit_quantity, cit_unit_price, cit_tax_rate, cit_total_amount, cit_status) VALUES
+-- Guest cart items (cart_id: 1)
+(1, 1, 1, 35.00, 18.00, 35.00, 1),  -- Coca Cola
+(1, 5, 1, 25.00, 18.00, 25.00, 1),  -- Lays Classic
+-- User John Smith cart items (cart_id: 2)
+(2, 2, 1, 35.00, 18.00, 35.00, 1),  -- Pepsi
+(2, 6, 1, 20.00, 18.00, 20.00, 1),  -- Kurkure
+(2, 9, 1, 40.00, 18.00, 40.00, 1),  -- KitKat
+-- User Sarah Johnson cart items (cart_id: 3)
+(3, 12, 1, 45.00, 12.00, 45.00, 1),  -- Tropicana
+-- Checked-out guest cart items (cart_id: 5)
+(5, 3, 1, 35.00, 18.00, 35.00, 1),  -- Sprite
+-- Checked-out user cart items (cart_id: 6)
+(6, 4, 1, 35.00, 18.00, 35.00, 1),  -- Fanta
+(6, 8, 1, 80.00, 18.00, 80.00, 1);  -- Dairy Milk Silk
+
+-- Insert sample orders (from checked-out carts)
+INSERT INTO tb_orders (ord_session_id, ord_vm_mch_id, ord_cart_id, ord_user_id, ord_paid_status, ord_total_quantity, ord_total_amount, ord_status, ord_payment_reference) VALUES
+-- Guest order (from cart_id: 5)
+('session-guest-003', 1, 5, NULL, 1, 1, 35.00, 2, 'GUEST-session-guest-003-1736587200000'),
+-- Registered user order (from cart_id: 6)
+('session-registered-003', 2, 6, 2, 2, 2, 115.00, 1, 'USER-2-1736587260000');
+
+-- Insert sample order items
+INSERT INTO tb_order_items (oit_order_id, oit_item_id, oit_item_status, oit_unit_price, oit_total_quantity, oit_total_amount) VALUES
+-- Guest order items (order_id: 1)
+(1, 3, 1, 35.00, 1, 35.00),  -- Sprite
+-- Registered user order items (order_id: 2)
+(2, 4, 1, 35.00, 1, 35.00),  -- Fanta
+(2, 8, 1, 80.00, 1, 80.00);  -- Dairy Milk Silk
+
+-- Insert sample payments
+INSERT INTO tb_payments (pay_session_id, pay_vm_mch_id, pay_order_id, pay_total_amount, pay_status, pay_payment_mode, pay_transaction_reference, pay_attempt_key, pay_initiated_at, pay_completed_at) VALUES
+-- Guest payment (order_id: 1)
+('session-guest-003', 1, 1, 35.00, 3, 1, 'TXN-GUEST-001', 'ATTEMPT-GUEST-001', '2025-01-11 09:30:00', '2025-01-11 09:31:00'),
+-- Registered user payment (order_id: 2) - pending
+('session-registered-003', 2, 2, 115.00, 2, 2, 'TXN-USER-002', 'ATTEMPT-USER-002', '2025-01-11 09:35:00', NULL);
+
+-- Insert sample dispense logs
+INSERT INTO tb_dispense_logs (dsp_order_id, dsp_row_id, dsp_vm_mch_id, dsp_quantity, dsp_status, dsp_created_at) VALUES
+-- Guest order dispensed
+(1, 3, 1, 1, 3, '2025-01-11 09:32:00'),  -- Sprite dispensed from row 3
+-- Registered user order - not dispensed yet (payment pending)
+(2, NULL, 2, NULL, 1, '2025-01-11 09:36:00');  -- Pending dispense

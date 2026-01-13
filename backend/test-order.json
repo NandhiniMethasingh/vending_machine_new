@@ -1,0 +1,1 @@
+{"sessionId": "test-session-1234", "vmMchId": 1, "cartId": 9, "paidStatus": 14, "totalQuantity": 2, "totalAmount": 70.0, "status": 1, "items": [{"itemId": 2, "itemStatus": 1, "unitPrice": 35.0, "totalQuantity": 2, "totalAmount": 70.0}]}

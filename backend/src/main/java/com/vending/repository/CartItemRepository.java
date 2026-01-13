@@ -15,6 +15,8 @@ public interface CartItemRepository extends JpaRepository<CartItem, Integer> {
     
     List<CartItem> findByCartIdAndStatus(Integer cartId, Integer status);
     
+    List<CartItem> findByCartId(Integer cartId);
+    
     Optional<CartItem> findByCartIdAndItemIdAndStatus(Integer cartId, Integer itemId, Integer status);
     
     List<CartItem> findByCartIdAndItemIdInAndStatus(Integer cartId, List<Integer> itemIds, Integer status);

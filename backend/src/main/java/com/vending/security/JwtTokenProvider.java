@@ -24,7 +24,13 @@ public class JwtTokenProvider {
     private int jwtExpirationInMs;
     
     private SecretKey getSigningKey() {
-        return Keys.hmacShaKeyFor(jwtSecret.getBytes());
+        // Ensure the key is long enough for HS512 (at least 64 bytes)
+        String secretKey = jwtSecret;
+        if (secretKey.length() < 64) {
+            // Pad the key to meet HS512 requirements
+            secretKey = String.format("%-64s", secretKey);
+        }
+        return Keys.hmacShaKeyFor(secretKey.getBytes());
     }
     
     public String generateToken(Authentication authentication) {
@@ -35,6 +41,18 @@ public class JwtTokenProvider {
         
         return Jwts.builder()
                 .setSubject(userPrincipal.getUsername())
+                .setIssuedAt(now)
+                .setExpiration(expiryDate)
+                .signWith(getSigningKey(), SignatureAlgorithm.HS512)
+                .compact();
+    }
+    
+    public String generateToken(String email) {
+        Date now = new Date();
+        Date expiryDate = new Date(now.getTime() + jwtExpirationInMs);
+        
+        return Jwts.builder()
+                .setSubject(email)
                 .setIssuedAt(now)
                 .setExpiration(expiryDate)
                 .signWith(getSigningKey(), SignatureAlgorithm.HS512)

@@ -129,6 +129,11 @@ public class User {
     public void setUserTimestamp(LocalDateTime userTimestamp) {
         this.userTimestamp = userTimestamp;
     }
+    
+    // Alias method for consistency with other entities
+    public LocalDateTime getCreatedAt() {
+        return userCreatedAt;
+    }
 
     @PrePersist
     protected void onCreate() {

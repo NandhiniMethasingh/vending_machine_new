@@ -1,0 +1,66 @@
+### Order Checkout API Tests
+
+### 1. Guest Order Checkout
+POST http://localhost:8080/api/v1/checkout/order
+Content-Type: application/json
+
+{
+  "sessionId": "session-guest-001",
+  "vmMchId": 1,
+  "paymentMode": 1,
+  "guestUserDetails": "{\"name\":\"Guest User\",\"email\":\"guest@example.com\"}"
+}
+
+### 2. Registered User Order Checkout
+POST http://localhost:8080/api/v1/checkout/order
+Content-Type: application/json
+
+{
+  "sessionId": "session-registered-001",
+  "vmMchId": 1,
+  "userId": 2,
+  "paymentMode": 2
+}
+
+### 3. Initiate Payment for Order
+POST http://localhost:8080/api/v1/checkout/order/1/payment
+Content-Type: application/json
+
+{
+  "sessionId": "session-guest-001",
+  "vmMchId": 1,
+  "paymentMode": 1
+}
+
+### 4. Get Order Status
+GET http://localhost:8080/api/v1/checkout/order/1/status
+
+### 5. Guest Order with Cart that has Registered User
+POST http://localhost:8080/api/v1/checkout/order
+Content-Type: application/json
+
+{
+  "sessionId": "session-registered-002",
+  "vmMchId": 2,
+  "paymentMode": 3
+}
+
+### 6. Invalid Session (should fail)
+POST http://localhost:8080/api/v1/checkout/order
+Content-Type: application/json
+
+{
+  "sessionId": "invalid-session",
+  "vmMchId": 1,
+  "paymentMode": 1
+}
+
+### 7. Empty Cart (should fail)
+POST http://localhost:8080/api/v1/checkout/order
+Content-Type: application/json
+
+{
+  "sessionId": "session-guest-002",
+  "vmMchId": 3,
+  "paymentMode": 1
+}

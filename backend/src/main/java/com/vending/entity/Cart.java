@@ -19,6 +19,9 @@ public class Cart {
     @Column(name = "crt_vm_mch_id", nullable = false)
     private Integer vmMchId;
     
+    @Column(name = "crt_user_id")
+    private Integer userId;
+    
     @Column(name = "crt_total_pieces")
     private Integer totalPieces = 0;
     
@@ -44,6 +47,11 @@ public class Cart {
     public void setCartId(Integer cartId) {
         this.cartId = cartId;
     }
+    
+    // Alias method for consistency with database column name
+    public Integer getCrtId() {
+        return cartId;
+    }
 
     public String getSessionId() {
         return sessionId;
@@ -59,6 +67,14 @@ public class Cart {
 
     public void setVmMchId(Integer vmMchId) {
         this.vmMchId = vmMchId;
+    }
+    
+    public Integer getUserId() {
+        return userId;
+    }
+
+    public void setUserId(Integer userId) {
+        this.userId = userId;
     }
 
     public Integer getTotalPieces() {

@@ -3,6 +3,7 @@ package com.vending.dto;
 import java.math.BigDecimal;
 
 public class CartItemDto {
+    private Integer cartItemId;
     private Integer itemId;
     private Integer quantity;
     private String itemName;
@@ -11,11 +12,13 @@ public class CartItemDto {
     private Integer itemCategory;
     private BigDecimal unitPrice;
     private BigDecimal totalAmount;
+    private BigDecimal taxRate;
 
     public CartItemDto() {}
 
-    public CartItemDto(Integer itemId, Integer quantity, String itemName, String itemDescription, 
-                     String itemImageUrl, Integer itemCategory, BigDecimal unitPrice, BigDecimal totalAmount) {
+    public CartItemDto(Integer cartItemId, Integer itemId, Integer quantity, String itemName, String itemDescription, 
+                     String itemImageUrl, Integer itemCategory, BigDecimal unitPrice, BigDecimal totalAmount, BigDecimal taxRate) {
+        this.cartItemId = cartItemId;
         this.itemId = itemId;
         this.quantity = quantity;
         this.itemName = itemName;
@@ -24,6 +27,7 @@ public class CartItemDto {
         this.itemCategory = itemCategory;
         this.unitPrice = unitPrice;
         this.totalAmount = totalAmount;
+        this.taxRate = taxRate;
     }
 
     public Integer getItemId() {
@@ -88,5 +92,21 @@ public class CartItemDto {
 
     public void setTotalAmount(BigDecimal totalAmount) {
         this.totalAmount = totalAmount;
+    }
+
+    public Integer getCartItemId() {
+        return cartItemId;
+    }
+
+    public void setCartItemId(Integer cartItemId) {
+        this.cartItemId = cartItemId;
+    }
+
+    public BigDecimal getTaxRate() {
+        return taxRate;
+    }
+
+    public void setTaxRate(BigDecimal taxRate) {
+        this.taxRate = taxRate;
     }
 }
