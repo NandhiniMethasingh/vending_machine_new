@@ -1,34 +1,37 @@
 import { Component, OnInit, OnDestroy } from '@angular/core';
 import { CommonModule } from '@angular/common';
-import { CardModule } from 'primeng/card';
-import { ButtonModule } from 'primeng/button';
-import { AvatarModule } from 'primeng/avatar';
-import { DividerModule } from 'primeng/divider';
-import { BadgeModule } from 'primeng/badge';
+
 import { Router, ActivatedRoute } from '@angular/router';
 import { VendingDashboardViewModel } from '../../viewmodels/vending-dashboard.viewmodel';
 import { CartService } from '../../services/cart.service';
-import { SkeletonModule } from 'primeng/skeleton';
-import { DialogModule } from 'primeng/dialog';
-import { InputTextModule } from 'primeng/inputtext';
 import { FormsModule } from '@angular/forms';
 import { Subscription } from 'rxjs';
+import { Button } from 'primeng/button';
+import { Card } from 'primeng/card';
+import { Dialog } from 'primeng/dialog';
+import { Avatar } from 'primeng/avatar';
+import { Divider } from 'primeng/divider';
+import { Badge } from 'primeng/badge';
+import { Skeleton } from 'primeng/skeleton';
+import { InputText } from 'primeng/inputtext';
+
 
 @Component({
   selector: 'app-vending-dashboard',
   standalone: true,
   imports: [
-    CommonModule,
-    CardModule,
-    ButtonModule,
-    AvatarModule,
-    DividerModule,
-    BadgeModule,
-    SkeletonModule,
-    DialogModule,
-    InputTextModule,
-    FormsModule
-  ],
+  CommonModule,
+  Button,
+  Card,
+  Dialog,
+  Avatar,
+  Divider,
+  Badge,
+  Skeleton,
+  InputText,
+  FormsModule
+]
+,
   providers: [VendingDashboardViewModel],
   templateUrl: './vending-dashboard.component.html',
   styleUrls: ['./vending-dashboard.component.scss'],
@@ -67,6 +70,9 @@ export class VendingDashboardComponent implements OnInit, OnDestroy {
   // ⭐⭐⭐ ADDED — USERNAME HANDLING
   userName: string | null = null;
 
+goToCart() {
+    this.router.navigate(['/cart']);
+  }
 
   ngOnInit(): void {
     // Get machine ID from route params or use default 1
@@ -196,38 +202,12 @@ export class VendingDashboardComponent implements OnInit, OnDestroy {
     this.loading = false;
   }
 
-  ngOnDestroy(): void {
-    if (this.cartSub) this.cartSub.unsubscribe();
-  }
+  updateTotal() {
+  this.calculateDashboardTotal();
+}
 
-  addToCart(item: any) {
-    item.quantity = 1;
+ 
 
-    const payload: any = {
-      slotId: item.slotId,
-      productId: item.productId,
-      name: item.name,
-      price: Number(item.price),
-      image: item.image,
-      quantity: 1
-    };
-
-    this.cartService.addToCart(payload as any);
-
-    const idx = this.vm.selectedItems.findIndex(
-      (s: any) =>
-        s.product.productId === item.productId ||
-        s.product.slotId === item.slotId
-    );
-
-    if (idx >= 0) {
-      this.vm.selectedItems[idx].quantity += 1;
-    } else {
-      this.vm.selectedItems.push({ product: item, quantity: 1 } as any);
-    }
-    this.calculateDashboardTotal();
-    this.updateTotal();
-  }
 
   increaseQty(item: any) {
     if (!item.quantity) {
@@ -245,7 +225,24 @@ export class VendingDashboardComponent implements OnInit, OnDestroy {
       quantity: 1
     };
 
-    this.cartService.addToCart(payload as any);
+    this.cartService.addToCart({
+  product: {
+    slotId: item.slotId,
+    productId: item.productId,
+    name: item.name,
+    price: Number(item.price),
+    stock: item.stock,
+    image: item.image,
+    color: item.color
+  },
+  quantity: 1,
+  slotId: item.slotId,
+  price: Number(item.price),
+  name: item.name,
+  image: item.image,
+  color: item.color
+}, this.vm.machine?.id ? 1 : 0);
+
 
     const selected = this.vm.selectedItems.find(
       (x: any) =>
@@ -326,7 +323,24 @@ export class VendingDashboardComponent implements OnInit, OnDestroy {
       quantity: Number(item.quantity)
     };
 
-    this.cartService.addToCart(payload as any);
+    this.cartService.addToCart({
+  product: {
+    slotId: item.slotId,
+    productId: item.productId,
+    name: item.name,
+    price: Number(item.price),
+    stock: item.stock,
+    image: item.image,
+    color: item.color
+  },
+  quantity: 1,
+  slotId: item.slotId,
+  price: Number(item.price),
+  name: item.name,
+  image: item.image,
+  color: item.color
+}, this.vm.machine?.id ? 1 : 0);
+
 
     this.router.navigate(['/cart']);
   }
@@ -432,7 +446,24 @@ export class VendingDashboardComponent implements OnInit, OnDestroy {
       quantity: 1
     };
 
-    this.cartService.addToCart(payload as any);
+this.cartService.addToCart({
+  product: {
+    slotId: item.slotId,
+    productId: item.productId,
+    name: item.name,
+    price: Number(item.price),
+    stock: item.stock,
+    image: item.image,
+    color: item.color
+  },
+  quantity: 1,
+  slotId: item.slotId,
+  price: Number(item.price),
+  name: item.name,
+  image: item.image,
+  color: item.color
+}, this.vm.machine?.id ? 1 : 0);
+
 
     const idx = this.vm.selectedItems.findIndex(
       (s: any) =>
