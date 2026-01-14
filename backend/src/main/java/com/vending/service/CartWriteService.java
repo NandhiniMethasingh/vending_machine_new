@@ -236,44 +236,49 @@ public class CartWriteService {
     }
 
     private void updateSingleCartItem(Integer cartId, Integer itemId, Integer quantity) {
-        logger.debug("Updating cart item: cartId={}, itemId={}, quantity={}", cartId, itemId, quantity);
-        
+
         if (quantity <= 0) {
-            // Remove item if quantity is 0 or negative
             cartItemRepository.deleteByCartIdAndItemId(cartId, itemId);
-            logger.debug("Removed item {} from cart {}", itemId, cartId);
             return;
         }
 
-        // Get item price from vm_row_item (machine-specific pricing)
         BigDecimal unitPrice = getMachineItemPrice(itemId);
         if (unitPrice == null) {
-            logger.error("Item {} not available in any machine", itemId);
             throw new RuntimeException("Item not available in this machine");
         }
 
-        // Check if item already exists in cart
-        Optional<CartItem> existingItem = cartItemRepository.findByCartIdAndItemIdAndStatus(cartId, itemId, 1);
+        Optional<CartItem> existingItem =
+                cartItemRepository.findByCartIdAndItemIdAndStatus(cartId, itemId, 1);
 
         if (existingItem.isPresent()) {
-            // Update existing item
             CartItem cartItem = existingItem.get();
-            cartItem.setQuantity(quantity);
+
+            //  ADDITIVE LOGIC
+            int newQty = cartItem.getQuantity() + quantity;
+
+            cartItem.setQuantity(newQty);
             cartItem.setUnitPrice(unitPrice);
+            cartItem.setTotalAmount(
+                    unitPrice.multiply(BigDecimal.valueOf(newQty))
+            );
+
             cartItemRepository.save(cartItem);
-            logger.debug("Updated existing item {} in cart {} with quantity {}", itemId, cartId, quantity);
+
         } else {
-            // Add new item
             CartItem cartItem = new CartItem();
             cartItem.setCartId(cartId);
             cartItem.setItemId(itemId);
             cartItem.setQuantity(quantity);
             cartItem.setUnitPrice(unitPrice);
+            cartItem.setTotalAmount(
+                    unitPrice.multiply(BigDecimal.valueOf(quantity))
+            );
             cartItem.setStatus(1);
+
             cartItemRepository.save(cartItem);
-            logger.debug("Added new item {} to cart {} with quantity {}", itemId, cartId, quantity);
         }
     }
+
 
     private BigDecimal getMachineItemPrice(Integer itemId) {
         // This would typically query rate card based on machine location
