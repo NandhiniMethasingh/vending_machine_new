@@ -69,10 +69,10 @@ export class CartService {
     this.createCartIfNeeded(machineId, () => {
       this.http.post(`${this.BASE_URL}/cart/items`, {
         sessionId: this.sessionId,
-        items: [{
-          itemId: item.product.productId,
-          quantity: qty
-        }]
+      items: [{
+        itemId: item.product.productId,
+        quantity: qty
+      }]
       }).subscribe();
     });
   }
