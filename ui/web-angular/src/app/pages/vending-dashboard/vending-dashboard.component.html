@@ -192,9 +192,7 @@
                   class="qty-pill"
                   role="group"
                   aria-label="Quantity selector"
-                  [ngStyle]="{
-                    'border': '2px solid ' + (p.color || '#7C3AED')
-                  }">
+                >
 
                   <button
                     class="qty-btn qty-btn-minus"
@@ -230,10 +228,7 @@
                 label="Add"
                 (click)="addToCart(p)"
                 [disabled]="p.stock === 0"
-                [ngStyle]="{
-                  'border': '3px solid ' + (p.color || '#7C3AED'),
-                  'color': (p.color || '#7C3AED')
-                }">
+              >ADD
               </button>
 
               <button
@@ -242,11 +237,7 @@
                 label="Buy Now"
                 (click)="buyNow(p)"
                 [disabled]="p.stock === 0"
-                [ngStyle]="{
-                  'border': '4px solid ' + (p.color || '#7C3AED'),
-                  'color': (p.color || '#7C3AED'),
-                  'background': 'white'
-                }">
+              > Buy Now
               </button>
 
             </div>
@@ -264,10 +255,6 @@
     <section class="cart-summary-wrapper">
       <p-card>
         <div class="cart-summary">
-          <div class="total">
-            <span class="total-label">Total Amount</span>
-            <span class="amount">₹{{ totalAmount }}</span>
-          </div>
           <div class="buttons">
             <button class="footer-btn" (click)="goToCart()">
               View Cart
