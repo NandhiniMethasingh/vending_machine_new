@@ -20,18 +20,15 @@
   transition: left 0.3s ease;
   z-index: 1000;
 }
-
 .dashboard-sidebar.open {
   left: 0;
 }
-
 .dashboard-sidebar .menu {
   list-style: none;
   padding: 0;
   margin: 0;
   padding-top: 4rem;
 }
-
 .dashboard-sidebar .menu-item {
   padding: 1rem 1.5rem;
   cursor: pointer;
@@ -40,15 +37,12 @@
   font-weight: 500;
   border-bottom: 1px solid var(--border-soft);
 }
-
 .dashboard-sidebar .menu-item:hover {
   background: var(--bg);
 }
-
 .dashboard-sidebar .menu-item:last-child {
   border-bottom: none;
 }
-
 /* OVERLAY */
 .overlay {
   position: fixed;
@@ -59,7 +53,6 @@
   background: rgba(0, 0, 0, 0.5);
   z-index: 999;
 }
-
 /* MENU TOGGLE BUTTON */
 .menu-toggle-btn {
   width: 36px;
@@ -76,28 +69,23 @@
   border: 2px solid var(--border-soft);
   flex-shrink: 0;
 }
-
 .menu-toggle-btn:hover {
   background: var(--bg);
   transform: translateY(-2px);
   box-shadow: 0 6px 20px rgba(0, 0, 0, 0.15);
   border-color: var(--primary);
 }
-
 .menu-toggle-btn:active {
   transform: translateY(0);
 }
-
 .menu-toggle-btn i {
   font-size: 1.5rem;
   color: var(--text-main);
   transition: color 0.2s ease;
 }
-
 .menu-toggle-btn:hover i {
   color: var(--primary);
 }
-
 /* TOPBAR */
 .topbar {
   display: flex;
@@ -112,73 +100,61 @@
   min-height: 100px;
   height: 100px;
 }
-
 .topbar-left {
   display: flex;
   align-items: center;
   gap: 1.5rem;
 }
-
 .user-info {
   display: flex;
   flex-direction: column;
   gap: 0.25rem;
 }
-
 .user-greet {
   font-size: 1.125rem;
   font-weight: 700;
   margin: 0;
   color: #ffffff !important;
 }
-
 .user-subtitle {
   font-size: 0.75rem;
   color: #ffffff !important;
   margin: 0;
 }
-
 .topbar-right {
   display: flex;
   align-items: center;
   gap: 1rem;
 }
-
 .subtitle {
   margin: 0.1rem 0 0;
   font-size: 0.85rem;
   color: #64748b;
 }
-
 .topbar-right {
   display: flex;
   align-items: center;
   gap: 18px;
 }
-
 .content {
   display: flex;
   flex-direction: column;
   gap: 2rem;
 }
-
 .section-header {
   margin-bottom: 1.5rem;
 }
-
 .section-title {
   margin: 0 0 0.5rem;
   font-size: 1.5rem;
   font-weight: 700;
   color: var(--text-main);
 }
-
 .section-subtitle {
   margin: 0;
   font-size: 0.875rem;
   color: #64748b;
 }
-
 /* PRODUCT GRID */
 .products-section {
   background: transparent;
@@ -247,31 +223,12 @@
   color: var(--text-main);
   line-height: 1.4;
 }
-
 .price {
   margin: 0;
   font-weight: 700;
   color: var(--primary);
   font-size: 1.25rem;
 }
-
-.stock {
-  margin: 0;
-  font-size: 0.875rem;
-  color: #64748b;
-  font-weight: 500;
-}
-
-.stock-low {
-  color: #f97316;
-  font-weight: 600;
-}
-
-.stock-out {
-  color: #ef4444;
-  font-weight: 600;
-}
-
 .qty-pill-wrapper { 
   width: 100%; 
   display: flex;
@@ -291,6 +248,7 @@
   border: 3px solid #7C3AED;
   border-radius: 999px;
   background: #fff;
+  border: 2px solid #7c3aed !important;
 }
 .qty-pill:focus-within {
   border-color: var(--primary);
@@ -312,7 +270,7 @@
   color: var(--primary);
   transition: all 0.2s ease;
   flex-shrink: 0;
-  color:#7c3aed;
+
 }
 
 .qty-btn:hover {
@@ -338,12 +296,9 @@
   font-size: 1.125rem;
   font-weight: 700;
   background: transparent;
-  color: var(--text-main);
-  flex-shrink: 0;
 }
 
 /* small responsive tweak */
-
 @media (max-width: 480px) {
   .qty-pill {
     min-width: 140px;
@@ -368,6 +323,9 @@
   background: var(--bg);
   padding: 1rem 0;
   border-top: 1px solid var(--border-soft);
+  display: flex;
+  justify-content: space-between; /* 🔥 left & right */
+  align-items: center;
 }
 
 .footer-btn {
@@ -399,13 +357,6 @@
   transform: scale(0.96) !important;
   box-shadow: 0 4px 14px rgba(59, 91, 169, 0.4) !important;
 }
-/* =========================================
-   FORCE QTY PILL PURPLE (FINAL OVERRIDE)
-========================================= */
-
-.qty-pill {
-  border: 2px solid #7c3aed !important; /* exact purple */
-}
 
 /* kill PrimeNG / Angular invalid red */
 .qty-pill .qty-input,
@@ -426,10 +377,6 @@
   box-shadow: none !important;
 }
 
-/* match plus / minus exactly */
-.qty-btn {
-  color: #7c3aed !important;
-}
 /* ACTION BUTTONS — FIXED */
 .add-btn-strong,
 .buy-now-btn {
@@ -464,8 +411,23 @@
   grid-template-columns: 1fr 1fr !important;
   gap: 12px;
 }
-
-
 .qty-pill-wrapper {
   grid-column: 1 / -1;
 }
+.stock-text {
+  font-weight: 600;
+}
+
+.stock-green {
+  color: #1e8e3e;
+}
+
+.stock-orange {
+  color: #f57c00;
+}
+
+.stock-red {
+  color: #d32f2f;
+}
+
+

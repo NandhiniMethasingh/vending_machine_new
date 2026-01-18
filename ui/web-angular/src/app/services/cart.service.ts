@@ -55,27 +55,32 @@ export class CartService {
   }
 
   /* ================= ADD TO CART ================= */
+addToCart(item: SelectedItem, machineId: number) {
 
-  addToCart(item: SelectedItem, machineId: number) {
+  const qty = item.quantity ? Number(item.quantity) : 1;
 
-    const existing = this.cartItems.find(x => x.slotId === item.slotId);
-    const qty = item.quantity ? Number(item.quantity) : 1;
+  const existing = this.cartItems.find(x => x.slotId === item.slotId);
 
-    if (existing) existing.quantity += qty;
-    else this.cartItems.push({ ...item, quantity: qty });
+  if (existing) {
+    existing.quantity += qty;
+  } else {
+    this.cartItems.push({ ...item, quantity: qty });
+  }
 
-    this.items$.next(this.cartItems);
+  this.items$.next([...this.cartItems]);
 
-    this.createCartIfNeeded(machineId, () => {
-      this.http.post(`${this.BASE_URL}/cart/items`, {
-        sessionId: this.sessionId,
+  this.createCartIfNeeded(machineId, () => {
+    this.http.post(`${this.BASE_URL}/cart/items`, {
+      sessionId: this.sessionId,
       items: [{
         itemId: item.product.productId,
-        quantity: qty
+        quantity: qty   // 🔥 SEND ONLY INCREMENT
       }]
-      }).subscribe();
-    });
-  }
+    }).subscribe();
+  });
+}
+
+
 
   /* ================= UPDATE QTY ================= */
 

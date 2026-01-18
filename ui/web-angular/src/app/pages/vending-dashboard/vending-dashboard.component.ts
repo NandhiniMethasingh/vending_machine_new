@@ -1,4 +1,4 @@
-import { Component, OnInit, OnDestroy } from '@angular/core';
+import { Component, OnInit, OnDestroy, ChangeDetectorRef } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { Router, ActivatedRoute } from '@angular/router';
 import { VendingDashboardViewModel } from '../../viewmodels/vending-dashboard.viewmodel';
@@ -35,9 +35,6 @@ import { InputText } from 'primeng/inputtext';
 })
 export class VendingDashboardComponent implements OnInit, OnDestroy {
 
-  /* ===============================
-     REQUIRED BY TEMPLATE
-     =============================== */
   sidebarOpen = false;
   userName: string | null = null;
   totalAmount = 0;
@@ -49,7 +46,8 @@ export class VendingDashboardComponent implements OnInit, OnDestroy {
     public vm: VendingDashboardViewModel,
     private router: Router,
     private route: ActivatedRoute,
-    private cartService: CartService
+    private cartService: CartService,
+    private cdr: ChangeDetectorRef
   ) {}
 
   ngOnInit(): void {
@@ -59,128 +57,160 @@ export class VendingDashboardComponent implements OnInit, OnDestroy {
       this.vm.load(machineId);
     });
 
-    // Load username (used in HTML)
     if (typeof localStorage !== 'undefined') {
       this.userName = localStorage.getItem('username');
     }
 
-    // Initialize UI-only quantity
     this.vm.products$.subscribe((products: any[]) => {
+
+      this.loading = false;
+
       if (products?.length) {
         products.forEach(p => {
-          p.uiQuantity = 0; // ⭐ UI ONLY
+          p.uiQuantity = 0;
         });
-        this.loading = false;
       }
+
+      this.cdr.detectChanges();
     });
 
-    // Cart subscription (read-only sync)
     this.cartSub = this.cartService.items$.subscribe(items => {
 
-this.vm.selectedItems = items.map(item => ({
-  product: {
-    slotId: item.product.slotId,
-    productId: item.product.productId,
-    name: item.product.name,
-    price: item.product.price,
-    stock: item.product.stock,
-    image: item.product.image,
-    color: item.product.color
-  },
-  quantity: item.quantity,
-  slotId: item.slotId,
-  price: item.price,
-  name: item.name,
-  image: item.image,
-  color: item.color
-}));
-
+      this.vm.selectedItems = items.map(item => ({
+        product: {
+          slotId: item.product.slotId,
+          productId: item.product.productId,
+          name: item.product.name,
+          price: item.product.price,
+          stock: item.product.stock,
+          image: item.product.image,
+          color: item.product.color
+        },
+        quantity: item.quantity,
+        slotId: item.slotId,
+        price: item.price,
+        name: item.name,
+        image: item.image,
+        color: item.color
+      }));
 
       this.calculateDashboardTotal();
     });
   }
 
   /* ===============================
-     UI ONLY QUANTITY
+     UI QUANTITY
      =============================== */
 
   increaseQty(item: any) {
-    if (!item.quantity) { item.quantity = 0; } 
-    item.quantity++; 
-    const payload: any = { 
-      slotId: item.slotId, 
-      productId: item.productId, 
-      name: item.name, 
-      price: Number(item.price), 
-      image: item.image, 
-      quantity: 1 };
+    if (!item.uiQuantity) {
+      item.uiQuantity = 0;
+    }
+
+    if (item.uiQuantity >= item.stock) {
+      return;
+    }
+
+    item.uiQuantity++;
+
+    // ✅ ADDED (sync UI → cart quantity)
+    item.quantity = item.uiQuantity;
+    this.calculateDashboardTotal();
+    
   }
 
   decreaseQty(item: any) {
-    if (!item.quantity || item.quantity <= 0) 
-      return; item.quantity--; 
-    this.cartService.updateQuantity(item.slotId, -1); 
-    if (item.quantity < 0) item.quantity = 0; 
-    const selected = this.vm.selectedItems.find( 
-      (x: any) => 
-        x.product.productId === item.productId || 
-        x.product.slotId === item.slotId ); 
-    if (selected) { 
-      selected.quantity = item.quantity; 
-      if (item.quantity === 0) { 
-        this.vm.selectedItems = this.vm.selectedItems.filter( 
-          (x: any) => 
-            x.product.productId !== item.productId && 
-            x.product.slotId !== item.slotId 
-      );
-    } 
-    } 
-      this.calculateDashboardTotal(); 
+    if (!item.uiQuantity || item.uiQuantity <= 0) {
+      return;
     }
-  
+
+    item.uiQuantity--;
+
+    // ✅ ADDED (sync UI → cart quantity)
+    item.quantity = item.uiQuantity;
+
+    this.cartService.updateQuantity(item.slotId, -1);
+
+    if (item.quantity < 0) item.quantity = 0;
+
+    const selected = this.vm.selectedItems.find(
+      (x: any) =>
+        x.product.productId === item.productId ||
+        x.product.slotId === item.slotId
+    );
+
+    if (selected) {
+      selected.quantity = item.quantity;
+
+      if (item.quantity === 0) {
+        this.vm.selectedItems = this.vm.selectedItems.filter(
+          (x: any) =>
+            x.product.productId !== item.productId &&
+            x.product.slotId !== item.slotId
+        );
+      }
+    }
+
+    this.calculateDashboardTotal();
+  }
 
   onQtyInput(item: any) {
     if (!item.uiQuantity || item.uiQuantity < 0) item.uiQuantity = 0;
     if (item.uiQuantity > item.stock) item.uiQuantity = item.stock;
+
+    // ✅ ADDED (keep quantity synced)
+    item.quantity = item.uiQuantity;
   }
 
   /* ===============================
-     CART UPDATE — ONLY ON ADD
+     STOCK HELPERS
      =============================== */
 
-addToCart(item: any) {
+  getAvailableStock(item: any): number {
+    const remaining = item.stock - (item.uiQuantity || 0);
+    return remaining < 0 ? 0 : remaining;
+  }
 
-  const qty = item.uiQuantity && item.uiQuantity > 0 ? item.uiQuantity : 1;
+  getStockClass(item: any): string {
+    const remaining = item.stock - (item.uiQuantity || 0);
 
-  // Ensure item exists in cart (adds 1)
-  this.cartService.addToCart(
-    {
-      product: {
+    if (remaining <= 0) return 'stock-red';
+    if (remaining < 5) return 'stock-orange';
+    return 'stock-green';
+  }
+
+  /* ===============================
+     CART
+     =============================== */
+
+  addToCart(item: any) {
+
+    const qty = item.uiQuantity && item.uiQuantity > 0 ? item.uiQuantity : 1;
+
+    this.cartService.addToCart(
+      {
+        product: {
+          slotId: item.slotId,
+          productId: item.productId,
+          name: item.name,
+          price: Number(item.price),
+          stock: item.stock,
+          image: item.image,
+          color: item.color
+        },
+        quantity: qty,
         slotId: item.slotId,
-        productId: item.productId,
+        price: item.price,
         name: item.name,
-        price: Number(item.price),
-        stock: item.stock,
         image: item.image,
         color: item.color
       },
-      quantity: qty,
-      slotId: item.slotId,
-      price: Number(item.price),
-      name: item.name,
-      image: item.image,
-      color: item.color
-    },
-    this.vm.machine?.id ? 1 : 0
-  );
+      this.vm.machine?.id ? 1 : 0
+    );
 
-
-  // Reset UI quantity
-  item.uiQuantity = 1;
-}
-  /* ===============================
-     METHODS REQUIRED BY TEMPLATE
-     =============================== */
+    item.uiQuantity = 1;
+    item.quantity = 1; // ✅ ADDED (sync after add)
+  }
 
   toggleSidebar() {
     this.sidebarOpen = !this.sidebarOpen;
@@ -191,18 +221,20 @@ addToCart(item: any) {
   }
 
   buyNow(item: any) {
-    // kept ONLY to satisfy template
     this.addToCart(item);
     this.router.navigate(['/cart']);
   }
 
   calculateDashboardTotal() {
-    this.totalAmount = this.vm.selectedItems.reduce(
-      (sum: number, item: any) =>
-        sum + Number(item.price) * Number(item.quantity || 0),
-      0
-    );
+  this.totalAmount = (this.vm.products || []).reduce(
+    (sum: number, p: any) =>
+      sum + Number(p.price) * Number(p.uiQuantity || 0),
+    0
+  );
   }
+  goToProduct(product: any) {
+  this.router.navigate(['/products', product.productId]);
+}
 
   ngOnDestroy(): void {
     if (this.cartSub) {
