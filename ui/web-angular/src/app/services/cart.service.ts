@@ -18,6 +18,9 @@ export class CartService {
   private sessionId: string | null = null;
   private cartCreated = false;
   private isBrowser = false;
+  private machineId: number | null = null;
+  private cartId: number | null = null;
+
 
   constructor(
     private http: HttpClient,
@@ -29,6 +32,29 @@ export class CartService {
       this.sessionId = localStorage.getItem('CART_SESSION_ID');
       this.cartCreated = !!this.sessionId;
     }
+  }
+
+    setMachine(machineId: number) {
+    this.machineId = machineId;
+  }
+
+  setCartId(cartId: number) {
+    this.cartId = cartId;
+  }
+
+  /* ================= CART SNAPSHOT ================= */
+
+  getCartSnapshot() {
+    if (!this.sessionId || !this.machineId || !this.cartId) {
+      return null;
+    }
+
+    return {
+      sessionId: this.sessionId,
+      machineId: this.machineId,
+      cartId: this.cartId,
+      items: this.cartItems
+    };
   }
 
   /* ================= CREATE CART ================= */
@@ -104,6 +130,34 @@ addToCart(item: SelectedItem, machineId: number) {
       }]
     }).subscribe();
   }
+
+  loadExistingCart(machineId: number) {
+  if (!this.sessionId) return;
+
+  this.http.get<any>(`${this.BASE_URL}/cart`, {
+    params: {
+      sessionId: this.sessionId,
+      vmMchId: machineId
+    }
+  }).subscribe(res => {
+    console.log('Existing cart response:', res);
+
+    if (res?.data?.cartId) {
+      this.cartId = res.data.cartId;
+      this.cartCreated = true;
+
+      console.log('Existing cart loaded:', this.cartId);
+    } else {
+      console.log('No active cart found, new cart will be created');
+      this.cartCreated = false;
+      this.cartId = null;
+    }
+
+  }, err => {
+    console.error('❌ Failed to load cart', err);
+  });
+}
+
 
   /* ================= HELPERS ================= */
 
