@@ -25,6 +25,7 @@ import com.vending.entity.CartItem;
 import com.vending.repository.CartItemRepository;
 import com.vending.repository.CartRepository;
 import com.vending.repository.RateCardRepository;
+import com.vending.utils.Constants;
 
 @Service
 @Transactional
@@ -331,15 +332,26 @@ public class CartWriteService {
     @Transactional
     public boolean updateCartStatus(CartStatusUpdateRequest request) {
 
-        List<Cart> carts = cartRepository.findBySessionId(request.getSessionId());
+        List<Cart> carts =
+            cartRepository.findBySessionId(request.getSessionId());
 
         for (Cart cart : carts) {
 
-            // Only ACTIVE cart for that machine
-            if (cart.getStatus() == 1 &&
-                cart.getVmMchId().equals(request.getMachineId())) {
+            logger.info(
+                "Checking cart: cartId={}, status={}, machineId={}",
+                cart.getCartId(),
+                cart.getStatus(),
+                cart.getVmMchId()
+            );
 
-                // Optional safety check
+            // ✅ Allow closing ACTIVE or CHECKED_OUT carts
+            if (
+                (cart.getStatus() == Constants.CART_STATUS_ACTIVE ||
+                 cart.getStatus() == Constants.CART_STATUS_CHECKED_OUT)
+                &&
+                cart.getVmMchId().equals(request.getMachineId())
+            ) {
+
                 if (request.getCartId() != null &&
                     !cart.getCartId().equals(request.getCartId())) {
                     continue;
@@ -349,13 +361,18 @@ public class CartWriteService {
                 cart.setUpdatedOn(LocalDateTime.now());
                 cartRepository.save(cart);
 
+                logger.info(
+                    "Cart {} status updated to {}",
+                    cart.getCartId(),
+                    request.getStatus()
+                );
+
                 return true;
             }
         }
 
         return false;
     }
-
 
 
 }

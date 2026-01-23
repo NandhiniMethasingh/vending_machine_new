@@ -9,7 +9,6 @@ import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
-import com.vending.core.Constants;
 import com.vending.dto.CartStatusUpdateRequest;
 import com.vending.dto.OrderCheckoutRequest;
 import com.vending.dto.OrderCreateRequest;
@@ -19,6 +18,7 @@ import com.vending.entity.Order;
 import com.vending.entity.OrderItem;
 import com.vending.repository.OrderItemWriteRepository;
 import com.vending.repository.OrderWriteRepository;
+import com.vending.utils.Constants;
 
 @Service
 @Transactional
@@ -109,7 +109,7 @@ public class OrderWriteService {
             cartStatusRequest.setSessionId(request.getSessionId());
             cartStatusRequest.setMachineId(request.getVmMchId());
             cartStatusRequest.setCartId(request.getCartId());
-            cartStatusRequest.setStatus(Constants.CART_STATUS_CLOSED);
+            cartStatusRequest.setStatus(Constants.CART_STATUS_CHECKED_OUT);
 
             boolean cartUpdated =
                     cartWriteService.updateCartStatus(cartStatusRequest);

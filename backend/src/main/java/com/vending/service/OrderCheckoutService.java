@@ -10,7 +10,6 @@ import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
-import com.vending.core.Constants;
 import com.vending.dto.OrderCheckoutRequest;
 import com.vending.dto.OrderCreateRequest;
 import com.vending.dto.OrderResponseDto;
@@ -25,6 +24,7 @@ import com.vending.repository.CartRepository;
 import com.vending.repository.OrderItemWriteRepository;
 import com.vending.repository.OrderWriteRepository;
 import com.vending.repository.UserRepository;
+import com.vending.utils.Constants;
 
 @Service
 @Transactional

@@ -1,10 +1,11 @@
 package com.vending.service;
 
-import com.vending.core.Constants;
 import com.vending.dto.PaymentCreateRequest;
 import com.vending.dto.PaymentResponseDto;
 import com.vending.entity.Payment;
 import com.vending.repository.PaymentWriteRepository;
+import com.vending.utils.Constants;
+
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Autowired;

@@ -5,6 +5,8 @@ ADD COLUMN `crt_user_id` INT NULL DEFAULT 0 AFTER `crt_timestamp`;
 ALTER TABLE `tb_orders` 
 ADD COLUMN `ord_user_id` INT NULL DEFAULT 0 AFTER `ord_timestamp`;
 
+
+
 ALTER TABLE `tb_code_list` 
 CHANGE COLUMN `cl_group` `cl_group` VARCHAR(255) NOT NULL ,
 DROP PRIMARY KEY,
@@ -55,7 +57,5 @@ INSERT INTO `tb_code_list` (`cl_id`, `cl_group`, `cl_label`, `cl_status`, `cl_or
 INSERT INTO `tb_code_list` (`cl_id`, `cl_group`, `cl_label`, `cl_status`, `cl_order`, `cl_value`) VALUES ('6', 'PAYMENT_STATUS', 'REFUND_INITIATED', '1', '6', '6');
 INSERT INTO `tb_code_list` (`cl_id`, `cl_group`, `cl_label`, `cl_status`, `cl_order`, `cl_value`) VALUES ('7', 'PAYMENT_STATUS', 'REFUNDED', '1', '6', '7');
 
-
-
-
-
+ALTER TABLE `tb_code_list` 
+CHANGE COLUMN `cl_status` `cl_status` INT NULL DEFAULT '1' ;

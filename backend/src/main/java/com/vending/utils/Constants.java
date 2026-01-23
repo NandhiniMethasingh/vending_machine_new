@@ -1,4 +1,4 @@
-package com.vending.core;
+package com.vending.utils;
 
 public final class Constants {
 
@@ -39,6 +39,10 @@ public final class Constants {
     public static final int PAYMENT_STATUS_CANCELLED        = 5;
     public static final int PAYMENT_STATUS_REFUND_INITIATED = 6;
     public static final int PAYMENT_STATUS_REFUNDED         = 7;
+    
+ // GST calculation type
+    public static final int GST_INCLUSIVE = 1;
+    public static final int GST_EXCLUSIVE = 2;
 
 
     /* ===============================
