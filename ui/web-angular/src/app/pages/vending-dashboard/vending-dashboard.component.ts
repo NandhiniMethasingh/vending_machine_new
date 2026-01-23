@@ -39,6 +39,7 @@ export class VendingDashboardComponent implements OnInit, OnDestroy {
   userName: string | null = null;
   totalAmount = 0;
   loading = true;
+  itemAdded: boolean = false;  
 
   private cartSub!: Subscription;
 
@@ -179,39 +180,40 @@ export class VendingDashboardComponent implements OnInit, OnDestroy {
     return 'stock-green';
   }
 
-  /* ===============================
-     CART
-     =============================== */
+addToCart(item: any) {
+  const qty = item.uiQuantity && item.uiQuantity > 0 ? item.uiQuantity : 1;
 
-  addToCart(item: any) {
-
-    const qty = item.uiQuantity && item.uiQuantity > 0 ? item.uiQuantity : 1;
-
-    this.cartService.addToCart(
-      {
-        product: {
-          slotId: item.slotId,
-          productId: item.productId,
-          name: item.name,
-          price: Number(item.price),
-          stock: item.stock,
-          image: item.image,
-          color: item.color
-        },
-        quantity: qty,
+  this.cartService.addToCart(
+    {
+      product: {
         slotId: item.slotId,
-        price: item.price,
+        productId: item.productId,
         name: item.name,
+        price: Number(item.price),
+        stock: item.stock,
         image: item.image,
         color: item.color
       },
-      this.vm.machine?.id ? 1 : 0
-    );
+      quantity: qty,
+      slotId: item.slotId,
+      price: item.price,
+      name: item.name,
+      image: item.image,
+      color: item.color
+    },
+    this.vm.machine?.id ? 1 : 0
+  );
 
-    item.uiQuantity = 1;
-    item.quantity = 1; // ✅ ADDED (sync after add)
-  }
+  item.uiQuantity = 1;
+  item.quantity = 1;
 
+  // ✅ PER-PRODUCT feedback
+  item.itemAdded = true;
+
+  setTimeout(() => {
+    item.itemAdded = false;
+  }, 2000);
+}
   toggleSidebar() {
     this.sidebarOpen = !this.sidebarOpen;
   }
@@ -245,4 +247,5 @@ export class VendingDashboardComponent implements OnInit, OnDestroy {
   trackByProductId(index: number, product: any): string {
     return product.productId;
   }
+
 }

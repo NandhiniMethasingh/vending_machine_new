@@ -40,28 +40,28 @@ export class CartComponent {
   // =========================
   // 🔁 REFRESH CART + TOTALS
   // =========================
-  refresh() {
-    // load cart items
-    if (typeof this.cartService.getCartItems === 'function') {
-      this.items = this.cartService.getCartItems() || [];
-    } else {
-      // fallback
-      // @ts-ignore
-      this.items = this.cartService.items || [];
-    }
-
-    // ---------- SUB TOTAL ----------
-    this.subTotal = this.items.reduce(
-      (sum, it) => sum + (Number(it.price) || 0) * (it.quantity || 0),
-      0
-    );
-
-    // ---------- GST 5% ----------
-    this.gstTotal = Number((this.subTotal * 0.05).toFixed(2));
-
-    // ---------- GRAND TOTAL ----------
-    this.grandTotal = Number((this.subTotal + this.gstTotal).toFixed(2));
+refresh() {
+  // load cart items
+  if (typeof this.cartService.getCartItems === 'function') {
+    this.items = this.cartService.getCartItems() || [];
+  } else {
+    // fallback
+    // @ts-ignore
+    this.items = this.cartService.items || [];
   }
+
+  // =========================
+  // 🧮 CALCULATE SUB TOTAL
+  // =========================
+      this.subTotal = this.items.reduce((sum, item) => {
+        return sum + (item.price * item.quantity);
+      }, 0);
+
+      this.gstTotal = Number((this.subTotal * 0.05).toFixed(2));
+
+      this.grandTotal = Number((this.subTotal + this.gstTotal).toFixed(2));
+
+}
 
   // =========================
   // 🔼 INCREASE QTY
@@ -131,7 +131,6 @@ export class CartComponent {
   viewMenu(item: any) {
     this.openDetails(item);
   }
-  // ⭐⭐⭐ END ADDED
 
   // =========================
   // ✔ PROCEED TO CHECKOUT
@@ -142,7 +141,6 @@ export class CartComponent {
   goToSignin() {
   this.router.navigate(['/signin']);
 }
-
   goToCreate() {
   this.router.navigate(['/create-account']);
 }
@@ -154,14 +152,13 @@ createAccount() {
   console.log("Account create clicked");
 }
 
+
 proceedToPay() {
   this.router.navigate(['/loading']);
      setTimeout(() => {
       this.router.navigate(['/payment-success']);
    }, 2000);
 }
-
-
 
   // =========================
   // 🔙 CONTINUE SHOPPING / DASHBOARD

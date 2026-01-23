@@ -6,7 +6,6 @@
     background: var(--bg);
   }
 
-  /* ⭐⭐⭐ ADDED — greeting style */
   .user-greet {
     font-size: 1.125rem;
     font-weight: 700;
@@ -55,7 +54,7 @@
     align-items: center;
     white-space: nowrap;
     min-height: 44px;
-    border-radius: 12px;
+    border-radius: 24px;
     font-weight: 600;
     transition: all 0.2s ease;
   }
@@ -66,7 +65,6 @@
     box-shadow: 0 4px 12px rgba(0, 0, 0, 0.15);
   }
 
-  /* Tablet and up */
   @media (min-width: 768px) {
     .product-actions {
       grid-template-columns: 1fr 1fr;
@@ -89,7 +87,6 @@
     }
   }
 
-  /* Large desktop */
   @media (min-width: 1200px) {
     .product-actions {
       grid-template-columns: 1fr 1fr;
@@ -100,33 +97,19 @@
 
 <div class="page">
 
-  <!-- SIDEBAR -->
   <div class="dashboard-sidebar" [class.open]="sidebarOpen">
     <ul class="menu">
-      <li
-        class="menu-item"
-        routerLink="/products"
-        (click)="toggleSidebar()">
+      <li class="menu-item" routerLink="/products" (click)="toggleSidebar()">
         Products
       </li>
-
-      <li
-        class="menu-item"
-        routerLink="/settings"
-        (click)="toggleSidebar()">
+      <li class="menu-item" routerLink="/settings" (click)="toggleSidebar()">
         Settings
       </li>
     </ul>
   </div>
 
-  <!-- OVERLAY (click to close) -->
-  <div
-    class="overlay"
-    *ngIf="sidebarOpen"
-    (click)="toggleSidebar()">
-  </div>
+  <div class="overlay" *ngIf="sidebarOpen" (click)="toggleSidebar()"></div>
 
-  <!-- TOP BAR -->
   <header class="topbar">
     <div class="topbar-left">
       <div class="user-info">
@@ -138,23 +121,14 @@
     </div>
 
     <div class="topbar-right">
-      <button
-        class="menu-toggle-btn"
-        (click)="toggleSidebar()"
-        aria-label="Toggle menu">
-
-        <i
-          class="pi"
-          [ngClass]="sidebarOpen ? 'pi-arrow-left' : 'pi-bars'">
-        </i>
+      <button class="menu-toggle-btn" (click)="toggleSidebar()" aria-label="Toggle menu">
+        <i class="pi" [ngClass]="sidebarOpen ? 'pi-arrow-left' : 'pi-bars'"></i>
       </button>
     </div>
   </header>
 
-  <!-- MAIN CONTENT -->
   <main class="content">
 
-    <!-- PRODUCTS -->
     <section class="products-section">
 
       <div class="product-grid" *ngIf="vm.products && vm.products.length > 0; else loadingState">
@@ -170,25 +144,18 @@
             <div class="product-info">
               <h4>{{ p.name }}</h4>
               <p class="price">₹{{ p.price }}</p>
-                <p class="stock-text" [ngClass]="getStockClass(p)">
-                  Stock: {{ getAvailableStock(p) }}
-
-                  <ng-container *ngIf="getAvailableStock(p) === 0">
-                    &nbsp;·&nbsp;Maximum reached
-                  </ng-container>
-                </p>
+              <p class="stock-text" [ngClass]="getStockClass(p)">
+                Stock: {{ getAvailableStock(p) }}
+                <ng-container *ngIf="getAvailableStock(p) === 0">
+                  &nbsp;·&nbsp;Maximum reached
+                </ng-container>
+              </p>
             </div>
 
             <div class="product-actions">
 
               <div class="qty-pill-wrapper">
-
-                <div
-                  class="qty-pill"
-                  role="group"
-                  aria-label="Quantity selector"
-                >
-
+                <div class="qty-pill" role="group" aria-label="Quantity selector">
                   <button
                     class="qty-btn qty-btn-minus"
                     (click)="decreaseQty(p)"
@@ -213,7 +180,6 @@
                     type="button">
                     +
                   </button>
-
                 </div>
               </div>
 
@@ -222,8 +188,8 @@
                 class="add-btn-strong action-btn"
                 label="Add"
                 (click)="addToCart(p)"
-                [disabled]="p.stock === 0"
-              >ADD
+                [disabled]="p.stock === 0">
+                ADD
               </button>
 
               <button
@@ -231,34 +197,36 @@
                 class="buy-now-btn action-btn"
                 label="Buy Now"
                 (click)="buyNow(p)"
-                [disabled]="p.stock === 0"
-              > Buy Now
+                [disabled]="p.stock === 0">
+                Buy Now
               </button>
 
-            </div>
+              <div class="add-feedback" *ngIf="p.itemAdded">
+                Item added to cart
+              </div>
 
-          </div>
+            </div> <!-- product-actions -->
+
+          </div> <!-- ✅ ADDED: product-card-inner -->
+
         </p-card>
+
       </div>
 
       <ng-template #loadingState>
         <p class="empty">Loading machine slots...</p>
       </ng-template>
+
     </section>
 
-    <!-- CART SUMMARY -->
-<section class="cart-summary-wrapper">
-  <div class="cart-summary-left">
-    Total Amount ₹{{ totalAmount }}
-  </div>
-
-  <div class="cart-summary-right">
-    <button class="footer-btn" (click)="goToCart()">
-      View Cart
-    </button>
-  </div>
-</section>
-
+    <section class="cart-summary-wrapper">
+      <div class="cart-summary-left">
+        Total Amount ₹{{ totalAmount }}
+      </div>
+      <div class="cart-summary-right">
+        <button class="footer-btn" (click)="goToCart()">View Cart</button>
+      </div>
+    </section>
 
   </main>
 </div>

@@ -13,8 +13,9 @@ export class PaymentSuccessComponent {
   tapToVend() {
 
     console.log("User tapped to vend");
-
-    // 👉 here you will trigger vend hardware OR navigate to vending screen
-    this.router.navigate(['/vend']);
+    this.router.navigate(['/loading']);
+     setTimeout(() => {
+      this.router.navigate(['/vending-success']);
+   }, 2000);
   }
 }
