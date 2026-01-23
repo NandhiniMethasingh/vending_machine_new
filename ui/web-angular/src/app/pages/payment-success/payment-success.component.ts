@@ -11,9 +11,21 @@ import { CartService } from '../../services/cart.service';
 })
 export class PaymentSuccessComponent {
 
+<<<<<<< HEAD
+  constructor(private router: Router) {}
+
+  tapToVend() {
+
+    console.log("User tapped to vend");
+    this.router.navigate(['/loading']);
+     setTimeout(() => {
+      this.router.navigate(['/vending-success']);
+   }, 2000);
+=======
   constructor(private router: Router, private vendingService: VendingService,
     private http: HttpClient,
     private cartService:CartService) {
+>>>>>>> 8be485c057dbb98937ab16607fc42ff4162ec8b6
   }
 
 tapToVend() {

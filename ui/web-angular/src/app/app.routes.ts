@@ -12,6 +12,8 @@ import { Router } from '@angular/router';
 import { isOtpVerified } from './app.config';
 import { LoadingComponent } from './shared/loading/loading.component';
 import { PaymentSuccessComponent } from './pages/payment-success/payment-success.component';
+import { PaymentComponent } from './pages/payment/payment.component';
+import { VendingSuccessComponent } from './pages/vending-success/vending-success.component';
 
 // export const routes: Routes = [
   
@@ -69,6 +71,13 @@ import { PaymentSuccessComponent } from './pages/payment-success/payment-success
 export const routes: Routes = [
 
   { path: '', redirectTo: 'dashboard', pathMatch: 'full' },
+<<<<<<< HEAD
+  { path: 'loading', component: LoadingComponent },
+  { path: 'payment', component: PaymentComponent },
+  { path: 'payment-success', component: PaymentSuccessComponent },
+  { path: 'vending-success', component: VendingSuccessComponent },
+=======
+>>>>>>> 8be485c057dbb98937ab16607fc42ff4162ec8b6
 
   { path: 'loading', component: LoadingComponent },
   { path: 'payment-success', component: PaymentSuccessComponent },

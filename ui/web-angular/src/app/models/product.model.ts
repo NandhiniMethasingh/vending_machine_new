@@ -9,6 +9,7 @@ export interface Product {
   image: string;
   quantity?: number; 
   color?: string;
+  itemAdded?: boolean;
 }
 
 
