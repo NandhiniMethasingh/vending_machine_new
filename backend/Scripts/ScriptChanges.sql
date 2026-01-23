@@ -59,3 +59,5 @@ INSERT INTO `tb_code_list` (`cl_id`, `cl_group`, `cl_label`, `cl_status`, `cl_or
 
 ALTER TABLE `tb_code_list` 
 CHANGE COLUMN `cl_status` `cl_status` INT NULL DEFAULT '1' ;
+UPDATE `vending_machine`.`tb_items_mtr` SET `item_status` = '0' WHERE (`item_id` = '15');
+UPDATE `vending_machine`.`tb_items_mtr` SET `item_status` = '0' WHERE `item_id` in (5,6,7,8,9,10,11,12,13,14);

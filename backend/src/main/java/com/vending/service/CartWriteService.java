@@ -344,7 +344,7 @@ public class CartWriteService {
                 cart.getVmMchId()
             );
 
-            // ✅ Allow closing ACTIVE or CHECKED_OUT carts
+            //  Allow closing ACTIVE or CHECKED_OUT carts
             if (
                 (cart.getStatus() == Constants.CART_STATUS_ACTIVE ||
                  cart.getStatus() == Constants.CART_STATUS_CHECKED_OUT)
