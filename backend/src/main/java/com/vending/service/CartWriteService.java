@@ -1,23 +1,30 @@
 package com.vending.service;
 
-import com.vending.dto.*;
-import com.vending.entity.Cart;
-import com.vending.entity.CartItem;
-import com.vending.repository.CartItemRepository;
-import com.vending.repository.CartRepository;
-import com.vending.repository.VmRowItemRepository;
-import org.slf4j.Logger;
-import org.slf4j.LoggerFactory;
-import org.springframework.beans.factory.annotation.Autowired;
-import org.springframework.stereotype.Service;
-import org.springframework.transaction.annotation.Transactional;
-
 import java.math.BigDecimal;
 import java.time.LocalDateTime;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Optional;
 import java.util.UUID;
+
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
+import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
+
+import com.vending.dto.ApiResponse;
+import com.vending.dto.CartCreateRequest;
+import com.vending.dto.CartDeleteRequest;
+import com.vending.dto.CartResponseDto;
+import com.vending.dto.CartStatusUpdateRequest;
+import com.vending.dto.CartUpdateRequest;
+import com.vending.dto.CheckoutRequest;
+import com.vending.entity.Cart;
+import com.vending.entity.CartItem;
+import com.vending.repository.CartItemRepository;
+import com.vending.repository.CartRepository;
+import com.vending.repository.RateCardRepository;
 
 @Service
 @Transactional
@@ -32,7 +39,7 @@ public class CartWriteService {
     private CartItemRepository cartItemRepository;
 
     @Autowired
-    private VmRowItemRepository vmRowItemRepository;
+    private RateCardRepository rateCardRepo;
 
     /**
      * Generate a unique session ID with timestamp and UUID
@@ -44,10 +51,10 @@ public class CartWriteService {
     }
 
     /**
-     * Check if session has expired (24 hours from creation)
+     * Check if session has expired (2 minutes from creation)
      */
     private boolean isSessionExpired(LocalDateTime createdAt) {
-        return createdAt != null && createdAt.plusHours(24).isBefore(LocalDateTime.now());
+        return createdAt != null && createdAt.plusMinutes(2).isBefore(LocalDateTime.now());
     }
 
     public CartResponseDto createCart(CartCreateRequest request) {
@@ -241,6 +248,8 @@ public class CartWriteService {
             cartItemRepository.deleteByCartIdAndItemId(cartId, itemId);
             return;
         }
+        
+        
 
         BigDecimal unitPrice = getMachineItemPrice(itemId);
         if (unitPrice == null) {
@@ -281,11 +290,22 @@ public class CartWriteService {
 
 
     private BigDecimal getMachineItemPrice(Integer itemId) {
-        // This would typically query rate card based on machine location
-        // For now, return a mock price
-        logger.debug("Getting price for item {}", itemId);
-        return BigDecimal.valueOf(35.00); // Default price
+
+        logger.debug("Fetching price for item {} on machine {}", itemId);
+
+        BigDecimal price =
+        		rateCardRepo.findActivePriceByItemId(itemId).get(0);
+
+        if (price == null) {
+            throw new RuntimeException(
+                "Price not configured for item " + itemId 
+               
+            );
+        }
+
+        return price;
     }
+
 
     private void updateCartTotals(Integer cartId) {
         logger.debug("Updating totals for cart {}", cartId);
@@ -307,4 +327,35 @@ public class CartWriteService {
             logger.error("Cart {} not found when updating totals", cartId);
         }
     }
+    
+    @Transactional
+    public boolean updateCartStatus(CartStatusUpdateRequest request) {
+
+        List<Cart> carts = cartRepository.findBySessionId(request.getSessionId());
+
+        for (Cart cart : carts) {
+
+            // Only ACTIVE cart for that machine
+            if (cart.getStatus() == 1 &&
+                cart.getVmMchId().equals(request.getMachineId())) {
+
+                // Optional safety check
+                if (request.getCartId() != null &&
+                    !cart.getCartId().equals(request.getCartId())) {
+                    continue;
+                }
+
+                cart.setStatus(request.getStatus());
+                cart.setUpdatedOn(LocalDateTime.now());
+                cartRepository.save(cart);
+
+                return true;
+            }
+        }
+
+        return false;
+    }
+
+
+
 }

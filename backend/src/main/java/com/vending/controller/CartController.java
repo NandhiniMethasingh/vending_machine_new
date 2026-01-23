@@ -88,4 +88,24 @@ public class CartController {
             return ResponseEntity.badRequest().body(response);
         }
     }
+    
+    
+    @PutMapping("/status")
+    @Operation(summary = "Update cart status", description = "Updates cart status using session ID")
+    public ResponseEntity<ApiResponse<String>> updateCartStatus(
+            @RequestBody CartStatusUpdateRequest request) {
+
+        boolean updated = cartWriteService.updateCartStatus(request);
+
+        if (updated) {
+            return ResponseEntity.ok(
+                ApiResponse.success("Cart status updated", "SUCCESS")
+            );
+        } else {
+            return ResponseEntity.badRequest().body(
+                ApiResponse.error("Active cart not found", "CART_NOT_FOUND")
+            );
+        }
+    }
+
 }

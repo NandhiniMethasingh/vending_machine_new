@@ -27,7 +27,7 @@ public class CartReadService {
      * Check if session has expired (24 hours from creation)
      */
     private boolean isSessionExpired(LocalDateTime createdAt) {
-        return createdAt != null && createdAt.plusHours(24).isBefore(LocalDateTime.now());
+        return createdAt != null && createdAt.plusMinutes(2).isBefore(LocalDateTime.now());
     }
     
     public CartResponseDto getCartBySession(String sessionId) {

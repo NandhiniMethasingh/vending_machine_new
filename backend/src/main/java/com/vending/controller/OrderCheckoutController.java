@@ -16,7 +16,7 @@ import org.springframework.validation.annotation.Validated;
 import org.springframework.web.bind.annotation.*;
 
 @RestController
-@RequestMapping("/api/v1/checkout")
+@RequestMapping("/checkout")
 @Tag(name = "Order Checkout", description = "APIs for order checkout process")
 @Validated
 public class OrderCheckoutController {

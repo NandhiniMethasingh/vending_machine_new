@@ -172,6 +172,13 @@ proceedToPay() {
     alert('Cart is empty');
     return;
   }
+  
+  // this.cartService.updateCartStatus(
+  //   cart.machineId,
+  //   cart.cartId,
+  //   2 // CHECKED_OUT
+  // );
+  
 
   // 🔹 Build order payload
   const orderPayload = {
