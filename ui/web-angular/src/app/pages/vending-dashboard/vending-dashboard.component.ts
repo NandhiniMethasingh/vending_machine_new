@@ -56,6 +56,9 @@ export class VendingDashboardComponent implements OnInit, OnDestroy {
     this.route.params.subscribe(params => {
       const machineId = params['machineId'] ? +params['machineId'] : 1;
       this.vm.load(machineId);
+      this.cartService.setMachine(machineId);
+      this.cartService.loadExistingCart(machineId);
+      console.log('Loaded machine ID:', machineId);
     });
 
     if (typeof localStorage !== 'undefined') {
@@ -97,6 +100,9 @@ export class VendingDashboardComponent implements OnInit, OnDestroy {
 
       this.calculateDashboardTotal();
     });
+
+    
+
   }
 
   /* ===============================

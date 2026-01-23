@@ -15,34 +15,73 @@ import { PaymentSuccessComponent } from './pages/payment-success/payment-success
 import { PaymentComponent } from './pages/payment/payment.component';
 import { VendingSuccessComponent } from './pages/vending-success/vending-success.component';
 
-export const routes: Routes = [
+// export const routes: Routes = [
   
-  // redirect home → dashboard
+//   // redirect home → dashboard
+//   { path: '', redirectTo: 'dashboard', pathMatch: 'full' },
+//    { path: 'loading', component: LoadingComponent },
+//    { path: 'payment-success', component: PaymentSuccessComponent },
+
+//   // guarded vending page
+//   {
+//     path: 'vending-dashboard',
+//     loadComponent: () =>
+//       import('./pages/vending-dashboard/vending-dashboard.component')
+//         .then(m => m.VendingDashboardComponent),
+
+//     canActivate: [
+//       () => {
+//         if (isOtpVerified()) return true;
+
+//         const router = inject(Router);
+//         router.navigateByUrl('/');
+//         return false;
+//       }
+//     ]
+//   },
+
+//   // NOT GUARDED dashboard inside layout
+//   {
+//     path: '',
+//     component: AppLayoutComponent,
+//     children: [
+//       {
+//         path: 'dashboard',
+//         loadComponent: () =>
+//           import('./pages/vending-dashboard/vending-dashboard.component')
+//             .then(m => m.VendingDashboardComponent)
+//       },
+//       {
+//         path: 'dashboard/:machineId',
+//         loadComponent: () =>
+//           import('./pages/vending-dashboard/vending-dashboard.component')
+//             .then(m => m.VendingDashboardComponent)
+//       }
+//     ]
+//   },
+
+//   { path: 'products', component: ProductsComponent },
+//   { path: 'create-account', component: CreateAccountComponent },
+//   { path: 'profile', component: ProfileComponent },
+//   { path: 'cart', component: CartComponent },
+
+//   { path: '**', redirectTo: 'dashboard' }
+// ];
+
+export const routes: Routes = [
+
   { path: '', redirectTo: 'dashboard', pathMatch: 'full' },
+<<<<<<< HEAD
   { path: 'loading', component: LoadingComponent },
   { path: 'payment', component: PaymentComponent },
   { path: 'payment-success', component: PaymentSuccessComponent },
   { path: 'vending-success', component: VendingSuccessComponent },
+=======
+>>>>>>> 8be485c057dbb98937ab16607fc42ff4162ec8b6
 
-  // guarded vending page
-  {
-    path: 'vending-dashboard',
-    loadComponent: () =>
-      import('./pages/vending-dashboard/vending-dashboard.component')
-        .then(m => m.VendingDashboardComponent),
+  { path: 'loading', component: LoadingComponent },
+  { path: 'payment-success', component: PaymentSuccessComponent },
 
-    canActivate: [
-      () => {
-        if (isOtpVerified()) return true;
-
-        const router = inject(Router);
-        router.navigateByUrl('/');
-        return false;
-      }
-    ]
-  },
-
-  // NOT GUARDED dashboard inside layout
   {
     path: '',
     component: AppLayoutComponent,
@@ -58,14 +97,12 @@ export const routes: Routes = [
         loadComponent: () =>
           import('./pages/vending-dashboard/vending-dashboard.component')
             .then(m => m.VendingDashboardComponent)
-      }
+      },
+      { path: 'products', component: ProductsComponent },
+      { path: 'profile', component: ProfileComponent },
+      { path: 'cart', component: CartComponent }
     ]
   },
-
-  { path: 'products', component: ProductsComponent },
-  { path: 'create-account', component: CreateAccountComponent },
-  { path: 'profile', component: ProfileComponent },
-  { path: 'cart', component: CartComponent },
 
   { path: '**', redirectTo: 'dashboard' }
 ];

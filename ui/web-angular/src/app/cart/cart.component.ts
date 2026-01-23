@@ -7,6 +7,7 @@ import { DialogModule } from 'primeng/dialog';
 import { Router } from '@angular/router';
 import { BehaviorSubject } from 'rxjs';
 import { FormsModule } from '@angular/forms';
+import { OrderService } from '../services/order.service';
 
 @Component({
   selector: 'app-cart',
@@ -32,6 +33,7 @@ export class CartComponent {
 
   constructor(
     public cartService: CartService,
+    private orderService: OrderService,
     private router: Router
   ) {
     this.refresh();
@@ -152,14 +154,89 @@ createAccount() {
   console.log("Account create clicked");
 }
 
+<<<<<<< HEAD
+=======
+// proceedToPay() {
+//   this.router.navigate(['/loading']);
+//      setTimeout(() => {
+//       this.router.navigate(['/payment-success']);
+//    }, 2000);
+// }
+
+>>>>>>> 8be485c057dbb98937ab16607fc42ff4162ec8b6
 
 proceedToPay() {
+
+  const cart = this.cartService.getCartSnapshot();
+
+  if (!cart || cart.items.length === 0) {
+    alert('Cart is empty');
+    return;
+  }
+  
+  // this.cartService.updateCartStatus(
+  //   cart.machineId,
+  //   cart.cartId,
+  //   2 // CHECKED_OUT
+  // );
+  
+
+  // 🔹 Build order payload
+  const orderPayload = {
+    sessionId: cart.sessionId,
+    vmMchId: cart.machineId,
+    cartId: cart.cartId,
+    paidStatus: 1,           // mock success
+    status: 1,               // CREATED
+    paymentReference: 'PAY_' + Date.now(),
+
+    totalQuantity: cart.items.reduce(
+      (s, i) => s + i.quantity, 0
+    ),
+
+    totalAmount: cart.items.reduce(
+      (s, i) => s + (i.price * i.quantity), 0
+    ),
+
+    items: cart.items.map(i => ({
+      itemId: Number(i.product.productId),
+      itemStatus: 1,
+      unitPrice: Number(i.price),
+      totalQuantity: i.quantity,
+      totalAmount: i.price * i.quantity
+    }))
+  };
+
+  // 🔹 Show loading screen
   this.router.navigate(['/loading']);
-     setTimeout(() => {
-      this.router.navigate(['/payment-success']);
-   }, 2000);
+
+  // 🔹 Create order
+  this.orderService.createOrder(orderPayload).subscribe({
+    next: (res) => {
+      console.log('✅ Order created:', res);
+
+      // ⏳ Simulate payment processing delay
+      setTimeout(() => {
+        this.router.navigate(['/payment-success'], {
+          state: { order: res }
+        });
+      }, 2000);
+    },
+
+    error: (err) => {
+      console.error('❌ Order failed', err);
+      alert('Payment failed. Try again.');
+      this.router.navigate(['/cart']);
+    }
+  });
 }
 
+<<<<<<< HEAD
+=======
+
+
+
+>>>>>>> 8be485c057dbb98937ab16607fc42ff4162ec8b6
   // =========================
   // 🔙 CONTINUE SHOPPING / DASHBOARD
   // =========================

@@ -6,7 +6,8 @@ import { ApiResponse, VendingDashboardResponse, VendingDashboardItem } from '../
 
 @Injectable({ providedIn: 'root' })
 export class VendingService {
-  private readonly baseUrl = 'http://localhost:8080/api/v1';
+  private readonly baseUrl = 'http://172.16.211.18:8080/api/v1';
+  private readonly baseUrl1 = 'http://172.16.109.147:8080/dispense';
 
   constructor(private http: HttpClient) {}
 
@@ -44,4 +45,23 @@ export class VendingService {
     const index = category ? category.length % colors.length : 0;
     return colors[index];
   }
+
+//  sendVendCommandToServer(
+//   items: { slot_id: number; quantity: number }[]
+// ) {
+//   return this.http.post(
+//     `${this.baseUrl1}`,
+//     items
+//   );
+// }
+
+sendVendCommand(payload: { slot_id: number; quantity: number }[]) {
+  return this.http.post(
+    'http://172.16.109.147:8080/dispense',
+    payload,
+    {
+      headers: { 'Content-Type': 'application/json' }
+    }
+  );
+}
 }

@@ -28,7 +28,7 @@ public class OrderController {
     @Autowired
     private OrderWriteService orderWriteService;
 
-    @PostMapping
+    @PostMapping("/create")
     @Operation(summary = "Create order", description = "Creates a new order from cart")
     public ResponseEntity<ApiResponse<OrderResponseDto>> createOrder(@RequestBody OrderCreateRequest request) {
         OrderResponseDto response = orderWriteService.createOrder(request);

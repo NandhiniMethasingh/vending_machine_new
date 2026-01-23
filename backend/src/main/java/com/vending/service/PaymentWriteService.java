@@ -4,6 +4,8 @@ import com.vending.dto.PaymentCreateRequest;
 import com.vending.dto.PaymentResponseDto;
 import com.vending.entity.Payment;
 import com.vending.repository.PaymentWriteRepository;
+import com.vending.utils.Constants;
+
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -26,13 +28,16 @@ public class PaymentWriteService {
     private final PaymentWriteRepository paymentWriteRepository;
     private final RestTemplate restTemplate;
     
+    private final OrderReadService orderReadService;
+    
     @Value("${spring.payment.gateway.url}${spring.payment.gateway.process-endpoint}")
     private String paymentGatewayUrl;
     
     @Autowired
-    public PaymentWriteService(PaymentWriteRepository paymentWriteRepository, RestTemplate restTemplate) {
+    public PaymentWriteService(PaymentWriteRepository paymentWriteRepository, RestTemplate restTemplate, OrderReadService orderReadService) {
         this.paymentWriteRepository = paymentWriteRepository;
         this.restTemplate = restTemplate;
+		this.orderReadService = orderReadService;
     }
     
     public PaymentResponseDto createPayment(PaymentCreateRequest request) {
@@ -51,13 +56,14 @@ public class PaymentWriteService {
                 logger.warn("Attempt key already exists: {}", attemptKey);
                 return createErrorResponse("Payment attempt already in progress");
             }
+           BigDecimal totalAmount= orderReadService.getOrdersBySession(request.getSessionId()).get(0).getTotalAmount();
             
             // Create payment
             Payment payment = new Payment();
             payment.setSessionId(request.getSessionId());
             payment.setVmMchId(request.getVmMchId());
             payment.setOrderId(request.getOrderId());
-            payment.setTotalAmount(request.getTotalAmount());
+            payment.setTotalAmount(totalAmount);
             payment.setStatus(request.getStatus());
             payment.setPaymentMode(request.getPaymentMode());
             payment.setTransactionReference(request.getTransactionReference());
@@ -99,13 +105,14 @@ public class PaymentWriteService {
                             if (paymentToUpdate != null) {
                                 paymentToUpdate.setGatewayPaymentId(gatewayPaymentId);
                                 paymentToUpdate.setGatewayResponse(gatewayMessage);
+                                paymentToUpdate.setStatus(Constants.PAYMENT_STATUS_INITIATED);
                                 
                                 if (success != null && success) {
-                                    paymentToUpdate.setStatus(15); // PAID status
+                                    paymentToUpdate.setStatus(Constants.PAYMENT_STATUS_PAID); // PAID status
                                     paymentToUpdate.setCompletedAt(LocalDateTime.now());
                                     logger.info("Payment gateway processed payment {} successfully", paymentId);
                                 } else {
-                                    paymentToUpdate.setStatus(16); // FAILED status
+                                    paymentToUpdate.setStatus(Constants.PAYMENT_STATUS_FAILED); // FAILED status
                                     paymentToUpdate.setFailureReason(gatewayMessage);
                                     paymentToUpdate.setCompletedAt(LocalDateTime.now());
                                     logger.warn("Payment gateway failed for payment {}: {}", paymentId, gatewayMessage);
@@ -121,7 +128,7 @@ public class PaymentWriteService {
                         // Update payment with gateway failure
                         Payment paymentToUpdate = paymentWriteRepository.findById(paymentId).orElse(null);
                         if (paymentToUpdate != null) {
-                            paymentToUpdate.setStatus(14); // PENDING status
+                            paymentToUpdate.setStatus(Constants.PAYMENT_STATUS_FAILED); // PENDING status
                             paymentToUpdate.setFailureReason("Payment gateway unavailable");
                             paymentWriteRepository.save(paymentToUpdate);
                         }
