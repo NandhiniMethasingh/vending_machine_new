@@ -25,11 +25,9 @@ public class GstCalculationService {
         this.codeListRepository = codeListRepository;
     }
 
-    public GstResultDto calculate(
-            Integer itemId,
-            BigDecimal unitPrice,
-            Integer quantity
-    ) {
+    public GstResultDto calculate(Integer itemId,
+                               BigDecimal unitPrice,
+                               Integer quantity) {
 
         BigDecimal gstRate =
                 itemRepository.findTaxRateByItemId(itemId);
@@ -41,7 +39,14 @@ public class GstCalculationService {
         }
 
         Integer gstType =
-                codeListRepository.getActiveGstCalculationType();
+                codeListRepository.findGstCalculationTypes()
+                                  .stream()
+                                  .findFirst()
+                                  .orElseThrow(() ->
+                                      new IllegalStateException(
+                                          "GST calculation type not configured"
+                                      )
+                                  );
 
         BigDecimal qty = BigDecimal.valueOf(quantity);
         BigDecimal baseAmount;
@@ -53,39 +58,37 @@ public class GstCalculationService {
             totalAmount = unitPrice.multiply(qty);
 
             gstAmount = totalAmount
-                    .multiply(gstRate)
-                    .divide(
-                        gstRate.add(BigDecimal.valueOf(100)),
-                        2,
-                        RoundingMode.HALF_UP
-                    );
+                .multiply(gstRate)
+                .divide(
+                    gstRate.add(BigDecimal.valueOf(100)),
+                    2,
+                    RoundingMode.HALF_UP
+                );
 
             baseAmount = totalAmount.subtract(gstAmount);
 
-        } else if (gstType == Constants.GST_EXCLUSIVE) {
+        } else {
 
             baseAmount = unitPrice.multiply(qty);
 
             gstAmount = baseAmount
-                    .multiply(gstRate)
-                    .divide(
-                        BigDecimal.valueOf(100),
+                .multiply(gstRate)
+                .divide(BigDecimal.valueOf(100),
                         2,
-                        RoundingMode.HALF_UP
-                    );
+                        RoundingMode.HALF_UP);
 
             totalAmount = baseAmount.add(gstAmount);
-
-        } else {
-            throw new IllegalStateException("Invalid GST type");
         }
 
         return new GstResultDto(
-                baseAmount,
-                gstAmount,
-                totalAmount,
-                gstRate,
-                gstType
+            baseAmount,
+            gstAmount,
+            totalAmount,
+            gstRate,
+            gstType
         );
     }
 }
+
+
+

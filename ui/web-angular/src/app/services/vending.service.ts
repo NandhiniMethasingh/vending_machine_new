@@ -12,27 +12,33 @@ export class VendingService {
   constructor(private http: HttpClient) {}
 
   // Legacy method for backward compatibility
-  getDashboard(machineId: number = 1): Observable<VendingDashboardDto> {
-    // Keep this for backward compatibility but use real API
-    return this.getVendingMachineItems(machineId).pipe(
-      map((response: ApiResponse<VendingDashboardResponse>) => ({
-        machine: {
-          id: response.data.machineId.toString(),
-          location: 'Main Entrance', // Default location since not provided by API
-          status: 'ACTIVE' as 'ACTIVE' | 'INACTIVE'
-        },
-        products: response.data.items.map((item: VendingDashboardItem) => ({
-          slotId: item.itemId.toString(),
-          productId: item.itemId.toString(),
-          name: item.itemName,
-          price: item.price,
-          stock: item.quantity,
-          image: item.itemImageUrl || 'assets/placeholder.png',
-          color: this.getColorForItem(item.itemCategory.toString())
-        }))
+ getDashboard(machineId: number = 1): Observable<VendingDashboardDto> {
+  return this.getVendingMachineItems(machineId).pipe(
+    map(response => ({
+      machine: {
+        id: response.data.machineId.toString(),
+        location: 'Main Entrance',
+        status: 'ACTIVE' as 'ACTIVE' | 'INACTIVE'
+      },
+      products: response.data.items.map(item => ({
+        slotId: item.itemId.toString(),
+        productId: item.itemId.toString(),
+        name: item.itemName,
+        price: item.price,
+        stock: item.quantity,
+        image: item.itemImageUrl || 'assets/placeholder.png',
+        color: this.getColorForItem(item.itemCategory?.toString()),
+
+        // ✅ REQUIRED UI FIELD
+        uiQuantity: 0,
+
+        // optional fields (safe defaults)
+        itemAdded: false
       }))
-    );
-  }
+    }))
+  );
+}
+
 
   // New API integration method
   getVendingMachineItems(machineId: number): Observable<ApiResponse<VendingDashboardResponse>> {
@@ -55,13 +61,23 @@ export class VendingService {
 //   );
 // }
 
+// sendVendCommand(payload: { slot_id: number; quantity: number }[]) {
+//   return this.http.post(
+//     'http://172.16.109.147:8080/dispense',
+//     payload,
+//     {
+//       headers: { 'Content-Type': 'application/json' }
+//     }
+//   );
+// }
+
+
+// vending.service.ts
 sendVendCommand(payload: { slot_id: number; quantity: number }[]) {
   return this.http.post(
-    'http://172.16.109.147:8080/dispense',
-    payload,
-    {
-      headers: { 'Content-Type': 'application/json' }
-    }
+    'http://172.16.211.18:8080/api/v1/vend',
+    payload
   );
 }
+
 }

@@ -108,7 +108,7 @@ public class CartWriteService {
     // Read operations removed - use CartReadService instead
 
     public CartResponseDto updateCartItems(CartUpdateRequest request) {
-        logger.info("Updating cart items for session ID: {}", request.getSessionId());
+        logger.info("Updating cart items for session ID: {},{}", request.getSessionId());
         
         try {
             // Find cart by session ID only

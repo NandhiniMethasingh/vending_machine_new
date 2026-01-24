@@ -24,12 +24,14 @@ export class CartComponent {
   subTotal = 0;
   gstTotal = 0;
   grandTotal = 0;
+  gstRate: any;
 
   showDetailsDialog = false;
   selectedProduct: any = null;
 
   // ⭐ Added for checkbox
   createUser: boolean = false;
+
 
   constructor(
     public cartService: CartService,
@@ -43,27 +45,19 @@ export class CartComponent {
   // 🔁 REFRESH CART + TOTALS
   // =========================
 refresh() {
-  // load cart items
-  if (typeof this.cartService.getCartItems === 'function') {
-    this.items = this.cartService.getCartItems() || [];
-  } else {
-    // fallback
-    // @ts-ignore
-    this.items = this.cartService.items || [];
-  }
+  this.items = this.cartService.getCartItems() || [];
 
-  // =========================
-  // 🧮 CALCULATE SUB TOTAL
-  // =========================
-      this.subTotal = this.items.reduce((sum, item) => {
-        return sum + (item.price * item.quantity);
-      }, 0);
+  const cart = this.cartService.getCartSnapshot();
+  if (!cart) return;
 
-      this.gstTotal = Number((this.subTotal * 0.05).toFixed(2));
-
-      this.grandTotal = Number((this.subTotal + this.gstTotal).toFixed(2));
-
+  this.cartService.getCartTotals(cart.cartId).subscribe(res => {
+    this.subTotal = res.subTotal;
+    this.gstTotal = res.gstAmount;
+    this.grandTotal = res.totalAmount;
+    this.gstRate = res.gstRate;
+  });
 }
+
 
   // =========================
   // 🔼 INCREASE QTY
@@ -154,8 +148,7 @@ createAccount() {
   console.log("Account create clicked");
 }
 
-<<<<<<< HEAD
-=======
+
 // proceedToPay() {
 //   this.router.navigate(['/loading']);
 //      setTimeout(() => {
@@ -163,7 +156,7 @@ createAccount() {
 //    }, 2000);
 // }
 
->>>>>>> 8be485c057dbb98937ab16607fc42ff4162ec8b6
+
 
 proceedToPay() {
 
@@ -231,12 +224,7 @@ proceedToPay() {
   });
 }
 
-<<<<<<< HEAD
-=======
 
-
-
->>>>>>> 8be485c057dbb98937ab16607fc42ff4162ec8b6
   // =========================
   // 🔙 CONTINUE SHOPPING / DASHBOARD
   // =========================
@@ -245,3 +233,109 @@ proceedToPay() {
   }
 
 }
+
+
+// import { Component, OnInit } from '@angular/core';
+// import { CartService } from '../services/cart.service';
+// import { Router } from '@angular/router';
+// import { CommonModule } from '@angular/common';
+// import { FormsModule } from '@angular/forms';
+// import { ButtonModule } from 'primeng/button';
+// import { CardModule } from 'primeng/card';
+// import { OrderService } from '../services/order.service';
+
+// @Component({
+//   selector: 'app-cart',
+//   standalone: true,
+//   imports: [CommonModule, FormsModule, ButtonModule, CardModule],
+//   templateUrl: './cart.component.html',
+//   styleUrls: ['./cart.component.scss']
+// })
+// export class CartComponent implements OnInit {
+
+//   items: any[] = [];
+
+//   subTotal = 0;
+//   gstTotal = 0;
+//   grandTotal = 0;
+//   gstRate = 0;
+
+//   constructor(
+//     private cartService: CartService,
+//     private orderService: OrderService,
+//     private router: Router
+//   ) {}
+
+//   ngOnInit() {
+//     this.refresh();
+//   }
+
+//   refresh() {
+//     this.items = this.cartService.getCartItems();
+
+//     const cart = this.cartService.getCartSnapshot();
+//     if (!cart) return;
+
+//     this.cartService.getCartTotals(cart.cartId).subscribe(res => {
+//       this.subTotal = res.data.subTotal;
+//       this.gstTotal = res.data.gstTotal;
+//       this.grandTotal = res.data.finalTotal;
+//       this.gstRate = res.data.gstRate;
+//     });
+//   }
+
+//   increase(slotId: string) {
+//     this.cartService.updateQuantity(slotId, +1);
+//     this.refresh();
+//   }
+
+//   decrease(slotId: string) {
+//     this.cartService.updateQuantity(slotId, -1);
+//     this.refresh();
+//   }
+
+//   proceedToPay() {
+//     const cart = this.cartService.getCartSnapshot();
+//     if (!cart || cart.items.length === 0) {
+//       alert('Cart is empty');
+//       return;
+//     }
+
+//     const orderPayload = {
+//       sessionId: cart.sessionId,
+//       vmMchId: cart.machineId,
+//       cartId: cart.cartId,
+//       paidStatus: 1,
+//       status: 1,
+//       paymentReference: 'PAY_' + Date.now(),
+//       totalQuantity: cart.items.reduce((s, i) => s + i.quantity, 0),
+//       totalAmount: this.grandTotal,
+//       items: cart.items.map(i => ({
+//         itemId: Number(i.product.productId),
+//         itemStatus: 1,
+//         unitPrice: Number(i.price),
+//         totalQuantity: i.quantity,
+//         totalAmount: i.price * i.quantity
+//       }))
+//     };
+
+//     this.router.navigate(['/loading']);
+
+//     this.orderService.createOrder(orderPayload).subscribe({
+//       next: res => {
+//         setTimeout(() => {
+//           this.cartService.clear();
+//           this.router.navigate(['/payment-success'], { state: { order: res } });
+//         }, 1500);
+//       },
+//       error: () => {
+//         alert('Payment failed');
+//         this.router.navigate(['/cart']);
+//       }
+//     });
+//   }
+
+//   goToDashboard() {
+//     this.router.navigate(['/dashboard']);
+//   }
+// }

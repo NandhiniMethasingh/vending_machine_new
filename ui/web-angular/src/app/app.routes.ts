@@ -71,13 +71,12 @@ import { VendingSuccessComponent } from './pages/vending-success/vending-success
 export const routes: Routes = [
 
   { path: '', redirectTo: 'dashboard', pathMatch: 'full' },
-<<<<<<< HEAD
   { path: 'loading', component: LoadingComponent },
   { path: 'payment', component: PaymentComponent },
   { path: 'payment-success', component: PaymentSuccessComponent },
   { path: 'vending-success', component: VendingSuccessComponent },
-=======
->>>>>>> 8be485c057dbb98937ab16607fc42ff4162ec8b6
+
+
 
   { path: 'loading', component: LoadingComponent },
   { path: 'payment-success', component: PaymentSuccessComponent },

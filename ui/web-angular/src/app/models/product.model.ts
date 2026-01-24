@@ -10,6 +10,7 @@ export interface Product {
   quantity?: number; 
   color?: string;
   itemAdded?: boolean;
+  uiQuantity: number;
 }
 
 
@@ -21,6 +22,7 @@ export interface SelectedItem {
   name: string;
   color?: string;
   image: string;
+  
 }
 
 export interface VendingDashboardDto {

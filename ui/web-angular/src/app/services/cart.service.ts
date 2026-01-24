@@ -354,16 +354,16 @@ export class CartService {
   updateQuantity(slotId: string, change: number) {
     const item = this.cartItems.find(x => x.slotId === slotId);
     if (!item || !this.sessionId) return;
-
+    console.log('Updating quantity for slotId:', slotId, 'Change:', change);
     item.quantity += change;
-
+console.log('New quantity:', item.quantity);
     if (item.quantity <= 0) {
       this.cartItems = this.cartItems.filter(x => x.slotId !== slotId);
     }
 
     this.items$.next(this.cartItems);
 
-    this.http.post(`${this.BASE_URL}/cart/items`, {
+    this.http.post(`${this.BASE_URL}/cart/items/update`, {
       sessionId: this.sessionId,
       items: [{
         itemId: item.product.productId,
@@ -395,6 +395,13 @@ export class CartService {
     });
   }
 
+  getCartTotals(cartId: number) {
+  return this.http.get<any>(
+    `${this.BASE_URL}/cart/${cartId}/totals`
+  );
+}
+
+
   /* ================= HELPERS ================= */
 
   getCartItems() {
@@ -414,3 +421,150 @@ export class CartService {
     );
   }
 }
+
+
+// import { Injectable } from '@angular/core';
+// import { HttpClient } from '@angular/common/http';
+// import { BehaviorSubject } from 'rxjs';
+// import { SelectedItem } from '../models/product.model';
+
+// @Injectable({ providedIn: 'root' })
+// export class CartService {
+
+//   private readonly BASE_URL = 'http://172.16.211.18:8080/api/v1';
+
+//   cartItems: SelectedItem[] = [];
+//   items$ = new BehaviorSubject<SelectedItem[]>([]);
+
+//   private sessionId: string | null = null;
+//   private cartId: number | null = null;
+//   private machineId!: number;
+
+//   constructor(private http: HttpClient) {
+//     this.sessionId = localStorage.getItem('CART_SESSION_ID');
+//   }
+
+//   /* ================= MACHINE ================= */
+//   setMachine(machineId: number) {
+//     this.machineId = machineId;
+//   }
+
+//   getMachine() {
+//     return this.machineId;
+//   }
+
+//   /* ================= SNAPSHOT ================= */
+//   getCartSnapshot() {
+//     if (!this.sessionId || !this.cartId) return null;
+//     return {
+//       sessionId: this.sessionId,
+//       cartId: this.cartId,
+//       machineId: this.machineId,
+//       items: this.cartItems
+//     };
+//   }
+
+//   /* ================= LOAD EXISTING CART ================= */
+//   loadExistingCart(machineId: number) {
+//     if (!this.sessionId) return;
+
+//     this.http.get<any>(`${this.BASE_URL}/cart`, {
+//       params: { sessionId: this.sessionId, vmMchId: machineId }
+//     }).subscribe(res => {
+//       if (res?.data?.cartId) {
+//         this.cartId = res.data.cartId;
+//       } else {
+//         localStorage.removeItem('CART_SESSION_ID');
+//         this.sessionId = null;
+//       }
+//     });
+//   }
+
+//   /* ================= CREATE CART ================= */
+//   private createCartIfNeeded(cb: () => void) {
+//     if (this.cartId) {
+//       cb();
+//       return;
+//     }
+
+//     this.http.post<any>(`${this.BASE_URL}/cart/create`, {
+//       machineId: this.machineId
+//     }).subscribe(res => {
+//       this.sessionId = res.data.sessionId;
+//       this.cartId = res.data.cartId;
+//       localStorage.setItem('CART_SESSION_ID', this.sessionId!);
+//       cb();
+//     });
+//   }
+
+//   /* ================= ADD TO CART ================= */
+//   addToCart(item: SelectedItem, machineId: number) {
+//     const qty = Number(item.quantity) || 1;
+
+//     const existing = this.cartItems.find(x => x.slotId === item.slotId);
+//     if (existing) {
+//       existing.quantity += qty;
+//     } else {
+//       this.cartItems.push({ ...item, quantity: qty });
+//     }
+
+//     this.items$.next([...this.cartItems]);
+
+//     this.createCartIfNeeded(() => {
+//       this.http.post(`${this.BASE_URL}/cart/items`, {
+//         sessionId: this.sessionId,
+//         items: [{
+//           itemId: Number(item.product.productId),
+//           quantity: qty
+//         }]
+//       }).subscribe();
+//     });
+//   }
+
+//   /* ================= UPDATE QTY (CART PAGE ONLY) ================= */
+//   updateQuantity(slotId: string, diff: number) {
+//     const item = this.cartItems.find(i => i.slotId === slotId);
+//     if (!item) return;
+
+//     item.quantity += diff;
+
+//     if (item.quantity <= 0) {
+//       this.cartItems = this.cartItems.filter(i => i.slotId !== slotId);
+//     }
+
+//     this.items$.next([...this.cartItems]);
+
+//     this.http.post(`${this.BASE_URL}/cart/items`, {
+//       sessionId: this.sessionId,
+//       items: [{
+//         itemId: Number(item.product.productId),
+//         quantity: item.quantity
+//       }]
+//     }).subscribe();
+//   }
+
+//   /* ================= TOTALS ================= */
+//   getCartTotals(cartId: number) {
+//     return this.http.get<any>(`${this.BASE_URL}/cart/${cartId}/totals`);
+//   }
+
+//   /* ================= HELPERS ================= */
+//   getCartItems() {
+//     return this.cartItems;
+//   }
+
+//   clear() {
+//     this.cartItems = [];
+//     this.items$.next([]);
+//     localStorage.removeItem('CART_SESSION_ID');
+//     this.sessionId = null;
+//     this.cartId = null;
+//   }
+
+//   //   getTotal() {
+//   //   return this.cartItems.reduce(
+//   //     (sum, i) => sum + Number(i.price) * Number(i.quantity || 0),
+//   //     0
+//   //   );
+//   // }
+// }

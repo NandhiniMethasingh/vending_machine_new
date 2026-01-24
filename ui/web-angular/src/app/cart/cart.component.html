@@ -3,7 +3,7 @@
 
   <!-- CONTINUE SHOPPING -->
   <div class="continue-container" (click)="goToDashboard()">
-    << 🛒 <b>Continue Shopping</b>
+    &lt;&lt; 🛒 <b>Continue Shopping</b>
   </div>
 
   <!-- ORDER SUMMARY CARD -->
@@ -24,7 +24,9 @@
       <!-- LEFT SIDE -->
       <div class="left-part">
         <div class="prod-name">{{ item.name }}</div>
-        <div class="unit-price">Unit Price: ₹{{ item.price }}</div>
+        <div class="unit-price">
+          Unit Price: ₹{{ item.price }}
+        </div>
       </div>
 
       <!-- QUANTITY -->
@@ -43,7 +45,7 @@
         <button (click)="increase(item.slotId)">+</button>
       </div>
 
-      <!-- PRICE -->
+      <!-- ITEM TOTAL -->
       <div class="price">
         ₹ {{ item.price * item.quantity }}
       </div>
@@ -51,16 +53,17 @@
     </div>
 
     <hr />
-    <!-- SUBTOTAL -->
+
+    <!-- SUB TOTAL -->
     <div class="row">
       <span>Sub Total</span>
       <span>₹ {{ subTotal }}</span>
     </div>
 
-    <!-- GST DETAILS -->
-    <div class="gst-box">
-        <span>GST @5%</span>  
-        <span>₹ {{ gstTotal }} </span>
+    <!-- GST -->
+    <div class="row">
+      <span>GST @{{ gstRate }}%</span>
+      <span>₹ {{ gstTotal }}</span>
     </div>
 
     <!-- TOTAL GST -->
@@ -71,7 +74,7 @@
 
     <hr />
 
-    <!-- TOTAL -->
+    <!-- GRAND TOTAL -->
     <div class="total-row">
       <b>TOTAL</b>
       <b>₹ {{ grandTotal }}</b>
@@ -79,49 +82,44 @@
 
   </div>
 
-  <!-- ADDITIONAL INFO -->
+  <!-- USER INFO -->
   <div class="extra-card" *ngIf="items.length > 0">
-    <h3 class="title"> USER INFO</h3>
+    <h3 class="title">USER INFO</h3>
 
-    <!-- CHECKBOX -->
     <div class="instruction-row">
       <label>
-        <input type="checkbox" [(ngModel)]="createUser">
+        <input type="checkbox" [(ngModel)]="createUser" />
         Create User
       </label>
     </div>
 
-    <!-- LINKS LINE -->
-
-    <!-- ⭐ EXPANDING FORM AREA ⭐ -->
+    <!-- OPTIONAL USER FORM -->
     <div *ngIf="createUser" class="form-area">
 
       <div>
         <label>Username</label>
-        <input type="text" placeholder="Enter username">
+        <input type="text" placeholder="Enter username" />
       </div>
 
       <div>
         <label>Phone Number</label>
-        <input type="text" placeholder="Enter phone number">
+        <input type="text" placeholder="Enter phone number" />
       </div>
 
       <div>
         <label>Email ID</label>
-        <input type="email" placeholder="Enter email">
+        <input type="email" placeholder="Enter email" />
       </div>
 
       <button class="create-btn" (click)="createAccount()">
         Create Account
       </button>
 
-      <!-- ⭐⭐ ADDED BELOW — Skip under button ⭐⭐ -->
-    <div class="skip-below" (click) = "skip()">
-      <span class="link" (click)="skip()">Skip</span> 
-    </div>
+      <div class="skip-below" (click)="skip()">
+        <span class="link">Skip</span>
+      </div>
 
     </div>
-
   </div>
 
   <!-- PAY BUTTON -->

@@ -27,11 +27,19 @@ public interface CodeListRepository extends JpaRepository<CodeList, Integer> {
             Integer clStatus
     );
     
+	/*
+	 * @Query(""" SELECT c.clValue FROM CodeList c WHERE c.clGroup =
+	 * 'GST_CALCULATION_TYPE' AND c.clStatus = 1 """) Integer
+	 * getActiveGstCalculationType();
+	 */
+    
+    
     @Query("""
             SELECT c.clValue
             FROM CodeList c
             WHERE c.clGroup = 'GST_CALCULATION_TYPE'
               AND c.clStatus = 1
+            ORDER BY c.clOrder
         """)
-        Integer getActiveGstCalculationType();
+        List<Integer> findGstCalculationTypes();
 }

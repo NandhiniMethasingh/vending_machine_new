@@ -11,21 +11,10 @@ import { CartService } from '../../services/cart.service';
 })
 export class PaymentSuccessComponent {
 
-<<<<<<< HEAD
-  constructor(private router: Router) {}
-
-  tapToVend() {
-
-    console.log("User tapped to vend");
-    this.router.navigate(['/loading']);
-     setTimeout(() => {
-      this.router.navigate(['/vending-success']);
-   }, 2000);
-=======
   constructor(private router: Router, private vendingService: VendingService,
     private http: HttpClient,
-    private cartService:CartService) {
->>>>>>> 8be485c057dbb98937ab16607fc42ff4162ec8b6
+    private cartService: CartService) {
+
   }
 
 tapToVend() {
@@ -43,8 +32,10 @@ tapToVend() {
   }));
 
 // const vendPayload = [
+//   { slot_id: 1, quantity: 1 },
+//   { slot_id: 2, quantity: 2 },
 //   { slot_id: 3, quantity: 3 },
-//   { slot_id: 4, quantity: 2 }
+//   { slot_id: 4, quantity: 4 }
 // ];
 
   
@@ -60,6 +51,4 @@ tapToVend() {
     });
 
     this.router.navigate(['/dashboard']);
-}
-
-}
+}}
