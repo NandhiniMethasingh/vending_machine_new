@@ -5,7 +5,7 @@ import { Observable } from 'rxjs';
 @Injectable({ providedIn: 'root' })
 export class OrderService {
 
-  private readonly BASE_URL = 'http://172.16.211.18:8080/api/v1';
+  private readonly BASE_URL = 'http://172.16.123.108:8080/api/v1';
 
   constructor(private http: HttpClient) {}
 

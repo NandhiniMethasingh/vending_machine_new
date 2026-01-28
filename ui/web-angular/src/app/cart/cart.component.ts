@@ -31,6 +31,11 @@ export class CartComponent {
 
   // ⭐ Added for checkbox
   createUser: boolean = false;
+  accountCreated = false;
+  username = '';
+  phone = '';
+  email = '';  
+  formSubmitted = false;
 
 
   constructor(
@@ -145,8 +150,34 @@ skip() {
 }
 
 createAccount() {
+  this.formSubmitted = true;
+
+  // Phone must be 10 digits
+  const phoneValid = /^[0-9]{10}$/.test(this.phone);
+
+  // Basic email validation
+  const emailValid = /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(this.email);
+
+  if (!this.username || !phoneValid || !emailValid) {
+    return; // Stop if invalid
+  }
+
   console.log("Account create clicked");
+
+  // Reset form
+  this.username = '';
+  this.phone = '';
+  this.email = '';
+  this.formSubmitted = false;
+
+  // Hide form
+  this.createUser = false;
+
+  // Show success message
+  this.accountCreated = true;
+  setTimeout(() => this.accountCreated = false, 3000);
 }
+
 
 
 // proceedToPay() {
@@ -225,9 +256,6 @@ proceedToPay() {
 }
 
 
-  // =========================
-  // 🔙 CONTINUE SHOPPING / DASHBOARD
-  // =========================
   goToDashboard() {
     this.router.navigate(['/dashboard']);
   }
