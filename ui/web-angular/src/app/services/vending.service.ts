@@ -75,7 +75,7 @@ export class VendingService {
 // vending.service.ts
 sendVendCommand(payload: { slot_id: number; quantity: number }[]) {
   return this.http.post(
-    'http://172.16.211.13:8080/api/v1/vend',
+    'http://localhost:8080/api/v1/vend',
     payload
   );
 }

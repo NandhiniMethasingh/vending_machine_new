@@ -174,9 +174,9 @@
   margin-top: 12px;
 }
 .cart-wrapper {
-  max-width: 900px; /* keeps box centered and not full width */
+  max-width: 1200px; /* keeps box centered and not full width */
   margin: 20px auto;    /* gaps on left & right & center align */
-  padding: 10px;        /* inner breathing space */
+  padding: 4px;        /* inner breathing space */
 }
 
 /* content column (desktop will look like mobile) */
@@ -264,34 +264,6 @@
 body {
   background: #111316;
   font-family: Roboto, Arial;
-}
-
-.pos-card {
-  width: 420px;
-  margin: auto;
-  margin-top: 20px;
-  background: #1C1F24;
-  padding: 16px 20px;
-  border-radius: 10px;
-  border: 1px solid #2C3138;
-  color: #E8EAED;
-}
-
-.pos-table {
-  width: 100%;
-  border-collapse: collapse;
-  font-size: 14px;
-}
-
-.pos-table th {
-  text-align: left;
-  padding-bottom: 6px;
-  color: #A1A7B2;
-  font-weight: 500;
-}
-
-.pos-table td {
-  padding: 6px 0;
 }
 
 .right {

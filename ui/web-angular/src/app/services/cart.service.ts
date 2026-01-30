@@ -352,25 +352,27 @@ export class CartService {
   /* ================= UPDATE QUANTITY ================= */
 
   updateQuantity(slotId: string, change: number) {
-    const item = this.cartItems.find(x => x.slotId === slotId);
-    if (!item || !this.sessionId) return;
-    console.log('Updating quantity for slotId:', slotId, 'Change:', change);
-    item.quantity += change;
-console.log('New quantity:', item.quantity);
-    if (item.quantity <= 0) {
-      this.cartItems = this.cartItems.filter(x => x.slotId !== slotId);
-    }
+  const item = this.cartItems.find(x => x.slotId === slotId);
+  if (!item || !this.sessionId) return;
 
-    this.items$.next(this.cartItems);
+  // update local UI first
+  item.quantity += change;
 
-    this.http.post(`${this.BASE_URL}/cart/items/update`, {
-      sessionId: this.sessionId,
-      items: [{
-        itemId: item.product.productId,
-        quantity: item.quantity
-      }]
-    }).subscribe();
+  if (item.quantity <= 0) {
+    this.cartItems = this.cartItems.filter(x => x.slotId !== slotId);
   }
+
+  this.items$.next([...this.cartItems]);
+
+  // 🔥 SEND DELTA ONLY
+  this.http.post(`${this.BASE_URL}/cart/items/update`, {
+    sessionId: this.sessionId,
+    items: [{
+      itemId: item.product.productId,
+      quantity: change   // ✅ THIS IS THE FIX
+    }]
+  }).subscribe();
+}
 
   updateCartStatus(machineId: number, cartId: number, status: number) {
     if (!this.sessionId) return;

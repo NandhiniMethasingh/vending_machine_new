@@ -31,6 +31,11 @@ export class CartComponent {
 
   // ⭐ Added for checkbox
   createUser: boolean = false;
+  accountCreated = false;
+  username = '';
+  phone = '';
+  email = '';  
+  formSubmitted = false;
   customerName: any;
   customerEmail: any;
   customerPhone: any;
@@ -148,26 +153,7 @@ skip() {
 }
 
 createAccount() {
-
-  const cart = this.cartService.getCartSnapshot();
-
-  const payload = {
-    name: this.customerName,   // bind from input
-    email: this.customerEmail,
-    phone: this.customerPhone,
-    sessionId: cart?.sessionId // backend already supports this
-  };
-
-  this.cartService.registerGuestCustomer(payload).subscribe({
-    next: (res) => {
-      console.log('✅ Customer saved successfully', res);
-      alert('Customer details saved');
-    },
-    error: (err) => {
-      console.error('❌ Customer save failed', err);
-      alert(err.error?.message || 'Registration failed');
-    }
-  });
+  console.log("Account create clicked");
 }
 
 
@@ -247,9 +233,6 @@ proceedToPay() {
 }
 
 
-  // =========================
-  // 🔙 CONTINUE SHOPPING / DASHBOARD
-  // =========================
   goToDashboard() {
     this.router.navigate(['/dashboard']);
   }

@@ -96,7 +96,9 @@
         Create User
       </label>
     </div>
-
+  <div *ngIf="accountCreated" class="success-msg">
+    ✅ created successfully!
+  </div>
     <!-- OPTIONAL USER FORM -->
     <div *ngIf="createUser" class="form-area">
 
