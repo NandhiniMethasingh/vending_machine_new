@@ -6,8 +6,8 @@ import { ApiResponse, VendingDashboardResponse, VendingDashboardItem } from '../
 
 @Injectable({ providedIn: 'root' })
 export class VendingService {
-  private readonly baseUrl = 'http://172.16.211.18:8080/api/v1';
-  private readonly baseUrl1 = 'http://172.16.109.147:8080/dispense';
+  private readonly baseUrl = 'http://localhost:8080/api/v1';
+  private readonly baseUrl1 = 'http://localhost:8080/dispense';
 
   constructor(private http: HttpClient) {}
 
@@ -75,7 +75,7 @@ export class VendingService {
 // vending.service.ts
 sendVendCommand(payload: { slot_id: number; quantity: number }[]) {
   return this.http.post(
-    'http://172.16.211.18:8080/api/v1/vend',
+    'http://172.16.211.13:8080/api/v1/vend',
     payload
   );
 }

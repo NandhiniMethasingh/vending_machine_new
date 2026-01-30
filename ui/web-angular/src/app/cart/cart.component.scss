@@ -381,3 +381,59 @@ body {
   color: #0066ff;
   cursor: pointer;
 }
+.invalid {
+  border: 1.5px solid #e53935 !important;
+  background: #fff5f5;
+}
+
+.error {
+  color: #e53935;
+  font-size: 13px;
+  margin-top: 4px;
+}
+
+.success-msg {
+  color: #1e7e34;
+  font-weight: 600;
+}
+/* 📱 MOBILE — Make Order Summary wider */
+@media (max-width: 600px) {
+
+  .order-card {
+    width: 84vw;              /* Take full screen width */
+    border-radius: 10px;          /* Optional: edge-to-edge look */
+  }
+
+  .cart-row {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0px;
+  }
+  .left-part {
+    flex: 1;
+    min-width: 0;
+  }
+  .cart-wrapper {
+    padding-left: 8px;
+    padding-right: 8px;
+  }
+  .qty-box {
+    display: flex;
+    align-items: center;
+    gap: 4px;
+  }
+  .price {
+    min-width: 60px;   // ensures ₹140 fits
+    text-align: right;
+    font-weight: 600;
+    white-space: nowrap; // 🚀 prevents line break
+  }
+  .unit-price {
+    font-size: 13px;   // slightly smaller to save space
+  }
+  .prod-name {
+    font-size: 14px;
+    font-weight: 600;
+  }
+}

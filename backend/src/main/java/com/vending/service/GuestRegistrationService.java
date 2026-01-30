@@ -12,6 +12,9 @@ import com.vending.repository.CustomerMtrRepository;
 import com.vending.repository.PersonMtrRepository;
 import com.vending.repository.CartRepository;
 import com.vending.security.JwtTokenProvider;
+
+import jakarta.validation.Valid;
+
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -23,7 +26,7 @@ import java.time.LocalDateTime;
 import java.util.List;
 import java.util.UUID;
 
-@Service
+/*@Service
 @Transactional
 public class GuestRegistrationService {
     
@@ -66,7 +69,16 @@ public class GuestRegistrationService {
                 logger.warn("User already exists with phone: {}", request.getPhone());
                 return createErrorResponse("User already exists with this phone number");
             }
-            
+            // Check duplicate customer by email
+           if (customerMtrRepository.findByCusEmailId(request.getEmail()).isPresent()) {
+               return createErrorResponse("Customer already exists with this email");
+            }
+
+// Check duplicate customer by phone
+            if (customerMtrRepository.findByCusPhone(request.getPhone()).isPresent()) {
+                return createErrorResponse("Customer already exists with this phone");
+            }
+
             // Create Person record first
             PersonMtr person = new PersonMtr();
             person.setPersonType(6); // Customer type (cl_id = 6)
@@ -80,6 +92,11 @@ public class GuestRegistrationService {
             
             person = personMtrRepository.save(person);
             logger.info("Created person record with ID: {}", person.getPersonId());
+
+            
+
+
+
             
             // Create Customer record
             CustomerMtr customer = new CustomerMtr();
@@ -91,6 +108,8 @@ public class GuestRegistrationService {
             customer.setCusStatus(1); // Active status (cl_id = 1)
             customer.setCusCreatedAt(LocalDateTime.now());
             customer.setCusTimestamp(LocalDateTime.now());
+            customer.setCusUpdatedOn(LocalDateTime.now());
+
             
             customer = customerMtrRepository.save(customer);
             logger.info("Created customer record with ID: {}", customer.getCusId());
@@ -154,4 +173,170 @@ public class GuestRegistrationService {
         response.setJwtToken(null); // Explicitly set to null for error responses
         return response;
     }
+
+    public void saveGuestCustomer(GuestRegistrationRequest request) {
+        logger.info(
+    "Request body: name={}, email={}, phone={}, sessionId={}",
+    request.getName(),
+    request.getEmail(),
+    request.getPhone(),
+    request.getSessionId()
+    );
+
+
+    // Optional: duplicate check
+    if (customerMtrRepository.findByCusEmailId(request.getEmail()).isPresent()) {
+        throw new IllegalArgumentException("Customer already exists with this email");
+    }
+
+    if (customerMtrRepository.findByCusPhone(request.getPhone()).isPresent()) {
+        throw new IllegalArgumentException("Customer already exists with this phone");
+    }
+
+    // Create Person
+    PersonMtr person = new PersonMtr();
+    person.setPersonType(6);
+    person.setPersonFname(request.getName());
+    person.setPersonUid(UUID.randomUUID().toString());
+    person.setPersonStatus(1);
+    person.setPersonLocation(1);
+    person.setPersonCreatedAt(LocalDateTime.now());
+    person.setPersonTimestamp(LocalDateTime.now());
+
+    person = personMtrRepository.save(person);
+
+    // Create Customer
+    CustomerMtr customer = new CustomerMtr();
+    customer.setCusId("CUS" + System.currentTimeMillis());
+    customer.setCusName(request.getName());
+    customer.setCusPersonId(person.getPersonId());
+    customer.setCusEmailId(request.getEmail());
+    customer.setCusPhone(request.getPhone());
+    customer.setCusStatus(1);
+    customer.setCusCreatedAt(LocalDateTime.now());
+    customer.setCusUpdatedOn(LocalDateTime.now());
+    customer.setCusTimestamp(LocalDateTime.now());
+
+    customerMtrRepository.save(customer);
+ }
 }
+*/
+
+@Service
+@Transactional
+public class GuestRegistrationService {
+
+    private static final Logger logger =
+            LoggerFactory.getLogger(GuestRegistrationService.class);
+
+    private final CustomerMtrRepository customerMtrRepository;
+    private final PersonMtrRepository personMtrRepository;
+    private final CartRepository cartRepository;
+    private final PasswordEncoder passwordEncoder;
+
+
+@Autowired
+public GuestRegistrationService(
+        CustomerMtrRepository customerMtrRepository,
+        PersonMtrRepository personMtrRepository,
+        CartRepository cartRepository,
+        PasswordEncoder passwordEncoder) {
+
+    this.customerMtrRepository = customerMtrRepository;
+    this.personMtrRepository = personMtrRepository;
+    this.cartRepository = cartRepository;
+    this.passwordEncoder = passwordEncoder;
+}
+
+
+    /**
+     * Save guest customer details only
+     * NO user
+     * NO JWT
+     */
+    public void saveGuestCustomer(GuestRegistrationRequest request) {
+
+        logger.info(
+            "Saving guest customer: name={}, email={}, phone={}, password={}, sessionId={}",
+            request.getName(),
+            request.getEmail(),
+            request.getPhone(),
+            request.getPassword(),
+            request.getSessionId()
+        );
+
+        // =========================
+        // 1️⃣ DUPLICATE VALIDATION
+        // =========================
+        if (customerMtrRepository.findByCusEmailId(request.getEmail()).isPresent()) {
+            throw new IllegalArgumentException(
+                "Customer already exists with this email"
+            );
+        }
+
+        if (customerMtrRepository.findByCusPhone(request.getPhone()).isPresent()) {
+            throw new IllegalArgumentException(
+                "Customer already exists with this phone"
+            );
+        }
+
+        // =========================
+        // 2️⃣ CREATE PERSON
+        // =========================
+        PersonMtr person = new PersonMtr();
+        person.setPersonType(6); // customer
+        person.setPersonFname(request.getName());
+        person.setPersonUid(UUID.randomUUID().toString());
+        person.setPersonStatus(1);
+        person.setPersonLocation(1);
+        person.setPersonCreatedAt(LocalDateTime.now());
+        person.setPersonTimestamp(LocalDateTime.now());
+
+        person = personMtrRepository.save(person);
+
+        // =========================
+        // 3️⃣ CREATE CUSTOMER
+        // =========================
+        CustomerMtr customer = new CustomerMtr();
+        customer.setCusId("CUS" + System.currentTimeMillis());
+        customer.setCusName(request.getName());
+        customer.setCusPersonId(person.getPersonId());
+        customer.setCusEmailId(request.getEmail());
+        customer.setCusPhone(request.getPhone());
+        // 🔐 Store encrypted password
+        customer.setCusPassword(
+          passwordEncoder.encode(request.getPassword())
+        );
+
+        customer.setCusStatus(1);
+        customer.setCusCreatedAt(LocalDateTime.now());
+        customer.setCusUpdatedOn(LocalDateTime.now());
+        customer.setCusTimestamp(LocalDateTime.now());
+
+        customerMtrRepository.save(customer);
+
+        // =========================
+        // 4️⃣ OPTIONAL: LINK CART
+        // =========================
+        if (request.getSessionId() != null && !request.getSessionId().isBlank()) {
+
+            cartRepository.findBySessionId(request.getSessionId())
+                .stream()
+                .findFirst()
+                .ifPresent(cart -> {
+                    cart.setCreatedAt(LocalDateTime.now());
+                    cartRepository.save(cart);
+
+                    logger.info(
+                        "Linked cart {} with guest customer {}",
+                        cart.getCrtId(),
+                        customer.getCusId()
+                    );
+                });
+        }
+
+        logger.info("Guest customer saved successfully");
+    }
+}
+
+

@@ -196,7 +196,7 @@ import { SelectedItem } from '../models/product.model';
 export class CartService {
 
   // 🔑 Backend base URL
-  private readonly BASE_URL = 'http://172.16.211.18:8080/api/v1';
+  private readonly BASE_URL = 'http://localhost:8080/api/v1';
 
   cartItems: SelectedItem[] = [];
   items$ = new BehaviorSubject<SelectedItem[]>([]);
@@ -420,7 +420,21 @@ console.log('New quantity:', item.quantity);
       0
     );
   }
+  /* ================= GUEST REGISTRATION ================= */
+
+  registerGuestCustomer(payload: {
+    name: string;
+    email: string;
+    phone: string;
+    sessionId?: string | null;
+  }) {
+    return this.http.post<any>(
+      `${this.BASE_URL}/guest/customer`,
+      payload
+    );
+  }
 }
+
 
 
 // import { Injectable } from '@angular/core';

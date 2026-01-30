@@ -21,7 +21,10 @@ public class Cart {
     
     @Column(name = "crt_user_id")
     private Integer userId;
-    
+
+    @Column(name = "crt_cus_person_id")
+    private Integer cusPersonId;
+
     @Column(name = "crt_total_pieces")
     private Integer totalPieces = 0;
     
@@ -76,6 +79,15 @@ public class Cart {
     public void setUserId(Integer userId) {
         this.userId = userId;
     }
+
+    public Integer getCusPersonId() {
+        return cusPersonId;
+    }
+
+    public void setCusPersonId(Integer cusPersonId) {
+    this.cusPersonId = cusPersonId;
+    }
+
 
     public Integer getTotalPieces() {
         return totalPieces;
@@ -136,4 +148,6 @@ public class Cart {
         updatedOn = LocalDateTime.now();
         timestamp = LocalDateTime.now();
     }
+
+   
 }

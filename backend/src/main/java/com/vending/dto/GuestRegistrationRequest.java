@@ -18,6 +18,11 @@ public class GuestRegistrationRequest {
     // Temporarily remove phone validation for testing
     @NotBlank(message = "Phone number is required")
     private String phone;
+
+    @NotBlank(message = "Password is required")
+    @Size(min = 6, message = "Password must be at least 6 characters")
+    private String password;
+
     
     @NotBlank(message = "Session ID is required")
     private String sessionId;
@@ -36,6 +41,15 @@ public class GuestRegistrationRequest {
     
     public String getPhone() { return phone; }
     public void setPhone(String phone) { this.phone = phone; }
+
+    public String getPassword() {
+    return password;
+    }
+
+    public void setPassword(String password) {
+      this.password = password;
+    }
+
     
     public String getSessionId() { return sessionId; }
     public void setSessionId(String sessionId) { this.sessionId = sessionId; }
