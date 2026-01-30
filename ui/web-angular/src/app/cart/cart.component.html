@@ -92,23 +92,49 @@
         Create User
       </label>
     </div>
-
+  <div *ngIf="accountCreated" class="success-msg">
+    ✅ created successfully!
+  </div>
     <!-- OPTIONAL USER FORM -->
     <div *ngIf="createUser" class="form-area">
 
       <div>
         <label>Username</label>
-        <input type="text" placeholder="Enter username" />
+        <input
+        type="text"
+        placeholder="Enter username"
+        [(ngModel)]="username"
+        [class.invalid]="formSubmitted && !username"
+        />
+        <div class="error" *ngIf="formSubmitted && !username">
+          Invalid details
+        </div>   
       </div>
 
       <div>
         <label>Phone Number</label>
-        <input type="text" placeholder="Enter phone number" />
+        <input
+          type="text"
+          placeholder="Enter phone number"
+          [(ngModel)]="phone"
+          [class.invalid]="formSubmitted && !phone"
+        />
+        <div class="error" *ngIf="formSubmitted && !phone">
+          Invalid details
+        </div>
       </div>
 
       <div>
         <label>Email ID</label>
-        <input type="email" placeholder="Enter email" />
+        <input
+          type="email"
+          placeholder="Enter email"
+          [(ngModel)]="email"
+          [class.invalid]="formSubmitted && !email"
+        />
+        <div class="error" *ngIf="formSubmitted && !email">
+          Invalid details
+        </div>
       </div>
 
       <button class="create-btn" (click)="createAccount()">
