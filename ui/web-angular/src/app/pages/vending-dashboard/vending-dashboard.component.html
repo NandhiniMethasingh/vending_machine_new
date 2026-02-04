@@ -97,34 +97,20 @@
 
 <div class="page">
 
-  <div class="dashboard-sidebar" [class.open]="sidebarOpen">
-    <ul class="menu">
-      <li class="menu-item" routerLink="/products" (click)="toggleSidebar()">
-        Products
-      </li>
-      <li class="menu-item" routerLink="/settings" (click)="toggleSidebar()">
-        Settings
-      </li>
-    </ul>
-  </div>
-
-  <div class="overlay" *ngIf="sidebarOpen" (click)="toggleSidebar()"></div>
-
   <header class="topbar">
     <div class="topbar-left">
       <div class="user-info">
         <p class="user-greet">
-          {{ userName ? (userName + ', Hi!') : 'Guest User, Hi!' }}
+          {{ userName ? (userName + ', Hi!') : 'Guest, Hi!' }}
         </p>
-        <p class="user-subtitle">Welcome to Vending Console</p>
       </div>
     </div>
-
-    <div class="topbar-right">
-      <button class="menu-toggle-btn" (click)="toggleSidebar()" aria-label="Toggle menu">
-        <i class="pi" [ngClass]="sidebarOpen ? 'pi-arrow-left' : 'pi-bars'"></i>
-      </button>
+    <div class="header-right">
+      <a class="auth-link" (click)="goLogin()">Login</a>
+      <span class="divider"> / </span>
+      <a class="auth-link" (click)="goToSignup()">Signup</a>   
     </div>
+
   </header>
 
   <main class="content">

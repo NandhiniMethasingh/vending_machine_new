@@ -1,0 +1,57 @@
+<div class="login-wrapper">
+  <div class="login-card">
+
+    <h2 class="title">Login</h2>
+
+    <div class="field">
+      <label>Email</label>
+      <input
+        type="text"
+        pInputText
+        [(ngModel)]="email"
+        placeholder="Enter email"
+        [ngClass]="{'ng-invalid ng-dirty': formSubmitted && !isValidGmail(email)}"
+      />
+
+      <small class="p-error" *ngIf="formSubmitted && !email">
+        Email is required
+      </small>
+      <small class="p-error" *ngIf="formSubmitted && email && !isValidGmail(email)">
+        Email must be a valid @gmail.com address
+      </small>
+    </div>
+
+    <div class="field">
+      <label>Password</label>
+
+      <div class="password-wrapper">
+        <input
+          [type]="showPassword ? 'text' : 'password'"
+          pInputText
+          [(ngModel)]="password"
+          placeholder="Enter password"
+          [ngClass]="{'ng-invalid ng-dirty': formSubmitted && !isValidPassword(password)}"
+        />
+        <i
+          class="pi"
+          (click)="togglePassword()"
+        ></i>
+      </div>
+
+      <small class="p-error" *ngIf="formSubmitted && !password">
+        Password is required
+      </small>
+      <small class="p-error" *ngIf="formSubmitted && password && !isValidPassword(password)">
+        Must include 1 uppercase, 1 lowercase & 1 special character (@#$%^&*)
+      </small>
+    </div>
+
+    <button pButton class="login-btn" (click)="login()">Login</button>
+
+    <div class="signup-link">
+      Don't have an account?
+      <span class="signup-link" (click)="goToSignup()">Signup</span>
+    </div>
+
+  </div>
+</div>

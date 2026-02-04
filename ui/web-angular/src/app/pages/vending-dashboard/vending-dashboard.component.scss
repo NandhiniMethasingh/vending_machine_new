@@ -20,28 +20,24 @@
   transition: left 0.3s ease;
   z-index: 1000;
 }
-.dashboard-sidebar.open {
-  left: 0;
+.header-right {
+  margin-left: auto;
+  display: flex;
+  align-items: center;
 }
-.dashboard-sidebar .menu {
-  list-style: none;
-  padding: 0;
-  margin: 0;
-  padding-top: 4rem;
-}
-.dashboard-sidebar .menu-item {
-  padding: 1rem 1.5rem;
-  cursor: pointer;
-  transition: background 0.2s ease;
-  color: var(--text-main);
+
+.auth-link {
+  color: #ffffff;   /* change to white if needed */
+  text-decoration: underline;
   font-weight: 500;
-  border-bottom: 1px solid var(--border-soft);
+  cursor: pointer;
 }
-.dashboard-sidebar .menu-item:hover {
-  background: var(--bg);
-}
-.dashboard-sidebar .menu-item:last-child {
-  border-bottom: none;
+
+
+
+.divider {
+  margin: 0 6px;
+  color:#ffffff;   /* keeps same color as text */
 }
 /* OVERLAY */
 .overlay {
@@ -53,39 +49,7 @@
   background: rgba(0, 0, 0, 0.5);
   z-index: 999;
 }
-/* MENU TOGGLE BUTTON */
-.menu-toggle-btn {
-  width: 36px;
-  height: 36px;
-  border: none;
-  background: var(--card-bg);
-  border-radius: 16px;
-  cursor: pointer;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.1);
-  transition: all 0.3s ease;
-  border: 2px solid var(--border-soft);
-  flex-shrink: 0;
-}
-.menu-toggle-btn:hover {
-  background: var(--bg);
-  transform: translateY(-2px);
-  box-shadow: 0 6px 20px rgba(0, 0, 0, 0.15);
-  border-color: var(--primary);
-}
-.menu-toggle-btn:active {
-  transform: translateY(0);
-}
-.menu-toggle-btn i {
-  font-size: 1.5rem;
-  color: var(--text-main);
-  transition: color 0.2s ease;
-}
-.menu-toggle-btn:hover i {
-  color: var(--primary);
-}
+
 /* TOPBAR */
 .topbar {
   display: flex;

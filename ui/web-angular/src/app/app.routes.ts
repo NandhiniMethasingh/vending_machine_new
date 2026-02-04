@@ -14,6 +14,7 @@ import { LoadingComponent } from './shared/loading/loading.component';
 import { PaymentSuccessComponent } from './pages/payment-success/payment-success.component';
 import { PaymentComponent } from './pages/payment/payment.component';
 import { VendingSuccessComponent } from './pages/vending-success/vending-success.component';
+import { LoginPageComponent } from './login-page/login-page.component';
 
 // export const routes: Routes = [
   
@@ -76,8 +77,8 @@ export const routes: Routes = [
   { path: 'payment-success', component: PaymentSuccessComponent },
   { path: 'vending-success', component: VendingSuccessComponent },
 
-
-
+  { path: 'login', component: LoginPageComponent },
+  { path: 'create-account', component: CreateAccountComponent },
   { path: 'loading', component: LoadingComponent },
   { path: 'payment-success', component: PaymentSuccessComponent },
 

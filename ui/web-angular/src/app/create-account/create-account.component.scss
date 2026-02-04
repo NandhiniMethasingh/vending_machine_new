@@ -1,125 +1,209 @@
-.profile-page {
+.create-container {
   display: flex;
   justify-content: center;
-  padding: 24px;
+  min-height: 100vh;
+  align-items: center;
+  padding-top: 30px;
 }
-
-.card {
-  width: 100%;
-  max-width: 380px;
-}
-
-.auth-title {
+.page-title {
   text-align: center;
-  margin-bottom: 24px;
-}
-
-.auth-label {
-  display: block;
-  margin-bottom: 4px;
-  font-size: 14px;
-}
-
-.auth-input {
-  width: 100%;
-  padding: 10px;
-  margin-bottom: 16px;
-}
-
-.auth-btn {
-  width: 100%;
-  padding: 12px;
-  border-radius: 24px;
-  background: #facc15;
-  border: none;
-  font-weight: 600;
-}
-.skip-link {
-  text-align: center;
-  margin-top: 10px;
-  color: #0b66ff;
-  text-decoration: underline;
-  cursor: pointer;
-  font-weight: 500;
-}
-.auth-btn {
-  width: 90%;
-  max-width: 260px;
-  height: 42px;
-
-  display: block;
-  margin: 15px auto 5px auto;
-
-  background: #facc15;
-  border-radius: 12px;
-
-  border: none;
-  font-weight: 600;
-  font-size: 14px;
-
-  text-align: center;
-
-  box-shadow: 0 2px 6px rgba(0,0,0,0.12);
-
-  transition: transform .15s ease, box-shadow .15s ease;
-}
-
-.auth-btn:hover {
-  transform: translateY(-1px);
-  box-shadow: 0 4px 10px rgba(0,0,0,0.18);
-}
-
-.auth-btn:active {
-  transform: scale(.98);
-}
-.create-container {
-  position: relative;
-}
-
-/* Close icon */
-.close-btn {
-  position: absolute;
-  top: 10px;
-  right: 10px;
-  background: transparent;
-  border: none;
-  font-size: 20px;
-  cursor: pointer;
-}
-
-/* Title spacing */
-.title {
-  text-align: center;
-  margin-top: 30px;
-  margin-bottom: 10px;
+  font-size: 24px;
   font-weight: 700;
+  margin-top: 4px;
+
+}
+.profile-page {
+  width: 100%;
+  max-width: 520px;
+  background: #ffffff;
+  border-radius: 18px;
+  box-shadow: 0 20px 45px rgba(0, 0, 0, 0.08);
+  padding: 30px 26px 28px;
 }
 
-@media (max-width: 600px) {
-  .form-input {
-    padding: 4px 8px;
-  }
+.form-area > div {
+  margin-bottom: 20px;
 }
-@media (max-width: 400px) {
-  .card {
-    padding: 0 16px;
-  }
+.form-area input[type="text"],
+.form-area input[type="email"] {
+  height: 44px;
+  padding: 12px 14px;
+  border-radius: 6px;
+  border: 1px solid #ccc ;
+  font-size: 14px;
+  box-sizing: border-box;
 }
+
+/* Keep same focus feel */
+.form-area input:focus {
+  outline: none;
+  border-color: #999;
+}
+/* Keep same focus feel */
+.form-area input:focus {
+  outline: none;
+  border-color: #999;
+}
+label {
+  display: block;
+  font-weight: 600;
+  margin-bottom: 6px;
+}
+
+input {
+  width: 100%;
+  padding: 10px 20px;
+  border-radius: 4px;
+  border: 1px solid #ccc;
+  font-size: 14px;
+}
+
+input.invalid {
+  border: 1.5px solid red !important;
+}
+
+.error {
+  color: red;
+  font-size: 12px;
+  margin-top: 4px;
+}
+
 .create-btn {
   width: 100%;
-  padding: 16px 0;
-  background: #f2c200;
+  background-color: #f2c200;
   border: none;
-  border-radius: 30px;
-  font-size: 15px;
+  padding: 12px;
+  border-radius: 25px;
   font-weight: 600;
   cursor: pointer;
   margin-top: 10px;
 }
 
 .create-btn:hover {
-  opacity: .9;
+  opacity: 0.9;
 }
-.create-btn:active {
-  transform: scale(.98);
+
+.skip-below {
+  text-align: right;
+  margin-top: 14px;
 }
+
+.skip-below .link {
+  color: #1976d2;
+  cursor: pointer;
+  text-decoration: underline;
+}
+
+/* ✨ MOBILE FIX */
+@media (max-width: 600px) {
+  .create-container {
+    padding: 30px 16px; /* equal space left & right */
+  }
+
+  .profile-page {
+    max-width: 100%;
+  }
+
+   input {
+    font-size: 16px; /* better tap usability */
+  }
+
+  .create-btn {
+    font-size: 16px;
+  }
+  
+}
+/* 📱 MOBILE ONLY FIX */
+@media (max-width: 600px) {
+
+  /* Prevent page horizontal scroll */
+  body, html {
+    overflow-x: hidden;
+  }
+
+  .form-area {
+    width: 100%;
+    max-width: 100%;
+    padding: 18px 16px 22px;
+    box-sizing: border-box;
+  }
+
+  /* ⭐ MAIN FIX — keep inputs inside card */
+  .form-area input {
+    width: 100%;
+    max-width: 100%;
+    box-sizing: border-box;
+    display: block;
+  }
+
+  .create-btn {
+    width: 100%;
+    max-width: 100%;
+    box-sizing: border-box;
+  }
+
+}
+
+.password-input-wrapper {
+  position: relative;
+  width: 100%;
+}
+
+.password-input-wrapper input {
+  width: 100%;
+  padding: 12px 36px 12px 14px; /* space for icon */
+  box-sizing: border-box;
+}
+
+.toggle-password {
+  position: absolute;
+  right: 14px;          /* THIS makes it stay inside */
+  top: 50%;
+  transform: translateY(-50%);
+  cursor: pointer;
+  color: #666;
+  font-size: 18px;
+}
+/* 📱 MOBILE ONLY */
+@media (max-width: 600px) {
+
+  /* Reset any uneven sizing */
+  input {
+    height: 44px;
+    padding: 10px 14x;
+    box-sizing: border-box;
+  }
+
+  /* Password input needs extra right space for eye icon */
+  .password-input-wrapper input {
+    padding-right: 38px; /* space for eye icon */
+  }
+
+  /* Ensure wrapper doesn't stretch it */
+  .password-input-wrapper {
+    width: 100%;
+  }
+}
+.phone-input-wrapper {
+  position: relative;
+  width: 100%;
+}
+
+.phone-input-wrapper input {
+  width: 100%;
+  padding: 12px 14px 12px 58px; /* space on left for +91 */
+  box-sizing: border-box;
+}
+
+.country-code {
+  position: absolute;
+  left: 14px;
+  top: 50%;
+  transform: translateY(-50%);
+  color: #444;
+  font-weight: 600;
+  font-size: 14px;
+  pointer-events: none; /* prevents clicking on it */
+}
+
+

@@ -1,0 +1,107 @@
+.login-wrapper {
+  min-height: 100vh;
+  background: var(--surface-ground);
+  display: flex;
+  justify-content: center;
+  align-items: center;
+}
+
+.login-card {
+  background: var(--surface-card);
+  padding: 2.5rem;
+  border-radius: 12px;
+  width: 100%;
+  max-width: 420px;
+  box-shadow: 0 8px 30px rgba(0, 0, 0, 0.08);
+}
+
+.title {
+  text-align: center;
+  margin-bottom: 2rem;
+  font-weight: 600;
+  color: var(--text-color);
+}
+
+.field {
+  margin-bottom: 1.5rem;
+}
+
+label {
+  display: block;
+  margin-bottom: 6px;
+  font-weight: 500;
+  color: var(--text-color);
+}
+
+input {
+  width: 100%;
+  padding: 10px 12px;
+  border-radius: 6px;
+}
+
+.password-wrapper {
+  position: relative;
+}
+
+.password-wrapper i {
+  position: absolute;
+  right: 12px;
+  top: 50%;
+  transform: translateY(-50%);
+  cursor: pointer;
+  color: var(--text-color-secondary);
+}
+
+.login-btn {
+  width: 100%;
+  background-color: #f2c200 !important;
+  border: none !important;
+  font-weight: 600;
+  margin-top: 10px;
+}
+
+.signup-link {
+  margin-top: 1.5rem;
+  text-align: center;
+  color: var(--text-color-secondary);
+}
+
+.signup-link a {
+  margin-left: 6px;
+  color: var(--primary-color);
+  font-weight: 600;
+  cursor: pointer;
+  text-decoration: none;
+}
+@media (max-width: 600px) {
+
+  /* Make page use full height */
+  :host {
+    display: flex;
+    justify-content: center;   /* horizontal center */
+    align-items: center;       /* vertical center */
+    min-height: 100vh;
+    padding: 16px;
+    box-sizing: border-box;
+  }
+
+  /* Keep card nicely sized */
+  .login-container, 
+  .login-card, 
+  .login-box {
+    width: 100%;
+    max-width: 420px;
+    margin: 0 auto;
+  }
+}
+
+.invalid-input {
+  border: 1.5px solid red !important;
+}
+
+.error {
+  color: red;
+  font-size: 12px;
+  margin-top: 4px;
+}
+

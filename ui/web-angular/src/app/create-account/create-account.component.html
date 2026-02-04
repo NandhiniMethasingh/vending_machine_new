@@ -1,29 +1,89 @@
-<div class="create-container">
+<div class="create-container"> 
+  
+  <div class="profile-page">
+<!-- OPTIONAL USER FORM -->
+    <div *ngIf="createUser" class="form-area">
+          <h2 class="page-title">Signup</h2>
+      <div>
+        <label>Name</label>
+        <input
+          type="text"
+          placeholder="Enter Name"
+          [(ngModel)]="customerName"
+          [class.invalid]="formSubmitted && !customerName"
+        />
+        <div class="error" *ngIf="formSubmitted && !customerName">
+          Name required
+        </div>
+      </div>
 
-  <!-- CLOSE BUTTON -->
-  <button class="close-btn" (click)="onClose()">✖</button>
+      <div>
+        <label>Phone Number</label>
+       <div class="phone-input-wrapper">
+          <span class="country-code">+91</span>
+          <input
+            type="tel"
+            placeholder="Enter phone number"
+            [(ngModel)]="customerPhone"
+            [class.invalid]="formSubmitted && (!customerPhone || !/^[0-9]{10}$/.test(customerPhone))"
+          />
+          <div class="error" *ngIf="formSubmitted && !customerPhone">
+            Phone number required
+          </div>
+          <div class="error" *ngIf="formSubmitted && customerPhone && !/^[0-9]{10}$/.test(customerPhone)">
+            Must be 10 digits
+          </div>
+        </div>
+      </div>
 
-<div class="profile-page">
+      <div>
+        <label>Email ID</label>
+        <input
+          type="email"
+          placeholder="Enter email"
+          [(ngModel)]="customerEmail"
+          [class.invalid]="formSubmitted && (!customerEmail || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(customerEmail))"
+        />
+        <div class="error" *ngIf="formSubmitted && !customerEmail">
+          Email is required
+        </div>
+        <div
+          class="error"
+          *ngIf="formSubmitted && customerEmail && !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(customerEmail)">
+          Invalid email format
+        </div>
+      </div>
 
-  <div class="card">
+      <div>
+        <label>Password</label>
 
-    <h1 class="auth-title">Create Account</h1>
+        <div class="password-input-wrapper">
+        <input
+          [type]="showPassword ? 'text' : 'password'"
+          placeholder="Enter password"
+          [(ngModel)]="customerPassword"
+          [class.invalid]="formSubmitted && !isValidPassword(customerPassword)"
+        />
+        </div>
+        <div class="error" *ngIf="formSubmitted && !isValidPassword(customerPassword)">
+          Password must be at least include 1 uppercase, 1 lowercase, and 1 special character (@#$%^&*).
+        </div>
+        <div class="error" *ngIf="formSubmitted && !customerPassword">
+          Password required
+        </div>
+      </div>
 
-    <label class="auth-label">Username</label>
-    <input type="text" class="auth-input" [(ngModel)]="username" />
 
-    <label class="auth-label">Mobile Number</label>
-    <input type="text" class="auth-input" [(ngModel)]="mobile" />
 
-    <label class="auth-label">Email ID</label>
-    <input type="email" class="auth-input" [(ngModel)]="email" />
+      <button class="create-btn" (click)="createAccount()">
+        Create Account
+      </button>
 
-    <!-- CREATE BUTTON -->
-    <button class="auth-btn" (click)="createAccount()">
-      Create Account
-    </button>
+      <div class="skip-below" (click)="skip()">
+        <span class="link">Skip</span>
+      </div>
 
+    </div>
+  </div>
   </div>
 
-</div>
-</div>

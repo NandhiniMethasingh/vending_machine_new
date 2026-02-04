@@ -35,7 +35,6 @@ import { InputText } from 'primeng/inputtext';
 })
 export class VendingDashboardComponent implements OnInit, OnDestroy {
 
-  sidebarOpen = false;
   userName: string | null = null;
   totalAmount = 0;
   loading = true;
@@ -222,9 +221,7 @@ addToCart(item: any) {
     item.itemAdded = false;
   }, 2000);
 }
-  toggleSidebar() {
-    this.sidebarOpen = !this.sidebarOpen;
-  }
+
 
   goToCart() {
     this.router.navigate(['/cart']);
@@ -254,6 +251,12 @@ addToCart(item: any) {
 
   trackByProductId(index: number, product: any): string {
     return product.productId;
+  }
+  goToSignup() {
+  this.router.navigate(['/create-account']);
+}
+  goLogin() {
+    this.router.navigate(['/login']);
   }
 
 }
