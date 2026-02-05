@@ -260,7 +260,7 @@ body {
     white-space: nowrap; // 🚀 prevents line break
   }
   .unit-price {
-    font-size: 12px;   // slightly smaller to save space
+    font-size: 11px;   // slightly smaller to save space
   }
   .prod-name {
     font-size: 14px;
@@ -281,4 +281,42 @@ body {
   background: #ffecec;
   border-color: #d11a2a;
   color: #d11a2a;
+}
+@media (max-width: 600px) {
+
+  .cart-row {
+    gap: 8px;                 /* space between left, qty, price, bin */
+  }
+
+  .qty-box {
+    gap: 3px;
+        align-items: center;                 /* reduce space between - 1 + */
+  }
+
+  .qty-box button {
+    width: 28px;              /* slightly smaller buttons */
+    height: 28px;
+    font-size: 16px;
+        align-items: center;
+  }
+
+  .qty-input {
+    width: 32px;              /* smaller qty field */
+    height: 28px;
+    font-size: 14px;
+    align-items: center;
+  }
+
+  .price {
+    min-width: 50px;          /* reduce reserved width */
+    font-size: 14px;
+    margin-left: 4px;         /* space from qty */
+  }
+
+  .delete-btn {
+    padding: 4px 6px;         /* smaller touch box */
+    font-size: 14px;
+    margin-left: 4px;         /* space from price */
+  }
+
 }
