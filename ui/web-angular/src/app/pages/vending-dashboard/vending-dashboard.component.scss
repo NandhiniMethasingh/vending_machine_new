@@ -33,8 +33,6 @@
   cursor: pointer;
 }
 
-
-
 .divider {
   margin: 0 6px;
   color:#ffffff;   /* keeps same color as text */
@@ -383,5 +381,31 @@
   color: #16a34a; 
   text-align: center; 
   animation: zoomIn 0.3s ease-out; 
+}
+/* 📱 MOBILE: Make Guest/Login/Signup section bigger */
+@media (max-width: 600px) {
+
+  .topbar {
+    padding: 20px;   /* slightly taller bar */
+    min-height: 100px;
+    height: auto;
+  }
+
+  .user-greet {
+    font-size: 1.15rem;       /* bigger "Guest, Hi!" */
+  }
+
+  .user-subtitle {
+    font-size: 0.8rem;
+  }
+
+  .auth-link {
+    font-size: 13px;          /* bigger Login / Signup */
+  }
+
+  .divider {
+    font-size: 1rem;
+    margin: 0 6px;
+  }
 }
 

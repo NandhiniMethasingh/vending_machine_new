@@ -37,6 +37,8 @@ input {
   width: 100%;
   padding: 10px 12px;
   border-radius: 6px;
+  border-radius: 4px;
+  border: 1px solid #ccc;
 }
 
 .password-wrapper {
@@ -64,6 +66,7 @@ input {
   margin-top: 1.5rem;
   text-align: center;
   color: var(--text-color-secondary);
+    cursor: pointer;
 }
 
 .signup-link a {
@@ -95,13 +98,23 @@ input {
   }
 }
 
-.invalid-input {
-  border: 1.5px solid red !important;
+/* Error message text */
+.p-error {
+  color: red;
+  font-size: 13px;
+  margin-top: 4px;
+  display: block;
 }
 
-.error {
-  color: red;
-  font-size: 12px;
-  margin-top: 4px;
+/* 🔴 Red border when invalid */
+:host ::ng-deep .p-inputtext.ng-invalid.ng-dirty {
+  border: 2px solid #e53935 !important;
+  box-shadow: none !important;
 }
+
+/* ⚪ Normal border when corrected */
+:host ::ng-deep .p-inputtext.ng-valid.ng-dirty {
+  border: 1px solid #ced4da !important;
+}
+
 

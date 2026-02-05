@@ -207,6 +207,8 @@ export class CartService {
 
   private machineId!: number;
   private cartId: number | null = null;
+  private cartSubject = new BehaviorSubject<any>(this.getCartSnapshot());
+  cart$ = this.cartSubject.asObservable();
 
   constructor(
     private http: HttpClient,
@@ -435,6 +437,15 @@ export class CartService {
       payload
     );
   }
+removeItem(slotId: string) {
+  const cart = this.getCartSnapshot();
+  if (!cart) return;
+
+  // Call backend API to remove item from cart
+  return this.http.delete(`${this.BASE_URL}/cart/item/${slotId}`);
+}
+
+
 }
 
 

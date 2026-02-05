@@ -25,25 +25,27 @@ export class LoginPageComponent {
   togglePassword() {
     this.showPassword = !this.showPassword;
   }
-    isValidGmail(email: string | null | undefined): boolean {
-    if (!email) return false;
-    return /^[a-zA-Z0-9._%+-]+@gmail\.com$/.test(email);
-    }
+isValidGmail(email: string): boolean {
+  if (!email) return false;
+  const gmailPattern = /^[a-zA-Z0-9._%+-]+@gmail\.com$/;
+  return gmailPattern.test(email);
+}
 
-    isValidPassword(password: string | null | undefined): boolean {
-    if (!password) return false;
+// Check password strength
+isValidPassword(password: string): boolean {
+  if (!password) return false;
+  const passwordPattern = /^(?=.*[a-z])(?=.*[A-Z])(?=.*[@#$%^&*]).{6,}$/;
+  return passwordPattern.test(password);
+}
+login() {
+  this.formSubmitted = true;
 
-    const hasUpper = /[A-Z]/.test(password);
-    const hasLower = /[a-z]/.test(password);
-    const hasSpecial = /[@#$%^&*]/.test(password);
+  if (!this.email || !this.password) return;
+  if (!this.isValidGmail(this.email)) return;
+  if (!this.isValidPassword(this.password)) return;
 
-    return hasUpper && hasLower && hasSpecial;
-    }
-    login() {
-    if (this.email && this.password) {
-      this.router.navigate(['/home']);
-    }
-  }
+  this.router.navigate(['/home']);
+}
   goToSignup() {
   this.router.navigate(['/create-account']);
 }

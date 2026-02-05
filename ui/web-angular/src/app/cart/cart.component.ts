@@ -532,73 +532,85 @@ export class CartComponent implements OnInit {
   // =========================
   // 👤 CREATE GUEST ACCOUNT
   // =========================
- createAccount(): void {
+//  createAccount(): void {
 
-  this.formSubmitted = true;
+//   this.formSubmitted = true;
 
-  // ✅ Validation
-  const phoneValid = /^[0-9]{10}$/.test(this.customerPhone);
-  const emailValid = /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(this.customerEmail);
+//   // ✅ Validation
+//   const phoneValid = /^[0-9]{10}$/.test(this.customerPhone);
+//   const emailValid = /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(this.customerEmail);
 
-  if (
-    !this.customerName ||
-    !phoneValid ||
-    !emailValid ||
-    !this.customerPassword
-  ) {
-    return;
-  }
+//   if (
+//     !this.customerName ||
+//     !phoneValid ||
+//     !emailValid ||
+//     !this.customerPassword
+//   ) {
+//     return;
+//   }
 
-  console.log('Form values:', {
-    name: this.customerName,
-    email: this.customerEmail,
-    phone: this.customerPhone,
-    password: this.customerPassword
-  });
+//   console.log('Form values:', {
+//     name: this.customerName,
+//     email: this.customerEmail,
+//     phone: this.customerPhone,
+//     password: this.customerPassword
+//   });
 
-  const payload = {
-    name: this.customerName,
-    email: this.customerEmail,
-    phone: this.customerPhone,
-    password: this.customerPassword,
-    sessionId: this.sessionId
-  };
+//   const payload = {
+//     name: this.customerName,
+//     email: this.customerEmail,
+//     phone: this.customerPhone,
+//     password: this.customerPassword,
+//     sessionId: this.sessionId
+//   };
 
-  // ✅ API CALL (UNCHANGED)
-  this.cartService.registerGuestCustomer(payload).subscribe({
+//   // ✅ API CALL (UNCHANGED)
+//   this.cartService.registerGuestCustomer(payload).subscribe({
+//     next: () => {
+
+//       console.log('✅ Customer saved successfully');
+
+//       // 🎉 SHOW SUCCESS MESSAGE FIRST
+//       this.accountCreated = true;
+
+//       // 🧹 Clear form fields
+//       this.customerName = '';
+//       this.customerEmail = '';
+//       this.customerPhone = '';
+//       this.customerPassword = '';
+//       this.formSubmitted = false;
+
+//       // ⏳ Wait before hiding form so message is visible
+//       setTimeout(() => {
+//         this.createUser = false;      // hide form AFTER message
+//         this.accountCreated = false;  // hide success message
+//       }, 3000);
+//     },
+
+//     error: (err) => {
+//       console.error('❌ Save failed', err);
+//       alert(err.error?.message || 'Registration failed');
+//     }
+//   });
+// }
+
+
+//   skip(): void {
+//     this.createUser = false;
+//   }
+removeItem(slotId: string): void {
+  if (!slotId) return;
+
+  this.cartService.removeItem(slotId)?.subscribe({
     next: () => {
-
-      console.log('✅ Customer saved successfully');
-
-      // 🎉 SHOW SUCCESS MESSAGE FIRST
-      this.accountCreated = true;
-
-      // 🧹 Clear form fields
-      this.customerName = '';
-      this.customerEmail = '';
-      this.customerPhone = '';
-      this.customerPassword = '';
-      this.formSubmitted = false;
-
-      // ⏳ Wait before hiding form so message is visible
-      setTimeout(() => {
-        this.createUser = false;      // hide form AFTER message
-        this.accountCreated = false;  // hide success message
-      }, 3000);
+      console.log('🗑 Item removed from cart');
+      this.refresh(); // reload cart from backend
     },
-
     error: (err) => {
-      console.error('❌ Save failed', err);
-      alert(err.error?.message || 'Registration failed');
+      console.error('❌ Failed to remove item', err);
     }
   });
 }
-
-
-  skip(): void {
-    this.createUser = false;
-  }
-
   // =========================
   // 💳 PROCEED TO PAYMENT
   // =========================
