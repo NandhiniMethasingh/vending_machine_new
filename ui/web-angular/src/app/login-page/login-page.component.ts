@@ -15,68 +15,54 @@ import { CartService } from '../services/cart.service';
 })
 export class LoginPageComponent {
 
-  formSubmitted = false; 
+  formSubmitted = false;
   email = '';
-  phone = '';
   password = '';
-  showPassword: boolean = false;
+  showPassword = false;
 
- 
   constructor(
-  private router: Router,
-  private cartService: CartService
-) {}
- 
+    private router: Router,
+    private cartService: CartService
+  ) {}
 
-  togglePassword() {
+  togglePassword(): void {
     this.showPassword = !this.showPassword;
   }
-    isValidGmail(email: string | null | undefined): boolean {
+
+  isValidGmail(email: string): boolean {
     if (!email) return false;
-    return /^[a-zA-Z0-9._%+-]+@gmail\.com$/.test(email);
-    }
+    const gmailPattern = /^[a-zA-Z0-9._%+-]+@gmail\.com$/;
+    return gmailPattern.test(email);
+  }
 
-    isValidPassword(password: string | null | undefined): boolean {
+  isValidPassword(password: string): boolean {
     if (!password) return false;
-
-    const hasUpper = /[A-Z]/.test(password);
-    const hasLower = /[a-z]/.test(password);
-    const hasSpecial = /[@#$%^&*]/.test(password);
-
-    return hasUpper && hasLower && hasSpecial;
-    }
-    login() {
-  this.formSubmitted = true;
-
-  if (!this.email || !this.password) {
-    return;
+    const passwordPattern = /^(?=.*[a-z])(?=.*[A-Z])(?=.*[@#$%^&*]).{6,}$/;
+    return passwordPattern.test(password);
   }
 
-  const payload = {
-    email: this.email,
-    password: this.password
-  };
+  login(): void {
+    this.formSubmitted = true;
 
- this.cartService.login(payload).subscribe({
-  next: (res) => {
+    if (!this.email || !this.password) return;
+    if (!this.isValidGmail(this.email)) return;
+    if (!this.isValidPassword(this.password)) return;
 
-    // 🔍 STEP 3.1 — VERIFY TOKEN
-    console.log('JWT TOKEN:', res.data);
-
-    // 🔐 STEP 3.2 — SAVE TOKEN (KEY MUST MATCH INTERCEPTOR)
-    localStorage.setItem('JWT_TOKEN', res.data);
-
-    // ✅ STEP 3.3 — NAVIGATE
-    this.router.navigate(['/home']);
-  },
-  error: (err) => {
-    alert(err.error?.message || 'Invalid email or password');
+    this.cartService.login({
+      email: this.email,
+      password: this.password
+    }).subscribe({
+      next: (res) => {
+        localStorage.setItem('JWT_TOKEN', res.data);
+        this.router.navigate(['/home']);
+      },
+      error: (err) => {
+        alert(err.error?.message || 'Invalid email or password');
+      }
+    });
   }
-});
-}
 
-
-  goToSignup() {
-  this.router.navigate(['/create-account']);
-}
+  goToSignup(): void {
+    this.router.navigate(['/create-account']);
+  }
 }

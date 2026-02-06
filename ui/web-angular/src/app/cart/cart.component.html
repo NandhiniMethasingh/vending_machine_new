@@ -49,7 +49,7 @@
       <div class="price">
         ₹ {{ item.price * item.quantity }}
       </div>
-
+<button class="delete-btn" (click)="removeItem(item.slotId)">🗑</button>
     </div>
 
     <hr />
@@ -85,10 +85,6 @@
   <!-- USER INFO -->
   <div class="extra-card" *ngIf="items.length > 0">
     <h3 class="title">Create User Account</h3>
-    
-    <div *ngIf="accountCreated" class="success-msg">
-      ✅ created successfully!
-    </div>
 
     <div class="instruction-row">
       <label>

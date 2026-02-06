@@ -183,27 +183,36 @@ input.invalid {
   .password-input-wrapper {
     width: 100%;
   }
+  
 }
+/* ===== FIX COUNTRY CODE JUMPING ISSUE ===== */
+
+/* Keep wrapper from affecting vertical centering */
 .phone-input-wrapper {
   position: relative;
-  width: 100%;
 }
 
+/* Lock +91 to the INPUT box height, not wrapper height */
+.phone-input-wrapper .country-code {
+  position: absolute;
+  left: 12px;
+  top: 21px; /* Half of input height (44px) */
+  transform: translateY(-50%);
+  pointer-events: none;
+  font-weight: 500;
+  color: #333;
+}
+
+/* Ensure input keeps consistent height */
 .phone-input-wrapper input {
-  width: 100%;
-  padding: 12px 14px 12px 58px; /* space on left for +91 */
+  height: 43px;
+  padding-left: 52px;
   box-sizing: border-box;
 }
 
-.country-code {
-  position: absolute;
-  left: 14px;
-  top: 50%;
-  transform: translateY(-50%);
-  color: #444;
-  font-weight: 600;
-  font-size: 14px;
-  pointer-events: none; /* prevents clicking on it */
+/* Prevent border thickness change from shifting layout */
+.phone-input-wrapper input.invalid,
+.phone-input-wrapper input {
+  border-width: 1px !important;
 }
-
 

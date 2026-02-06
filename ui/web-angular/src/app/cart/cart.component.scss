@@ -68,7 +68,7 @@
 }
 
 .prod-name{
-  font-weight:600;
+  font-weight:500;
   font-size:15px;
 }
 
@@ -128,7 +128,7 @@
 
 /* Textbox style */
 .qty-input {
-  width: 40px;
+  width: 38px;
   height: 32px;
   text-align: center;
   font-size: 16px;
@@ -148,7 +148,7 @@
   cursor: pointer;
 
 
-  padding: 8px 14px;
+  padding: 10px 14px;
   border-radius: 6px;
 
   background: #e8f0ff;        /* light blue highlight */
@@ -190,19 +190,7 @@
 .extra-card {
   margin-top: 12px;
 }
-.instruction-row {
-  display: flex;
-  align-items: center;
-  gap: 12px;             /* space between label and box */
-}
 
-/* keep box straight and same height */
-.instruction-box {
-  width: 90%;
-  max-width: 260px;      /* adjust if needed */
-  height: 40px;
-  resize: none;
-}
 @media (max-width: 600px) {
 
   :host ::ng-deep .pay-btn {
@@ -220,44 +208,6 @@
     margin: 8px auto !important;
   }
 }
-.auth-links {
-  margin-top: 9px;
-  font-size: 14px;
-}
-
-.link {
-  color: #0b66ff;
-  cursor: pointer;
-  text-decoration: underline;
-}
-.extra-card {
-  position: relative;
-}
-
-/* move to bottom-right */
-.auth-links {
-  position: absolute;
-  right: 12px;
-  bottom: 10px;
-  font-size: 14px;
-}
-
-.link {
-  color: #0b66ff;
-  cursor: pointer;
-  text-decoration: underline;
-}
-.auth-links {
-  text-align: right;
-  margin-top: 6px;
-}
-
-.link {
-  color: #0b66ff;
-  cursor: pointer;
-  text-decoration: underline;
-  font-size: 16px;
-}
 .proceed-pay-btn {
   cursor: pointer;
 }
@@ -274,108 +224,16 @@ body {
   border-bottom: 1px solid #2C3138;
   padding-top: 8px;
 }
-.user-card{
-  border: 1px solid #ddd;
-  padding: 12px;
-  border-radius: 10px;
-}
 
-.form-area{
-  margin-top: 15px;
-  display: flex;
-  flex-direction: column;
-  gap: 10px;
-}
-
-.skip-link{
-  align-self: flex-end;
-  cursor: pointer;
-}
-.skip-link:hover{
-  text-decoration: underline;
-}
-.form-area div {
-  display: flex;
-  flex-direction: column;
-  margin-bottom: 16px;
-}
-
-.form-area label {
-  margin-bottom: 4px;
-  font-weight: 500;
-}
-
-.form-area input {
-  width: 100%;
-  padding: 8px 10px;
-  border-radius: 4px;
-  border: 1px solid #bfc4ce;
-  box-sizing: border-box;
-}
-.create-btn{
-  padding: 9px 18px;
-  background: #f2c200;
-  border-radius: 900px;
-  border: none;
-  font-weight: 600;
-  cursor: pointer;
-
-  /* important changes */
-  width: auto;
-  display: inline-block;
-  margin-top: 1px;
-  margin-right: 12px;
-}
-.action-row{
-  display: flex;
-  justify-content: space-between;
-  align-items: center;
-  margin-top: 20px;
-}
-
-.create-btn{
-  padding: 10px 36px;
-  background: #f2c200;
-  border-radius: 60px;
-  border: none;
-  font-weight: 600;
-  cursor: pointer;
-}
-
-.skip-link{
-  color: #007bff;
-  cursor: pointer;
-}
-.skip-below{
-  width: 100%;
-  text-align: right;   /* ⬅ moves Skip to right */
-  margin-top: 6px;
-  color: #0066ff;
-  cursor: pointer;
-}
-.invalid {
-  border: 1.5px solid #e53935 !important;
-  background: #fff5f5;
-}
-
-.error {
-  color: #e53935;
-  font-size: 13px;
-  margin-top: 4px;
-}
-
-.success-msg {
-  color: #1e7e34;
-  font-weight: 600;
-}
 /* 📱 MOBILE — Make Order Summary wider */
 @media (max-width: 600px) {
 
   .order-card {
-    width: 84vw;              /* Take full screen width */
-    border-radius: 10px;          /* Optional: edge-to-edge look */
+    width: 88vw;              /* Take full screen width */
+    border-radius: 10px;
+    align-items: center;   /* Optional: edge-to-edge look */
   }
-
+  
   .cart-row {
     display: flex;
     align-items: center;
@@ -402,10 +260,63 @@ body {
     white-space: nowrap; // 🚀 prevents line break
   }
   .unit-price {
-    font-size: 13px;   // slightly smaller to save space
+    font-size: 11px;   // slightly smaller to save space
   }
   .prod-name {
     font-size: 14px;
     font-weight: 600;
   }
+
+}
+.delete-btn {
+  background: #f8f8f8;
+  border: 1px solid #ccc;
+  padding: 6px 8px;
+  border-radius: 4px;
+  cursor: pointer;
+  font-size: 16px;
+}
+
+.delete-btn:hover {
+  background: #ffecec;
+  border-color: #d11a2a;
+  color: #d11a2a;
+}
+@media (max-width: 600px) {
+
+  .cart-row {
+    gap: 8px;                 /* space between left, qty, price, bin */
+  }
+
+  .qty-box {
+    gap: 3px;
+        align-items: center;                 /* reduce space between - 1 + */
+  }
+
+  .qty-box button {
+    width: 28px;              /* slightly smaller buttons */
+    height: 28px;
+    font-size: 16px;
+        align-items: center;
+  }
+
+  .qty-input {
+    width: 32px;              /* smaller qty field */
+    height: 28px;
+    font-size: 14px;
+    align-items: center;
+  }
+
+  .price {
+    min-width: 50px;          /* reduce reserved width */
+    font-size: 14px;
+    margin-left: 4px;         /* space from qty */
+  }
+
+  .delete-btn {
+    padding: 4px 6px;         /* smaller touch box */
+    font-size: 14px;
+    margin-left: 4px;         /* space from price */
+  }
+
 }
