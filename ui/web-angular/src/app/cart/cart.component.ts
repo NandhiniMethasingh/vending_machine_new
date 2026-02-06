@@ -684,5 +684,16 @@ removeItem(slotId: string): void {
   goToCreate(): void {
     this.router.navigate(['/create-account']);
   }
+
+onCreateUserToggle() {
+  if (this.createUser) {
+    setTimeout(() => {
+      this.router.navigate(['/create-account'], {
+        queryParams: { from: 'cart' }
+      });
+    }, 150);
+  }
+}
+
 }
 

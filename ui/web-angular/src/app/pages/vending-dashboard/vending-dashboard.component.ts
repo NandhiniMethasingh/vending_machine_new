@@ -61,7 +61,8 @@ export class VendingDashboardComponent implements OnInit, OnDestroy {
     });
 
     if (typeof localStorage !== 'undefined') {
-      this.userName = localStorage.getItem('username');
+      this.userName = localStorage.getItem('userName'); // ✅ match login key
+      this.isLoggedIn = localStorage.getItem('isLoggedIn') === 'true';
     }
 
     this.vm.products$.subscribe((products: any[]) => {
@@ -99,10 +100,15 @@ export class VendingDashboardComponent implements OnInit, OnDestroy {
       }));
 
       this.calculateDashboardTotal();
+      
     });
 
-    
-
+  }
+  checkLoginState() {
+    if (typeof localStorage !== 'undefined') {
+      this.userName = localStorage.getItem('userName'); 
+      this.isLoggedIn = localStorage.getItem('isLoggedIn') === 'true';
+    }
   }
 
   /* ===============================
@@ -258,6 +264,12 @@ addToCart(item: any) {
   goLogin() {
     this.router.navigate(['/login']);
   }
+isLoggedIn = false;
+
+goToProfile() {
+  this.router.navigate(['/profile']);
+}
+
 
 }
 

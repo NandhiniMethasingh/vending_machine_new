@@ -5,7 +5,7 @@
   <div class="continue-container" (click)="goToDashboard()">
     &lt;&lt; 🛒 <b>Continue Shopping</b>
   </div>
-
+  
   <!-- ORDER SUMMARY CARD -->
   <div class="order-card" *ngIf="items.length > 0; else empty">
 
@@ -49,7 +49,9 @@
       <div class="price">
         ₹ {{ item.price * item.quantity }}
       </div>
-<button class="delete-btn" (click)="removeItem(item.slotId)">🗑</button>
+<button class="delete-btn" (click)="removeItem(item.slotId)">
+    <i class="pi pi-trash"></i>
+</button>
     </div>
 
     <hr />
@@ -88,7 +90,11 @@
 
     <div class="instruction-row">
       <label>
-        <input type="checkbox" [(ngModel)]="createUser" />
+        <input
+          type="checkbox"
+          [(ngModel)]="createUser"
+          (change)="onCreateUserToggle( )"
+        />
         Create User
       </label>
     </div>

@@ -43,8 +43,19 @@ login() {
   if (!this.email || !this.password) return;
   if (!this.isValidGmail(this.email)) return;
   if (!this.isValidPassword(this.password)) return;
-
+  
+  // AFTER successful login API response
+    localStorage.setItem('isLoggedIn', 'true');
+    localStorage.setItem('userName', this.email.split('@')[0]);
+    localStorage.setItem('userEmail', this.email);
+    // ✅ SAVE PROFILE DATA FOR PROFILE PAGE
+    const profile = {
+      username: this.email.split('@')[0], // name before @
+      email: this.email,
+      mobile: ''
+    };
   this.router.navigate(['/home']);
+
 }
   goToSignup() {
   this.router.navigate(['/create-account']);

@@ -1,158 +1,25 @@
-<div class="profile-page">
-  <div class="card">
+<div class="profile-container">
+  <div class="profile-card">
 
-    <!-- Settings Icon -->
-    <i class="pi pi-cog settings-icon"></i>
-
-    <!-- ================================= -->
-    <!-- PROFILE VIEW (AFTER LOGIN / SIGNUP) -->
-    <!-- ================================= -->
-    <div class="auth-page profile-view" *ngIf="showProfileView">
-
-      <!-- 🔹 ADDED: Profile Avatar -->
-      <div class="profile-avatar">
-        <i class="pi pi-user"></i>
-      </div>
-
-      <h1 class="auth-title">My Profile</h1>
-
-      <p class="auth-sub">
-        <strong>Name:</strong><br />
-        {{ profileData?.username }}
-      </p>
-
-      <p class="auth-sub">
-        <strong>Mobile:</strong><br />
-        {{ profileData?.mobile }}
-      </p>
-
-      <p class="auth-sub">
-        <strong>Email:</strong><br />
-        {{ profileData?.email }}
-      </p>
-
-      <button class="auth-btn outline" (click)="logout()">
-        Logout
-      </button>
-
+    <div class="avatar">
+      <i class="pi pi-user"></i>
     </div>
 
-    <!-- =============================== -->
-    <!-- HEADER (ONLY for continue step) -->
-    <!-- =============================== -->
-    <ng-container *ngIf="showContinueStep">
-      <h2>Welcome</h2>
-      <p>Please login to continue</p>
+    <h2 class="title">My Profile</h2>
 
-      <button
-        pButton
-        label="Login"
-        icon="pi pi-sign-in"
-        (click)="showLogin()">
-      </button>
-    </ng-container>
-
-    <!-- =============================== -->
-    <!-- STEP 1: CONTINUE -->
-    <!-- =============================== -->
-    <div class="auth-page" *ngIf="showContinueStep">
-      <h1 class="auth-title">Sign in or create account</h1>
-
-      <label class="auth-label">
-        Enter mobile number or email
-      </label>
-
-      <input
-        type="text"
-        class="auth-input"
-        [(ngModel)]="userIdentifier"
-      />
-
-      <button class="auth-btn" (click)="onContinue()">
-        Continue
-      </button>
+    <div class="info">
+      <label>Name</label>
+      <p>{{ name }}</p>
     </div>
 
-    <!-- ======================================= -->
-    <!-- STEP 2A: EXISTING USER → PASSWORD LOGIN -->
-    <!-- ======================================= -->
-    <div class="auth-page" *ngIf="showPasswordStep">
-
-      <h1 class="auth-title">Please sign in now</h1>
-
-      <p class="auth-sub">
-        {{ identifierDisplay }}
-        <span class="text-link change-link" (click)="showLogin()">Change</span>
-      </p>
-
-      <label class="auth-label">
-        Password
-        <span class="forgot-link">Forgot password?</span>
-      </label>
-
-      <input type="password" class="auth-input" />
-
-      <button class="auth-btn">
-        Sign in
-      </button>
-
-      <div class="divider">or</div>
-
-      <button class="auth-btn outline">
-        Get an OTP on your phone
-      </button>
-
+    <div class="info">
+      <label>Email</label>
+      <p>{{ email }}</p>
     </div>
 
-    <!-- ======================================= -->
-    <!-- STEP 2B: NEW USER → CREATE ACCOUNT -->
-    <!-- ======================================= -->
-    <div class="auth-page" *ngIf="showNewUserIntroStep">
-
-      <h1 class="auth-title">
-        You are new to Vending Console
-      </h1>
-
-      <p class="auth-sub">
-        {{ identifierDisplay }}
-        <span class="text-link change-link" (click)="showLogin()">Change</span>
-      </p>
-
-      <p class="auth-sub">
-        <ng-container [ngSwitch]="identifierType">
-          <span *ngSwitchCase="'phone'">
-            Lets create an account using your mobile number
-          </span>
-          <span *ngSwitchCase="'email'">
-            Lets create an account using your Email
-          </span>
-          <span *ngSwitchDefault>
-            Lets create an account
-          </span>
-        </ng-container>
-      </p>
-
-      <button
-        class="auth-btn"
-        (click)="goToCreateAccount()">
-        Proceed to create an account
-      </button>
-
-      <div class="divider"></div>
-
-      <p class="auth-sub already-text">
-        <strong>Already a customer?</strong>
-      </p>
-
-      <p class="auth-sub signin-text">
-        <span
-          class="text-link"
-          (click)="showLogin()">
-          Sign in with another email or mobile
-        </span>
-      </p>
-
-    </div>
+    <button class="logout-btn" (click)="logout()">
+      Logout
+    </button>
 
   </div>
 </div>

@@ -105,12 +105,24 @@
         </p>
       </div>
     </div>
-    <div class="header-right">
-      <a class="auth-link" (click)="goLogin()">Login</a>
-      <span class="divider"> / </span>
-      <a class="auth-link" (click)="goToSignup()">Signup</a>   
-    </div>
+<div class="header-right">
 
+  <!-- Show when NOT logged in -->
+  <ng-container *ngIf="!isLoggedIn; else loggedUser">
+    <a class="auth-link" (click)="goLogin()">Login</a>
+    <span class="divider"> / </span>
+    <a class="auth-link" (click)="goToSignup()">Signup</a>
+  </ng-container>
+
+  <!-- Show when logged in -->
+  <ng-template #loggedUser>
+    <div class="profile-link" (click)="goToProfile()">
+      <i class="pi pi-user"></i>
+
+    </div>
+  </ng-template>
+
+</div>
   </header>
 
   <main class="content">
