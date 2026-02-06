@@ -4,6 +4,7 @@ import { CommonModule } from '@angular/common';
 import { FormsModule } from '@angular/forms';
 import { InputTextModule } from 'primeng/inputtext';
 import { ButtonModule } from 'primeng/button';
+import { CartService } from '../services/cart.service';
 
 @Component({
   selector: 'app-login',
@@ -20,7 +21,12 @@ export class LoginPageComponent {
   password = '';
   showPassword: boolean = false;
 
-  constructor(private router: Router) {}
+ 
+  constructor(
+  private router: Router,
+  private cartService: CartService
+) {}
+ 
 
   togglePassword() {
     this.showPassword = !this.showPassword;
@@ -40,10 +46,36 @@ export class LoginPageComponent {
     return hasUpper && hasLower && hasSpecial;
     }
     login() {
-    if (this.email && this.password) {
-      this.router.navigate(['/home']);
-    }
+  this.formSubmitted = true;
+
+  if (!this.email || !this.password) {
+    return;
   }
+
+  const payload = {
+    email: this.email,
+    password: this.password
+  };
+
+ this.cartService.login(payload).subscribe({
+  next: (res) => {
+
+    // 🔍 STEP 3.1 — VERIFY TOKEN
+    console.log('JWT TOKEN:', res.data);
+
+    // 🔐 STEP 3.2 — SAVE TOKEN (KEY MUST MATCH INTERCEPTOR)
+    localStorage.setItem('JWT_TOKEN', res.data);
+
+    // ✅ STEP 3.3 — NAVIGATE
+    this.router.navigate(['/home']);
+  },
+  error: (err) => {
+    alert(err.error?.message || 'Invalid email or password');
+  }
+});
+}
+
+
   goToSignup() {
   this.router.navigate(['/create-account']);
 }

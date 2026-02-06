@@ -435,6 +435,13 @@ export class CartService {
       payload
     );
   }
+  login(payload: { email: string; password: string }) {
+  return this.http.post<any>(
+    `${this.BASE_URL}/guest/login`,
+    payload
+  );
+}
+
 }
 
 
