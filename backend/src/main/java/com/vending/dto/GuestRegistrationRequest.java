@@ -24,7 +24,7 @@ public class GuestRegistrationRequest {
     private String password;
 
     
-    @NotBlank(message = "Session ID is required")
+   // @NotBlank(message = "Session ID is required")
     private String sessionId;
     
     private String address;

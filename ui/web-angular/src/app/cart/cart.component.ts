@@ -453,7 +453,7 @@ export class CartComponent implements OnInit {
   // 🔁 REFRESH CART + TOTALS
   // =========================
   refresh(): void {
-    this.items = this.cartService.getCartItems() || [];
+    this.items = this.cartService.cartItems || [];
 
     const cart = this.cartService.getCartSnapshot();
     if (!cart) return;
@@ -601,12 +601,18 @@ export class CartComponent implements OnInit {
 removeItem(slotId: string): void {
   if (!slotId) return;
 
-  this.cartService.removeItem(slotId)?.subscribe({
+  const removeObservable = this.cartService.removeItem?.(slotId);
+  if (!removeObservable) {
+    console.error('❌ removeItem method is not available');
+    return;
+  }
+
+  removeObservable.subscribe({
     next: () => {
       console.log('🗑 Item removed from cart');
       this.refresh(); // reload cart from backend
     },
-    error: (err) => {
+    error: (err: any) => {
       console.error('❌ Failed to remove item', err);
     }
   });
@@ -696,4 +702,3 @@ onCreateUserToggle() {
 }
 
 }
-

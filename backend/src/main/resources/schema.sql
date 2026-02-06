@@ -430,3 +430,90 @@
     INDEX idx_refill_person (rfl_person_id),
     INDEX idx_refill_date (rfl_refill_date)
   ) ENGINE=InnoDB;
+
+
+CREATE TABLE tb_audit_log (
+    audit_id INT AUTO_INCREMENT PRIMARY KEY,
+
+    audit_activity INT NOT NULL,
+    audit_operation INT NOT NULL,
+
+    audit_customer_id VARCHAR(30) NULL,
+    audit_person_id INT NULL,
+
+    audit_cookie_id BIGINT NULL,
+
+    login_audit_id INT NOT NULL DEFAULT 0,
+    audit_session_id INT NULL,
+
+    audit_org_id INT NOT NULL,
+
+    audit_information VARCHAR(255) NULL,
+    audit_created_at TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP,
+
+    CONSTRAINT fk_audit_activity
+        FOREIGN KEY (audit_activity)
+        REFERENCES tb_code_list (cl_id),
+
+    CONSTRAINT fk_audit_operation
+        FOREIGN KEY (audit_operation)
+        REFERENCES tb_code_list (cl_id),
+
+    CONSTRAINT fk_audit_customer
+        FOREIGN KEY (audit_customer_id)
+        REFERENCES tb_customer_mtr (cus_id),
+
+    CONSTRAINT fk_audit_person
+        FOREIGN KEY (audit_person_id)
+        REFERENCES tb_person_mtr (person_id),
+
+    CONSTRAINT fk_audit_login_cookie
+        FOREIGN KEY (audit_login_cookie_id)
+        REFERENCES tb_login_cookie (login_id),
+
+    CONSTRAINT fk_audit_org
+        FOREIGN KEY (audit_org_id)
+        REFERENCES tb_organization (org_id)
+);
+
+
+CREATE TABLE tb_login_cookie (
+    login_id BIGINT AUTO_INCREMENT PRIMARY KEY,
+
+    -- Customer reference (nullable for failed login)
+    login_customer_id VARCHAR(30) NULL,
+
+    -- Grouping ID for login attempts (matches tb_audit_log.login_audit_id)
+    login_audit_id INT NOT NULL,
+
+    -- Login attempt tracking
+    login_attempt_count INT NOT NULL DEFAULT 0,
+    login_last_login_status INT NOT NULL,
+    login_last_login_at DATETIME NULL,
+
+    login_org_id INT NOT NULL,
+
+    -- Cookie lifecycle
+    login_cookie_created_at DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
+    login_cookie_expiry_at DATETIME NOT NULL,
+    login_cookie_updated_at DATETIME NULL,
+
+    /* =========================
+       FOREIGN KEY CONSTRAINTS
+       ========================= */
+
+    CONSTRAINT fk_login_customer
+        FOREIGN KEY (login_customer_id)
+        REFERENCES tb_customer_mtr (cus_id),
+
+    CONSTRAINT fk_login_login_status
+        FOREIGN KEY (login_last_login_status)
+        REFERENCES tb_code_list (cl_id),
+
+    CONSTRAINT fk_login_org
+        FOREIGN KEY (login_org_id)
+        REFERENCES tb_organization (org_id)
+);
+
+
+
