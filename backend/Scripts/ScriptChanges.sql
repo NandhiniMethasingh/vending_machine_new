@@ -74,8 +74,8 @@ INSERT INTO tb_code_list VALUES
 (3, 'AUDIT_ACTIVITY', 'LOGOUT', 1, 3, 3);
 
 INSERT INTO tb_code_list VALUES
-(1, 'AUDIT_OPERATION', 'SUCCESS', 1, 1, 1),
-(2, 'AUDIT_OPERATION', 'FAILURE', 1, 2, 2);
+(1, 'AUDIT_STATUS', 'SUCCESS', 1, 1, 1),
+(2, 'AUDIT_STATUS', 'FAILURE', 1, 2, 2);
 
 
 
@@ -83,14 +83,14 @@ CREATE TABLE tb_audit_log (
     audit_id INT AUTO_INCREMENT PRIMARY KEY,
 
     audit_activity INT NOT NULL,
-    audit_operation INT NOT NULL,
+    audit_status INT NOT NULL, -- 1 for success, 2 for failure
 
     audit_customer_id VARCHAR(30) NULL,
-    audit_person_id INT NULL,
+    audit_user_id INT NULL,
 
     audit_cookie_id BIGINT NULL,
 
-    login_audit_id INT NOT NULL DEFAULT 0,
+   
     audit_session_id INT NULL,
 
     audit_org_id INT NOT NULL,
@@ -111,11 +111,11 @@ CREATE TABLE tb_audit_log (
         REFERENCES tb_customer_mtr (cus_id),
 
     CONSTRAINT fk_audit_person
-        FOREIGN KEY (audit_person_id)
-        REFERENCES tb_person_mtr (person_id),
+        FOREIGN KEY (audit_user_id)
+        REFERENCES tb_user (user_id),
 
     CONSTRAINT fk_audit_login_cookie
-        FOREIGN KEY (audit_login_cookie_id)
+        FOREIGN KEY (audit_cookie_id)
         REFERENCES tb_login_cookie (login_id),
 
     CONSTRAINT fk_audit_org
@@ -130,9 +130,7 @@ CREATE TABLE tb_login_cookie (
     -- Customer reference (nullable for failed login)
     login_customer_id VARCHAR(30) NULL,
 
-    -- Grouping ID for login attempts (matches tb_audit_log.login_audit_id)
-    login_audit_id INT NOT NULL,
-
+   
     -- Login attempt tracking
     login_attempt_count INT NOT NULL DEFAULT 0,
     login_last_login_status INT NOT NULL,

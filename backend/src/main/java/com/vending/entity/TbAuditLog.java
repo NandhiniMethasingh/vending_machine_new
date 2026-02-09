@@ -1,7 +1,10 @@
 package com.vending.entity;
 
+
+
 import jakarta.persistence.*;
 import java.sql.Timestamp;
+import java.time.LocalDateTime;
 
 @Entity
 @Table(name = "tb_audit_log")
@@ -12,34 +15,31 @@ public class TbAuditLog {
     @Column(name = "audit_id")
     private Integer auditId;
 
-    @Column(name = "audit_login_id")
-    private Long auditLoginId;
-
-    @Column(name = "audit_activity")
+    @Column(name = "audit_activity", nullable = false)
     private Integer auditActivity;
 
-    @Column(name = "audit_operation")
-    private Integer auditOperation;
+    @Column(name = "audit_status", nullable = false)
+    private Integer auditStatus; // FK → tb_code_list.cl_id (SUCCESS / FAILURE)
 
     @Column(name = "audit_customer_id")
     private String auditCustomerId;
 
-    @Column(name = "audit_person_id")
-    private Integer auditPersonId;
+    @Column(name = "audit_user_id")
+    private Integer auditUserId;
 
-    @Column(name = "login_audit_id")
-    private Integer loginAuditId;
+    @Column(name = "audit_cookie_id")
+    private Long auditCookieId;
 
     @Column(name = "audit_session_id")
     private Integer auditSessionId;
 
-    @Column(name = "audit_org_id")
+    @Column(name = "audit_org_id", nullable = false)
     private Integer auditOrgId;
 
     @Column(name = "audit_information")
     private String auditInformation;
 
-    @Column(name = "audit_created_at")
+    @Column(name = "audit_created_at", insertable = false, updatable = false)
     private Timestamp auditCreatedAt;
 
     /* =====================
@@ -54,14 +54,6 @@ public class TbAuditLog {
         this.auditId = auditId;
     }
 
-    public Long getAuditLoginId() {
-        return auditLoginId;
-    }
-
-    public void setAuditLoginId(Long auditLoginId) {
-        this.auditLoginId = auditLoginId;
-    }
-
     public Integer getAuditActivity() {
         return auditActivity;
     }
@@ -70,12 +62,12 @@ public class TbAuditLog {
         this.auditActivity = auditActivity;
     }
 
-    public Integer getAuditOperation() {
-        return auditOperation;
+    public Integer getAuditStatus() {
+        return auditStatus;
     }
 
-    public void setAuditOperation(Integer auditOperation) {
-        this.auditOperation = auditOperation;
+    public void setAuditStatus(Integer auditStatus) {
+        this.auditStatus = auditStatus;
     }
 
     public String getAuditCustomerId() {
@@ -86,20 +78,20 @@ public class TbAuditLog {
         this.auditCustomerId = auditCustomerId;
     }
 
-    public Integer getAuditPersonId() {
-        return auditPersonId;
+    public Integer getAuditUserId() {
+        return auditUserId;
     }
 
-    public void setAuditPersonId(Integer auditPersonId) {
-        this.auditPersonId = auditPersonId;
+    public void setAuditUserId(Integer auditUserId) {
+        this.auditUserId = auditUserId;
     }
 
-    public Integer getLoginAuditId() {
-        return loginAuditId;
+    public Long getAuditCookieId() {
+        return auditCookieId;
     }
 
-    public void setLoginAuditId(Integer loginAuditId) {
-        this.loginAuditId = loginAuditId;
+    public void setAuditCookieId(Long auditCookieId) {
+        this.auditCookieId = auditCookieId;
     }
 
     public Integer getAuditSessionId() {
@@ -130,7 +122,10 @@ public class TbAuditLog {
         return auditCreatedAt;
     }
 
-    public void setAuditCreatedAt(Timestamp auditCreatedAt) {
-        this.auditCreatedAt = auditCreatedAt;
+    public Timestamp setAuditCreatedAt(LocalDateTime auditCreatedAt) {
+        
+        return this.auditCreatedAt;
     }
+
+
 }

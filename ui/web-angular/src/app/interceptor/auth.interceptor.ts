@@ -2,15 +2,12 @@ import { HttpInterceptorFn } from '@angular/common/http';
 
 export const authInterceptor: HttpInterceptorFn = (req, next) => {
 
-  const token = localStorage.getItem('JWT_TOKEN');
-
-  // 🚫 Skip auth APIs
-  if (
-    req.url.includes('/guest/login') ||
-    req.url.includes('/guest/customer')
-  ) {
+  // 🚫 NEVER attach token to guest APIs
+  if (req.url.startsWith('http://localhost:8080/api/v1/guest')) {
     return next(req);
   }
+
+  const token = localStorage.getItem('JWT_TOKEN');
 
   if (token) {
     req = req.clone({
@@ -22,3 +19,4 @@ export const authInterceptor: HttpInterceptorFn = (req, next) => {
 
   return next(req);
 };
+

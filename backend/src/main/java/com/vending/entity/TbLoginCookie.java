@@ -1,5 +1,7 @@
 package com.vending.entity;
 
+
+
 import jakarta.persistence.*;
 import java.time.LocalDateTime;
 
@@ -15,22 +17,19 @@ public class TbLoginCookie {
     @Column(name = "login_customer_id")
     private String loginCustomerId;
 
-    @Column(name = "login_audit_id")
-    private Integer loginAuditId;
-
-    @Column(name = "login_attempt_count")
+    @Column(name = "login_attempt_count", nullable = false)
     private Integer loginAttemptCount;
 
-    @Column(name = "login_last_login_status")
-    private Integer loginLastLoginStatus;
+    @Column(name = "login_last_login_status", nullable = false)
+    private Integer loginLastLoginStatus; // FK → tb_code_list.cl_id
 
     @Column(name = "login_last_login_at")
     private LocalDateTime loginLastLoginAt;
 
-    @Column(name = "login_org_id")
+    @Column(name = "login_org_id", nullable = false)
     private Integer loginOrgId;
 
-    @Column(name = "login_cookie_created_at")
+    @Column(name = "login_cookie_created_at", insertable = false, updatable = false)
     private LocalDateTime loginCookieCreatedAt;
 
     @Column(name = "login_cookie_updated_at")
@@ -54,14 +53,6 @@ public class TbLoginCookie {
 
     public void setLoginCustomerId(String loginCustomerId) {
         this.loginCustomerId = loginCustomerId;
-    }
-
-    public Integer getLoginAuditId() {
-        return loginAuditId;
-    }
-
-    public void setLoginAuditId(Integer loginAuditId) {
-        this.loginAuditId = loginAuditId;
     }
 
     public Integer getLoginAttemptCount() {
@@ -98,10 +89,6 @@ public class TbLoginCookie {
 
     public LocalDateTime getLoginCookieCreatedAt() {
         return loginCookieCreatedAt;
-    }
-
-    public void setLoginCookieCreatedAt(LocalDateTime loginCookieCreatedAt) {
-        this.loginCookieCreatedAt = loginCookieCreatedAt;
     }
 
     public LocalDateTime getLoginCookieUpdatedAt() {

@@ -41,26 +41,36 @@ export class LoginPageComponent {
     return passwordPattern.test(password);
   }
 
-  login(): void {
-    this.formSubmitted = true;
+  login() {
+  this.formSubmitted = true;
 
-    if (!this.email || !this.password) return;
-    if (!this.isValidGmail(this.email)) return;
-    if (!this.isValidPassword(this.password)) return;
-
-    this.cartService.login({
-      email: this.email,
-      password: this.password
-    }).subscribe({
-      next: (res) => {
-        localStorage.setItem('JWT_TOKEN', res.data);
-        this.router.navigate(['/home']);
-      },
-      error: (err) => {
-        alert(err.error?.message || 'Invalid email or password');
-      }
-    });
+  if (!this.email || !this.password) {
+    return;
   }
+
+  const payload = {
+    email: this.email,
+    password: this.password
+  };
+
+  this.cartService.login(payload).subscribe({
+    next: (res) => {
+
+      // 🔍 STEP 1 — SEE JWT IN CONSOLE
+      console.log('JWT TOKEN:', res.data);
+
+      // 🔐 STEP 2 — SAVE JWT (MATCH INTERCEPTOR KEY)
+      localStorage.setItem('JWT_TOKEN', res.data);
+
+      // ✅ STEP 3 — NAVIGATE
+      this.router.navigate(['/home']);
+    },
+    error: (err) => {
+      alert(err.error?.message || 'Invalid email or password');
+    }
+  });
+}
+
 
   goToSignup(): void {
     this.router.navigate(['/create-account']);

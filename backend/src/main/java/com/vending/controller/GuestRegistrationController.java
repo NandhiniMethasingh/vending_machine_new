@@ -95,27 +95,27 @@ public class GuestRegistrationController {
     // LOGIN
     // =========================
    @PostMapping("/login")
-public ResponseEntity<ApiResponse<String>> login(
-        @Valid @RequestBody LoginRequest request) {
+ public ResponseEntity<ApiResponse<String>> login(
+         @Valid @RequestBody LoginRequest request) {
 
-    try {
-        String token = guestRegistrationService.login(
-            request.getEmail(),
-            request.getPassword()
-        );
+     try {
+         String token = guestRegistrationService.login(
+             request.getEmail(),
+             request.getPassword()
+         );
 
-        return ResponseEntity.ok(
-            ApiResponse.success(token, "Login successful")
-        );
+         return ResponseEntity.ok(
+             ApiResponse.success(token, "Login successful")
+         );
 
-    } catch (IllegalArgumentException ex) {
-        return ResponseEntity.badRequest()
-            .body(ApiResponse.error(
-                ex.getMessage(),
-                "LOGIN_FAILED"
-            ));
-    }
-}
+     } catch (IllegalArgumentException ex) {
+         return ResponseEntity.badRequest()
+             .body(ApiResponse.error(
+                 ex.getMessage(),
+                 "LOGIN_FAILED"
+             ));
+     }
+ }
 
     }
 
