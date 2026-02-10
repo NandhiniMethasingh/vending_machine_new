@@ -17,12 +17,6 @@
   margin-top:5px;
 }
 
-.cart-row {
-  display:flex;
-  justify-content:space-between;
-  margin-top:10px;
-}
-
 .qty-box button {
   width:32px;
   height:32px;
@@ -56,9 +50,10 @@
   margin-top: 10px;
 }
 .cart-row{
-  display: flex;
-  justify-content: space-between;
+  display: grid;
+  grid-template-columns: 1fr 120px 70px 36px; /* 👈 smaller price & bin columns */
   align-items: center;
+  column-gap: 160px; /* 👈 reduce gap */
   padding: 8px 0;
 }
 
@@ -174,9 +169,9 @@
   margin-top: 12px;
 }
 .cart-wrapper {
-  max-width: 1200px; /* keeps box centered and not full width */
-  margin: 20px auto;    /* gaps on left & right & center align */
-  padding: 4px;        /* inner breathing space */
+  max-width: 1000px; /* keeps box centered and not full width */
+  margin: 10px auto;    /* gaps on left & right & center align */
+  padding: 2px;        /* inner breathing space */
 }
 
 /* content column (desktop will look like mobile) */
@@ -237,7 +232,6 @@ body {
   .cart-row {
     display: flex;
     align-items: center;
-    justify-content: space-between;
     gap: 0px;
   }
   .left-part {
@@ -245,7 +239,7 @@ body {
     min-width: 0;
   }
   .cart-wrapper {
-    padding-left: 8px;
+    padding-left: 0px;
     padding-right: 8px;
   }
   .qty-box {
@@ -254,13 +248,17 @@ body {
     gap: 4px;
   }
   .price {
-    min-width: 60px;   // ensures ₹140 fits
     text-align: right;
     font-weight: 600;
     white-space: nowrap; // 🚀 prevents line break
+
+    min-width: 40px;          /* reduce reserved width */
+    font-size: 14px;
+    margin-left: 8px;         /* space from qty */
+
   }
   .unit-price {
-    font-size: 11px;   // slightly smaller to save space
+    font-size: 10px; // slightly smaller to save space
   }
   .prod-name {
     font-size: 14px;
@@ -284,20 +282,17 @@ body {
 }
 @media (max-width: 600px) {
 
-  .cart-row {
-    gap: 8px;                 /* space between left, qty, price, bin */
-  }
-
   .qty-box {
     gap: 3px;
-        align-items: center;                 /* reduce space between - 1 + */
+    margin-left: 0px;   /* space from Unit Price text */
+    margin-right: 0px;                /* reduce space between - 1 + */
   }
 
   .qty-box button {
     width: 28px;              /* slightly smaller buttons */
     height: 28px;
     font-size: 16px;
-        align-items: center;
+    margin-right: 0px;
   }
 
   .qty-input {
@@ -307,16 +302,10 @@ body {
     align-items: center;
   }
 
-  .price {
-    min-width: 50px;          /* reduce reserved width */
-    font-size: 14px;
-    margin-left: 4px;         /* space from qty */
-  }
 
   .delete-btn {
-    padding: 4px 6px;         /* smaller touch box */
+    padding: 4px 4px;         /* smaller touch box */
     font-size: 14px;
-    margin-left: 4px;         /* space from price */
+    margin-left: 6px;         /* space from price */
   }
-
 }

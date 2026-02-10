@@ -29,50 +29,59 @@ export class LoginPageComponent {
     this.showPassword = !this.showPassword;
   }
 
-  isValidGmail(email: string): boolean {
-    if (!email) return false;
-    const gmailPattern = /^[a-zA-Z0-9._%+-]+@gmail\.com$/;
-    return gmailPattern.test(email);
-  }
-
-  isValidPassword(password: string): boolean {
-    if (!password) return false;
-    const passwordPattern = /^(?=.*[a-z])(?=.*[A-Z])(?=.*[@#$%^&*]).{6,}$/;
-    return passwordPattern.test(password);
-  }
-
-  login() {
-  this.formSubmitted = true;
-
-  if (!this.email || !this.password) {
-    return;
-  }
-
-  const payload = {
-    email: this.email,
-    password: this.password
-  };
-
-  this.cartService.login(payload).subscribe({
-    next: (res) => {
-
-      // 🔍 STEP 1 — SEE JWT IN CONSOLE
-      console.log('JWT TOKEN:', res.data);
-
-      // 🔐 STEP 2 — SAVE JWT (MATCH INTERCEPTOR KEY)
-      localStorage.setItem('JWT_TOKEN', res.data);
-
-      // ✅ STEP 3 — NAVIGATE
-      this.router.navigate(['/home']);
-    },
-    error: (err) => {
-      alert(err.error?.message || 'Invalid email or password');
-    }
-  });
+isValidGmail(email: string): boolean {
+  if (!email) return false;
+  const gmailPattern = /^[a-zA-Z0-9._%+-]+@gmail\.com$/;
+  return gmailPattern.test(email);
 }
 
+isValidPassword(password: string): boolean {
+  if (!password) return false;
+  const passwordPattern = /^(?=.*[a-z])(?=.*[A-Z])(?=.*[@#$%^&*]).{6,}$/;
+  return passwordPattern.test(password);
+}
+
+  login(): void {
+    this.formSubmitted = true;
+
+    if (!this.email || !this.password) {
+      return;
+    }
+
+    if (!this.isValidGmail(this.email)) {
+      alert('Please enter a valid Gmail address');
+      return;
+    }
+
+    if (!this.isValidPassword(this.password)) {
+      alert('Password must contain uppercase, lowercase, special character (@#$%^&*), and be at least 6 characters');
+      return;
+    }
+
+    const payload = {
+      email: this.email,
+      password: this.password
+    };
+
+    this.cartService.login(payload).subscribe({
+      next: (res) => {
+        // 🔍 STEP 1 — SEE JWT IN CONSOLE
+        console.log('JWT TOKEN:', res.data);
+
+        // 🔐 STEP 2 — SAVE JWT (MATCH INTERCEPTOR KEY)
+        localStorage.setItem('JWT_TOKEN', res.data);
+
+        // ✅ STEP 3 — NAVIGATE
+        this.router.navigate(['/home']);
+      },
+      error: (err) => {
+        alert(err.error?.message || 'Invalid email or password');
+      }
+    });
+  }
 
   goToSignup(): void {
     this.router.navigate(['/create-account']);
   }
 }
+
