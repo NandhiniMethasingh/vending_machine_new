@@ -58,6 +58,8 @@ input {
   width: 100%;
   background-color: #f2c200 !important;
   border: none !important;
+  padding: 10px;
+  border-radius: 25px;
   font-weight: 700;
   margin-top: 10px;
 }
@@ -96,6 +98,9 @@ input {
     max-width: 420px;
     margin: 0 auto;
     
+  }
+  .login-container{
+    max-width: 420px;
   }
 }
 

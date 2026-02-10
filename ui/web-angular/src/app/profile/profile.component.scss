@@ -46,12 +46,60 @@
   padding: 10px;
   border-radius: 25px;
   border: none;
-  background: #ff4d4f;
-  color: white;
+  background-color: #f2c200 !important;
+  color: black;
   font-weight: 600;
   cursor: pointer;
 }
 
 .logout-btn:hover {
   opacity: 0.9;
+}
+@media (max-width: 600px) {
+
+  .profile-container {
+    padding: 0px;
+    align-items: flex-start; /* move card slightly upward */
+  }
+
+  .profile-card {
+    width: 190%;
+    border-radius: 16px;
+    padding: 20px 16px 24px;
+    box-shadow: 0 6px 18px rgba(0, 0, 0, 0.08);
+  }
+
+  .avatar {
+    width: 268px;
+    height: 80px;
+    margin-bottom: 14px;
+  }
+
+  .avatar i {
+    font-size: 36px;
+  }
+
+  .title {
+    font-size: 18px;
+    margin-bottom: 18px;
+  }
+
+  .info {
+    margin-bottom: 14px;
+  }
+
+  .info label {
+    font-size: 12px;
+  }
+
+  .info p {
+    font-size: 14px;
+  }
+
+  .logout-btn {
+    width: 100%;
+    padding: 10px;
+    font-size: 14px;
+    border-radius: 25px;
+  }
 }
