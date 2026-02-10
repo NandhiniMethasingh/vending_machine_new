@@ -6,18 +6,25 @@ import com.vending.dto.UserResponse;
 import com.vending.entity.User;
 import com.vending.entity.CustomerMtr;
 import com.vending.entity.PersonMtr;
+import com.vending.entity.TbAuditLog;
+import com.vending.entity.TbLoginCookie;
 import com.vending.entity.Cart;
 import com.vending.repository.UserRepository;
 import com.vending.repository.CustomerMtrRepository;
 import com.vending.repository.PersonMtrRepository;
+import com.vending.repository.TbAuditLogRepository;
+import com.vending.repository.TbLoginCookieRepository;
 import com.vending.repository.CartRepository;
 import com.vending.security.JwtTokenProvider;
 
 import jakarta.validation.Valid;
 
+import org.springframework.security.core.Authentication;
+import org.springframework.security.authentication.AuthenticationManager;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.security.authentication.UsernamePasswordAuthenticationToken;
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
@@ -222,69 +229,287 @@ public class GuestRegistrationService {
 }
 */
 
+// @Service
+// @Transactional
+// public class GuestRegistrationService {
+
+//     private static final Logger logger =
+//             LoggerFactory.getLogger(GuestRegistrationService.class);
+
+//     private final CustomerMtrRepository customerMtrRepository;
+//     private final PersonMtrRepository personMtrRepository;
+//     private final CartRepository cartRepository;
+//     private final PasswordEncoder passwordEncoder;
+
+
+// @Autowired
+// public GuestRegistrationService(
+//         CustomerMtrRepository customerMtrRepository,
+//         PersonMtrRepository personMtrRepository,
+//         CartRepository cartRepository,
+//         PasswordEncoder passwordEncoder) {
+
+//     this.customerMtrRepository = customerMtrRepository;
+//     this.personMtrRepository = personMtrRepository;
+//     this.cartRepository = cartRepository;
+//     this.passwordEncoder = passwordEncoder;
+// }
+// @Autowired
+// private UserRepository userRepository;
+
+
+
+
+//     /**
+//      * Save guest customer details only
+//      * NO user
+//      * NO JWT
+//      */
+//     public void saveGuestCustomer(GuestRegistrationRequest request) {
+
+//         logger.info(
+//             "Saving guest customer: name={}, email={}, phone={}, password={}, sessionId={}",
+//             request.getName(),
+//             request.getEmail(),
+//             request.getPhone(),
+//             request.getPassword(),
+//             request.getSessionId()
+//         );
+
+//         // =========================
+//         // 1️⃣ DUPLICATE VALIDATION
+//         // =========================
+//         if (customerMtrRepository.findByCusEmailId(request.getEmail()).isPresent()) {
+//             throw new IllegalArgumentException(
+//                 "Customer already exists with this email"
+//             );
+//         }
+
+//         if (customerMtrRepository.findByCusPhone(request.getPhone()).isPresent()) {
+//             throw new IllegalArgumentException(
+//                 "Customer already exists with this phone"
+//             );
+//         }
+
+//         // =========================
+//         // 2️⃣ CREATE PERSON
+//         // =========================
+//         PersonMtr person = new PersonMtr();
+//         person.setPersonType(6); // customer
+//         person.setPersonFname(request.getName());
+//         person.setPersonUid(UUID.randomUUID().toString());
+//         person.setPersonStatus(1);
+//         person.setPersonLocation(1);
+//         person.setPersonCreatedAt(LocalDateTime.now());
+//         person.setPersonTimestamp(LocalDateTime.now());
+
+//         person = personMtrRepository.save(person);
+
+//         // =========================
+//         // 3️⃣ CREATE CUSTOMER
+//         // =========================
+//         CustomerMtr customer = new CustomerMtr();
+//         customer.setCusId("CUS" + System.currentTimeMillis());
+//         customer.setCusName(request.getName());
+//         customer.setCusPersonId(person.getPersonId());
+//         customer.setCusEmailId(request.getEmail());
+//         customer.setCusPhone(request.getPhone());
+//         // 🔐 Store encrypted password
+//         customer.setCusPassword(
+//           passwordEncoder.encode(request.getPassword())
+//         );
+
+//         customer.setCusStatus(1);
+//         customer.setCusCreatedAt(LocalDateTime.now());
+//         customer.setCusUpdatedOn(LocalDateTime.now());
+//         customer.setCusTimestamp(LocalDateTime.now());
+
+//         customerMtrRepository.save(customer);
+
+//         // =========================
+//         // 4️⃣ OPTIONAL: LINK CART
+//         // =========================
+//         if (request.getSessionId() != null && !request.getSessionId().isBlank()) {
+
+//             cartRepository.findBySessionId(request.getSessionId())
+//                 .stream()
+//                 .findFirst()
+//                 .ifPresent(cart -> {
+//                     cart.setCreatedAt(LocalDateTime.now());
+//                     cartRepository.save(cart);
+
+//                     logger.info(
+//                         "Linked cart {} with guest customer {}",
+//                         cart.getCrtId(),
+//                         customer.getCusId()
+//                     );
+//                 });
+//         }
+
+//         logger.info("Guest customer saved successfully");
+//         public void login(String email, String rawPassword) {
+
+//     User user = userRepository.findByUserEmailId(email)
+//         .orElseThrow(() ->
+//             new IllegalArgumentException("Invalid email or password")
+//         );
+
+//     // 🔐 Compare hashed password
+//     if (!passwordEncoder.matches(rawPassword, user.getUserPassword())) {
+//         throw new IllegalArgumentException("Invalid email or password");
+//     }
+
+//     // ✅ Login success
+
+
+    
+
+// }
+// }
+
+
+
+// @Service
+// @Transactional
+// public class GuestRegistrationService {
+
+//     private static final Logger logger =
+//             LoggerFactory.getLogger(GuestRegistrationService.class);
+
+//     private final CustomerMtrRepository customerMtrRepository;
+//     private final PersonMtrRepository personMtrRepository;
+//     private final CartRepository cartRepository;
+//     private final PasswordEncoder passwordEncoder;
+//     private final JwtTokenProvider jwtTokenProvider;
+
+//     @Autowired
+//     public GuestRegistrationService(
+//             CustomerMtrRepository customerMtrRepository,
+//             PersonMtrRepository personMtrRepository,
+//             CartRepository cartRepository,
+//             PasswordEncoder passwordEncoder,
+//             JwtTokenProvider jwtTokenProvider) {
+
+//         this.customerMtrRepository = customerMtrRepository;
+//         this.personMtrRepository = personMtrRepository;
+//         this.cartRepository = cartRepository;
+//         this.passwordEncoder = passwordEncoder;
+//         this.jwtTokenProvider = jwtTokenProvider;
+//     }
+
+//     // =========================
+//     // SAVE CUSTOMER (SIGNUP)
+//     // =========================
+//     public void saveGuestCustomer(GuestRegistrationRequest request) {
+
+//         if (customerMtrRepository.findByCusEmailId(request.getEmail()).isPresent()) {
+//             throw new IllegalArgumentException("Customer already exists with this email");
+//         }
+
+//         if (customerMtrRepository.findByCusPhone(request.getPhone()).isPresent()) {
+//             throw new IllegalArgumentException("Customer already exists with this phone");
+//         }
+
+//         PersonMtr person = new PersonMtr();
+//         person.setPersonType(6);
+//         person.setPersonFname(request.getName());
+//         person.setPersonUid(UUID.randomUUID().toString());
+//         person.setPersonStatus(1);
+//         person.setPersonLocation(1);
+//         person.setPersonCreatedAt(LocalDateTime.now());
+//         person.setPersonTimestamp(LocalDateTime.now());
+
+//         person = personMtrRepository.save(person);
+
+//         CustomerMtr customer = new CustomerMtr();
+//         customer.setCusId("CUS" + System.currentTimeMillis());
+//         customer.setCusName(request.getName());
+//         customer.setCusPersonId(person.getPersonId());
+//         customer.setCusEmailId(request.getEmail());
+//         customer.setCusPhone(request.getPhone());
+//         customer.setCusPassword(passwordEncoder.encode(request.getPassword()));
+//         customer.setCusStatus(1);
+//         customer.setCusCreatedAt(LocalDateTime.now());
+//         customer.setCusUpdatedOn(LocalDateTime.now());
+//         customer.setCusTimestamp(LocalDateTime.now());
+
+//         customerMtrRepository.save(customer);
+//     }
+
+//     // =========================
+//     // LOGIN
+//     // =========================
+//     public String login(String email, String rawPassword) {
+
+//         CustomerMtr customer = customerMtrRepository
+//                 .findByCusEmailId(email)
+//                 .orElseThrow(() ->
+//                         new IllegalArgumentException("Invalid email or password")
+//                 );
+
+//         if (!passwordEncoder.matches(rawPassword, customer.getCusPassword())) {
+//             throw new IllegalArgumentException("Invalid email or password");
+//         }
+
+//         // ✅ JWT
+//         return jwtTokenProvider.generateToken(customer.getCusEmailId());
+//     }
+// }
+
+
 @Service
 @Transactional
 public class GuestRegistrationService {
 
-    private static final Logger logger =
-            LoggerFactory.getLogger(GuestRegistrationService.class);
-
+    // =========================
+    // 🔗 REPOSITORIES
+    // =========================
     private final CustomerMtrRepository customerMtrRepository;
     private final PersonMtrRepository personMtrRepository;
-    private final CartRepository cartRepository;
+    private final TbLoginCookieRepository loginCookieRepository;
+    private final TbAuditLogRepository auditLogRepository;
+
+    // =========================
+    // 🔐 SECURITY
+    // =========================
     private final PasswordEncoder passwordEncoder;
+    private final JwtTokenProvider jwtTokenProvider;
 
+    // =========================
+    // 🔧 CONSTRUCTOR INJECTION
+    // =========================
+    @Autowired
+    public GuestRegistrationService(
+            CustomerMtrRepository customerMtrRepository,
+            PersonMtrRepository personMtrRepository,
+            TbLoginCookieRepository loginCookieRepository,
+            TbAuditLogRepository auditLogRepository,
+            PasswordEncoder passwordEncoder,
+            JwtTokenProvider jwtTokenProvider) {
 
-@Autowired
-public GuestRegistrationService(
-        CustomerMtrRepository customerMtrRepository,
-        PersonMtrRepository personMtrRepository,
-        CartRepository cartRepository,
-        PasswordEncoder passwordEncoder) {
+        this.customerMtrRepository = customerMtrRepository;
+        this.personMtrRepository = personMtrRepository;
+        this.loginCookieRepository = loginCookieRepository;
+        this.auditLogRepository = auditLogRepository;
+        this.passwordEncoder = passwordEncoder;
+        this.jwtTokenProvider = jwtTokenProvider;
+    }
 
-    this.customerMtrRepository = customerMtrRepository;
-    this.personMtrRepository = personMtrRepository;
-    this.cartRepository = cartRepository;
-    this.passwordEncoder = passwordEncoder;
-}
-
-
-    /**
-     * Save guest customer details only
-     * NO user
-     * NO JWT
-     */
+    // =========================
+    // 📝 SIGNUP
+    // =========================
     public void saveGuestCustomer(GuestRegistrationRequest request) {
 
-        logger.info(
-            "Saving guest customer: name={}, email={}, phone={}, password={}, sessionId={}",
-            request.getName(),
-            request.getEmail(),
-            request.getPhone(),
-            request.getPassword(),
-            request.getSessionId()
-        );
-
-        // =========================
-        // 1️⃣ DUPLICATE VALIDATION
-        // =========================
         if (customerMtrRepository.findByCusEmailId(request.getEmail()).isPresent()) {
-            throw new IllegalArgumentException(
-                "Customer already exists with this email"
-            );
+            throw new IllegalArgumentException("Customer already exists with this email");
         }
 
         if (customerMtrRepository.findByCusPhone(request.getPhone()).isPresent()) {
-            throw new IllegalArgumentException(
-                "Customer already exists with this phone"
-            );
+            throw new IllegalArgumentException("Customer already exists with this phone");
         }
 
-        // =========================
-        // 2️⃣ CREATE PERSON
-        // =========================
         PersonMtr person = new PersonMtr();
-        person.setPersonType(6); // customer
+        person.setPersonType(6);
         person.setPersonFname(request.getName());
         person.setPersonUid(UUID.randomUUID().toString());
         person.setPersonStatus(1);
@@ -294,49 +519,87 @@ public GuestRegistrationService(
 
         person = personMtrRepository.save(person);
 
-        // =========================
-        // 3️⃣ CREATE CUSTOMER
-        // =========================
         CustomerMtr customer = new CustomerMtr();
         customer.setCusId("CUS" + System.currentTimeMillis());
         customer.setCusName(request.getName());
         customer.setCusPersonId(person.getPersonId());
         customer.setCusEmailId(request.getEmail());
         customer.setCusPhone(request.getPhone());
-        // 🔐 Store encrypted password
-        customer.setCusPassword(
-          passwordEncoder.encode(request.getPassword())
-        );
-
+        customer.setCusPassword(passwordEncoder.encode(request.getPassword()));
         customer.setCusStatus(1);
         customer.setCusCreatedAt(LocalDateTime.now());
         customer.setCusUpdatedOn(LocalDateTime.now());
         customer.setCusTimestamp(LocalDateTime.now());
 
         customerMtrRepository.save(customer);
+    }
+
+    // =========================
+    // 🔐 LOGIN + AUDIT + COOKIE
+    // =========================
+    public String login(String email, String rawPassword) {
+
+        CustomerMtr customer = customerMtrRepository
+                .findByCusEmailId(email)
+                .orElseThrow(() ->
+                        new IllegalArgumentException("Invalid email or password")
+                );
+
+        boolean success = passwordEncoder.matches(
+                rawPassword,
+                customer.getCusPassword()
+        );
 
         // =========================
-        // 4️⃣ OPTIONAL: LINK CART
+        // 🍪 LOGIN COOKIE
         // =========================
-        if (request.getSessionId() != null && !request.getSessionId().isBlank()) {
+        TbLoginCookie cookie = loginCookieRepository
+                .findByLoginCustomerId(customer.getCusId())
+                .orElse(new TbLoginCookie());
 
-            cartRepository.findBySessionId(request.getSessionId())
-                .stream()
-                .findFirst()
-                .ifPresent(cart -> {
-                    cart.setCreatedAt(LocalDateTime.now());
-                    cartRepository.save(cart);
+        cookie.setLoginCustomerId(customer.getCusId());
+        cookie.setLoginAttemptCount(
+                cookie.getLoginAttemptCount() == null
+                        ? 1
+                        : cookie.getLoginAttemptCount() + 1
+        );
+        cookie.setLoginLastLoginStatus(success ? 1 : 2); // 1=SUCCESS, 2=FAILURE
+        cookie.setLoginLastLoginAt(LocalDateTime.now());
+        cookie.setLoginOrgId(1);
+        cookie.setLoginCookieUpdatedAt(LocalDateTime.now());
 
-                    logger.info(
-                        "Linked cart {} with guest customer {}",
-                        cart.getCrtId(),
-                        customer.getCusId()
-                    );
-                });
+        cookie = loginCookieRepository.save(cookie);
+
+        // =========================
+        // 📜 AUDIT LOG
+        // =========================
+        TbAuditLog audit = new TbAuditLog();
+        audit.setAuditActivity(1); // LOGIN
+        audit.setAuditStatus(success ? 1 : 2);
+        audit.setAuditCustomerId(customer.getCusId());
+        audit.setAuditCookieId(cookie.getLoginId());
+        audit.setAuditOrgId(1);
+        audit.setAuditInformation(
+                success ? "Login successful" : "Invalid password"
+        );
+
+        auditLogRepository.save(audit);
+
+        // =========================
+        // ❌ STOP ON FAILURE
+        // =========================
+        if (!success) {
+            throw new IllegalArgumentException("Invalid email or password");
         }
 
-        logger.info("Guest customer saved successfully");
+        // =========================
+        // ✅ JWT ON SUCCESS
+        // =========================
+        return jwtTokenProvider.generateToken(customer.getCusEmailId());
     }
 }
+
+
+
 
 

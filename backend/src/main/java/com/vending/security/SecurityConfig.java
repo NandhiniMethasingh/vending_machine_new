@@ -52,23 +52,38 @@ public class SecurityConfig {
     
     @Bean
     public DaoAuthenticationProvider authenticationProvider() {
-        DaoAuthenticationProvider authProvider = new DaoAuthenticationProvider();
-        authProvider.setUserDetailsService(userDetailsService);
-        authProvider.setPasswordEncoder(passwordEncoder());
-        return authProvider;
-    }
+    DaoAuthenticationProvider authProvider = new DaoAuthenticationProvider();
+         authProvider.setUserDetailsService(userDetailsService);
+         authProvider.setPasswordEncoder(passwordEncoder());
+         return authProvider;
+     }
     
     @Bean
     public SecurityFilterChain filterChain(HttpSecurity http) throws Exception {
         http.cors().and().csrf().disable()
             .sessionManagement().sessionCreationPolicy(SessionCreationPolicy.STATELESS)
             .and()
+            // .authorizeHttpRequests(authz -> authz
+            //     .requestMatchers("/api/v1/auth/**").permitAll()
+            //     .requestMatchers("/api/v1/auth/login").permitAll()
+            //     .requestMatchers("/guest/**").permitAll()
+            //     .requestMatchers("/api/v1/health").permitAll()
+            //     .requestMatchers("/api/v1/dashboard/**").permitAll()
+            //     //.anyRequest().permitAll()
+            //     .anyRequest().authenticated()
+
+            // )
+            .authenticationProvider(authenticationProvider())
+
             .authorizeHttpRequests(authz -> authz
-                .requestMatchers("/api/v1/auth/**").permitAll()
-                .requestMatchers("/api/v1/health").permitAll()
-                .requestMatchers("/api/v1/dashboard/**").permitAll()
-                .anyRequest().permitAll()
-            )
+            //.requestMatchers("/api/v1/guest/**").permitAll()
+            .requestMatchers("/guest/**").permitAll()
+
+            .requestMatchers("/api/v1/auth/**").permitAll()
+            .requestMatchers("/api/v1/dashboard/**").authenticated()
+            .anyRequest().authenticated()
+        )
+
             .addFilterBefore(jwtAuthenticationFilter, UsernamePasswordAuthenticationFilter.class);
         
         return http.build();

@@ -12,6 +12,9 @@ import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
 
+import com.vending.dto.LoginRequest;
+
+
 import jakarta.validation.Valid;
 
 /*@RestController
@@ -56,9 +59,9 @@ import jakarta.validation.Valid;
 @RestController
 @RequestMapping("/guest")
 @Tag(name = "Guest Customer", description = "Guest customer APIs")
-    public class GuestRegistrationController {
+public class GuestRegistrationController {
 
-        private static final Logger logger =
+    private static final Logger logger =
             LoggerFactory.getLogger(GuestRegistrationController.class);
 
     private final GuestRegistrationService guestRegistrationService;
@@ -69,47 +72,50 @@ import jakarta.validation.Valid;
         this.guestRegistrationService = guestRegistrationService;
     }
 
-    /**
-     * Store guest customer details only
-     * No authentication
-     * No JWT
-     */
+    // =========================
+    // SAVE CUSTOMER
+    // =========================
     @PostMapping("/customer")
-    @Operation(
-        summary = "Save guest customer details",
-        description = "Stores customer name, email, phone into database"
-    )
     public ResponseEntity<ApiResponse<String>> saveGuestCustomer(
             @Valid @RequestBody GuestRegistrationRequest request) {
 
-        logger.info(
-            "Saving guest customer details: email={}, phone={}",
-            request.getEmail(),
-            request.getPhone()
-        );
-
         try {
             guestRegistrationService.saveGuestCustomer(request);
-
             return ResponseEntity.ok(
                 ApiResponse.success("Customer details saved successfully")
             );
 
         } catch (IllegalArgumentException ex) {
-
             return ResponseEntity.badRequest()
                 .body(ApiResponse.error(ex.getMessage(), "VALIDATION_ERROR"));
-
-        } catch (Exception ex) {
-
-            logger.error("Failed to save guest customer", ex);
-
-            return ResponseEntity.internalServerError()
-                .body(ApiResponse.error(
-                    "Failed to save customer details",
-                    "INTERNAL_SERVER_ERROR"
-                ));
         }
     }
-}
+
+    // =========================
+    // LOGIN
+    // =========================
+   @PostMapping("/login")
+ public ResponseEntity<ApiResponse<String>> login(
+         @Valid @RequestBody LoginRequest request) {
+
+     try {
+         String token = guestRegistrationService.login(
+             request.getEmail(),
+             request.getPassword()
+         );
+
+         return ResponseEntity.ok(
+             ApiResponse.success(token, "Login successful")
+         );
+
+     } catch (IllegalArgumentException ex) {
+         return ResponseEntity.badRequest()
+             .body(ApiResponse.error(
+                 ex.getMessage(),
+                 "LOGIN_FAILED"
+             ));
+     }
+ }
+
+    }
 

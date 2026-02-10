@@ -192,41 +192,81 @@ export class VendingDashboardComponent implements OnInit, OnDestroy {
     return 'stock-green';
   }
 
-addToCart(item: any) {
-  const qty = item.uiQuantity && item.uiQuantity > 0 ? item.uiQuantity : 1;
+ addToCart(item: any) {
+   const qty = item.uiQuantity && item.uiQuantity > 0 ? item.uiQuantity : 1;
 
   this.cartService.addToCart(
-    {
-      product: {
-        slotId: item.slotId,
-        productId: item.productId,
-        name: item.name,
-        price: Number(item.price),
-        stock: item.stock,
-        image: item.image,
-        color: item.color,
-        uiQuantity: item.uiQuantity
-      },
-      quantity: qty,
-      slotId: item.slotId,
-      price: item.price,
-      name: item.name,
-      image: item.image,
-      color: item.color
-    },
-    this.vm.machine?.id ? 1 : 0
-  );
+   {
+     product: {
+       slotId: item.slotId,
+       productId: item.productId,
+       name: item.name,
+       price: Number(item.price),
+       stock: item.stock,
+       image: item.image,
+       color: item.color,
+       uiQuantity: item.uiQuantity
+     },
+     quantity: qty,
+     slotId: item.slotId,
+     price: item.price,
+     name: item.name,
+     image: item.image,
+     color: item.color
+   },
+   this.vm.machine?.id ? 1 : 0
+ );
 
-  item.uiQuantity = 1;
-  item.quantity = 1;
 
-  // ✅ PER-PRODUCT feedback
-  item.itemAdded = true;
+   item.uiQuantity = 1;
+   item.quantity = 1;
 
-  setTimeout(() => {
-    item.itemAdded = false;
-  }, 2000);
-}
+   // ✅ PER-PRODUCT feedback
+   item.itemAdded = true;
+
+   setTimeout(() => {
+     item.itemAdded = false;
+   }, 2000);
+ }
+
+// addToCart(item: any) {
+
+//   if (!this.vm.machine) {
+//     console.error('❌ Machine not loaded yet');
+//     return;
+//   }
+
+//   const qty = item.uiQuantity && item.uiQuantity > 0 ? item.uiQuantity : 1;
+
+//   this.cartService.addToCart(
+//     {
+//       product: {
+//         slotId: item.slotId,
+//         productId: item.productId,
+//         name: item.name,
+//         price: Number(item.price),
+//         stock: item.stock,
+//         image: item.image,
+//         color: item.color,
+//         uiQuantity: item.uiQuantity
+//       },
+//       quantity: qty,
+//       slotId: item.slotId,
+//       price: item.price,
+//       name: item.name,
+//       image: item.image,
+//       color: item.color
+//     },
+//     +this.vm.machine.id   // ✅ now SAFE
+//   );
+
+//   item.uiQuantity = 1;
+//   item.quantity = 1;
+
+//   item.itemAdded = true;
+//   setTimeout(() => (item.itemAdded = false), 2000);
+// }
+
 
 
   goToCart() {

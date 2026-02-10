@@ -1,5 +1,3 @@
-
-
 // import { Injectable, Inject, PLATFORM_ID } from '@angular/core';
 // import { HttpClient } from '@angular/common/http';
 // import { BehaviorSubject } from 'rxjs';
@@ -9,7 +7,6 @@
 // @Injectable({ providedIn: 'root' })
 // export class CartService {
 
-//   // 🔑 Backend base URL
 //   private readonly BASE_URL = 'http://localhost:8080/api/v1';
 
 //   cartItems: SelectedItem[] = [];
@@ -18,8 +15,10 @@
 //   private sessionId: string | null = null;
 //   private cartCreated = false;
 //   private isBrowser = false;
-//   private machineId: number | null = null;
+
+//   private machineId!: number;
 //   private cartId: number | null = null;
+//   private cartCreating = false;
 
 
 //   constructor(
@@ -27,27 +26,22 @@
 //     @Inject(PLATFORM_ID) private platformId: Object
 //   ) {
 //     this.isBrowser = isPlatformBrowser(this.platformId);
-
 //     if (this.isBrowser) {
 //       this.sessionId = localStorage.getItem('CART_SESSION_ID');
-//       this.cartCreated = !!this.sessionId;
 //     }
 //   }
 
-//     setMachine(machineId: number) {
+//   /* ================= MACHINE ================= */
+
+//   setMachine(machineId: number) {
 //     this.machineId = machineId;
 //   }
 
-//   setCartId(cartId: number) {
-//     this.cartId = cartId;
-//   }
-
-//   /* ================= CART SNAPSHOT ================= */
+//   /* ================= SNAPSHOT ================= */
 
 //   getCartSnapshot() {
-//     if (!this.sessionId || !this.machineId || !this.cartId) {
-//       return null;
-//     }
+//     //if (!this.sessionId || !this.machineId || !this.cartId) return null;
+//     if (!this.sessionId || !this.cartId) return null;
 
 //     return {
 //       sessionId: this.sessionId,
@@ -57,133 +51,238 @@
 //     };
 //   }
 
-//   /* ================= CREATE CART ================= */
+//   /* ================= LOAD EXISTING CART ================= */
 
-//   private createCartIfNeeded(machineId: number, cb: () => void) {
-//     console.log('createCartIfNeeded called');
-//     if (this.cartCreated && this.sessionId) {
-//       cb();
+//   loadExistingCart(machineId: number) {
+//     if (!this.sessionId) {
+//       this.cartCreated = false;
 //       return;
 //     }
 
-//     this.http
-//       .post<any>(`${this.BASE_URL}/cart/create`, { machineId })
-//       .subscribe(res => {
-//         this.sessionId = res.data.sessionId;
-//         this.cartCreated = true;
-
-//         if (this.isBrowser) {
-//           localStorage.setItem('CART_SESSION_ID', this.sessionId!);
+//     this.http.get<any>(`${this.BASE_URL}/cart`, {
+//       params: {
+//         sessionId: this.sessionId,
+//         vmMchId: machineId
+//       }
+//     }).subscribe({
+//       next: (res) => {
+//         if (res?.data?.cartId) {
+//           this.cartId = res.data.cartId;
+//           this.cartCreated = true;
+//         } else {
+//           this.clear();
 //         }
-
-//         cb();
-//       });
+//       },
+//       error: () => this.clear()
+//     });
 //   }
+
+//   /* ================= CREATE CART ================= */
+
+//  private createCartIfNeeded(machineId: number, cb: () => void) {
+//   if (this.cartCreated || this.cartCreating) {
+//     cb();
+//     return;
+//   }
+
+//   this.cartCreating = true;
+
+//   this.http.post<any>(`${this.BASE_URL}/cart/create`, { machineId })
+//     .subscribe({
+//       next: res => {
+//         this.sessionId = res.data.sessionId;
+//         this.cartId = res.data.cartId;
+//         this.cartCreated = true;
+//         this.cartCreating = false;
+
+//         localStorage.setItem('CART_SESSION_ID', this.sessionId!);
+//         cb();
+//       },
+//       error: err => {
+//         console.error('❌ Cart creation failed', err);
+//         this.cartCreating = false;
+//       }
+//     });
+// }
+
 
 //   /* ================= ADD TO CART ================= */
-// addToCart(item: SelectedItem, machineId: number) {
 
-//   const qty = item.quantity ? Number(item.quantity) : 1;
 
-//   const existing = this.cartItems.find(x => x.slotId === item.slotId);
+//   /* ================= ADD TO CART ================= */
 
-//   if (existing) {
-//     existing.quantity += qty;
-//   } else {
-//     this.cartItems.push({ ...item, quantity: qty });
-//   }
+//   addToCart(item: SelectedItem, machineId: number) {
+//    const qty = Number(item.quantity) || 1;
 
-//   this.items$.next([...this.cartItems]);
+//    const existing = this.cartItems.find(x => x.slotId === item.slotId);
+//    if (existing) {
+//      existing.quantity += qty;
+//    } else {
+//      this.cartItems.push({ ...item, quantity: qty });
+//    }
 
-//   this.createCartIfNeeded(machineId, () => {
-//     this.http.post(`${this.BASE_URL}/cart/items`, {
-//       sessionId: this.sessionId,
-//       items: [{
+//    this.items$.next([...this.cartItems]);
+
+//    this.createCartIfNeeded(machineId, () => {
+//      this.http.post(`${this.BASE_URL}/cart/items`, {
+//        sessionId: this.sessionId,
+//        cartId: this.cartId,
+//        vmMchId: machineId,
+//        items: [
+//          {
+//            itemId: item.product.productId,
+//                       quantity: qty
+//          }
+//        ]
+//      }).subscribe({
+//        next: res => {
+//          console.log('✅ Add to cart response:', res);
+//        },
+//        error: err => console.error('❌ Add to cart failed', err)
+//      });
+//    });
+//  }
+ 
+
+//   //  addToCart(item: SelectedItem, machineId: number) {
+//   //   const qty = Number(item.quantity) || 1;
+
+//   //    const existing = this.cartItems.find(x => x.slotId === item.slotId);
+//   //    if (existing) existing.quantity += qty;
+//   //    else this.cartItems.push({ ...item, quantity: qty });
+
+//   //    this.items$.next([...this.cartItems]);
+
+//   //    this.createCartIfNeeded(machineId, () => {
+//   //      this.http.post(`${this.BASE_URL}/cart/items`, {
+//   //        sessionId: this.sessionId,
+//   //        items: [{ itemId: item.product.productId, quantity: qty }]
+//   //      }).subscribe();
+//   //    });
+//   //  }
+        
+//   /* ================= UPDATE QUANTITY ================= */
+
+//   /* ================= UPDATE QUANTITY ================= */
+
+// updateQuantity(slotId: string, diff: number) {
+//   const item = this.cartItems.find(i => i.slotId === slotId);
+//   if (!item || !this.sessionId || !this.cartId) return;
+
+//   this.http.post(`${this.BASE_URL}/cart/items/update`, {
+//     sessionId: this.sessionId,
+//     cartId: this.cartId,
+//     vmMchId: this.machineId,
+//     items: [
+//       {
 //         itemId: item.product.productId,
-//         quantity: qty   // 🔥 SEND ONLY INCREMENT
-//       }]
-//     }).subscribe();
+//         quantity: diff
+//       }
+//     ]
+//   }).subscribe({
+//     next: () => {
+//       item.quantity += diff;
+
+//       if (item.quantity <= 0) {
+//         this.cartItems = this.cartItems.filter(
+//           i => i.slotId !== slotId
+//         );
+//       }
+
+//       this.items$.next([...this.cartItems]);
+//     },
+//     error: err => {
+//       console.error('❌ Quantity update failed', err);
+//     }
 //   });
 // }
 
 
+// //   updateQuantity(slotId: string, diff: number) {
+// //   const item = this.cartItems.find(i => i.slotId === slotId);
+// //   if (!item || !this.sessionId) return;
 
-//   /* ================= UPDATE QTY ================= */
+// //   this.http.post(`${this.BASE_URL}/cart/items/update`, {
+// //     sessionId: this.sessionId,
+// //     items: [{ itemId: item.product.productId, quantity: diff }]
+// //   }).subscribe({
+// //     next: () => {
+// //       item.quantity += diff;
 
-//   updateQuantity(slotId: string, change: number) {
-//     const item = this.cartItems.find(x => x.slotId === slotId);
-//     if (!item || !this.sessionId) return;
+// //       if (item.quantity <= 0) {
+// //         this.cartItems = this.cartItems.filter(
+// //           i => i.slotId !== slotId
+// //         );
+// //       }
 
-//     item.quantity += change;
+// //       this.items$.next([...this.cartItems]);
+// //     },
+// //     error: err => {
+// //       console.error('❌ Quantity update failed', err);
+// //     }
+// //   });
+// // }
 
-//     if (item.quantity <= 0) {
-//       this.cartItems = this.cartItems.filter(x => x.slotId !== slotId);
-//     }
+//   /* ================= REMOVE ITEM ================= */
 
-//     this.items$.next(this.cartItems);
-
-//     this.http.post(`${this.BASE_URL}/cart/items`, {
-//       sessionId: this.sessionId,
-//       items: [{
-//         itemId: item.product.productId,
-//         quantity: item.quantity
-//       }]
-//     }).subscribe();
-//   }
-
-//   loadExistingCart(machineId: number) {
+//   removeItem(itemId: number) {
 //   if (!this.sessionId) return;
 
-//   this.http.get<any>(`${this.BASE_URL}/cart`, {
-//     params: {
-//       sessionId: this.sessionId,
-//       vmMchId: machineId
-//     }
-//   }).subscribe(res => {
-//     console.log('Existing cart response:', res);
-
-//     if (res?.data?.cartId) {
-//       this.cartId = res.data.cartId;
-//       this.cartCreated = true;
-
-//       console.log('Existing cart loaded:', this.cartId);
-//     } else {
-//       console.log('No active cart found, new cart will be created');
-//       this.cartCreated = false;
-//       this.cartId = null;
-//     }
-
-//   }, err => {
-//     console.error('❌ Failed to load cart', err);
-//   });
+//   return this.http.delete(
+//     `${this.BASE_URL}/cart/item/${itemId}`,
+//     { params: { sessionId: this.sessionId } }
+//   );
 // }
 
+//   /* ================= TOTALS ================= */
 
-//   /* ================= HELPERS ================= */
-
-//   getCartItems() {
-//     return this.cartItems;
+//   getCartTotals(cartId: number) {
+//     return this.http.get<any>(`${this.BASE_URL}/cart/${cartId}/totals`);
 //   }
 
-//   clear() {
-//     this.cartItems = [];
-//     this.items$.next(this.cartItems);
-
-//     if (this.isBrowser) {
-//       localStorage.removeItem('CART_SESSION_ID');
-//     }
-
-//     this.sessionId = null;
-//     this.cartCreated = false;
-//   }
-
-//   getTotal() {
+//   getTotal(): number {
 //     return this.cartItems.reduce(
 //       (sum, i) => sum + Number(i.price) * Number(i.quantity || 0),
 //       0
 //     );
 //   }
+
+//   /* ================= CLEAR CART ================= */
+
+//   clear() {
+//     this.cartItems = [];
+//     this.items$.next([]);
+//     localStorage.removeItem('CART_SESSION_ID');
+//     this.sessionId = null;
+//     this.cartId = null;
+//     this.cartCreated = false;
+//   }
+
+//   /* ================= AUTH ================= */
+
+//   login(payload: { email: string; password: string }) {
+//     return this.http.post<any>(`${this.BASE_URL}/guest/login`, payload);
+//   }
+
+//   registerGuestCustomer(payload: {
+//     name: string;
+//     email: string;
+//     phone: string;
+//     password?: string;
+//     sessionId?: string | null;
+//   }) {
+//     return this.http.post<any>(
+//       `${this.BASE_URL}/guest/customer`,
+//       payload
+//     );
+//   }
+
+// //   refreshTotals(cartId: number) {
+// //   return this.http.get<any>(`${this.BASE_URL}/cart/${cartId}/totals`);
+// // }
+
 // }
+
 
 
 import { Injectable, Inject, PLATFORM_ID } from '@angular/core';
@@ -221,6 +320,22 @@ export class CartService {
       this.sessionId = localStorage.getItem('CART_SESSION_ID');
     }
   }
+  /* ================= AUTH ================= */
+
+// login(payload: { email: string; password: string }) {
+//   return this.http.post<{
+//     data: string; // JWT token
+//     message?: string;
+//   }>(`${this.BASE_URL}/auth/login`, payload);
+// }
+login(payload: { email: string; password: string }) {
+  return this.http.post<any>(
+    `${this.BASE_URL}/guest/login`,
+    payload
+  );
+}
+
+
 
   /* ================= MACHINE / CART ================= */
 
@@ -447,151 +562,3 @@ removeItem(slotId: string) {
 
 
 }
-
-
-
-// import { Injectable } from '@angular/core';
-// import { HttpClient } from '@angular/common/http';
-// import { BehaviorSubject } from 'rxjs';
-// import { SelectedItem } from '../models/product.model';
-
-// @Injectable({ providedIn: 'root' })
-// export class CartService {
-
-//   private readonly BASE_URL = 'http://172.16.211.18:8080/api/v1';
-
-//   cartItems: SelectedItem[] = [];
-//   items$ = new BehaviorSubject<SelectedItem[]>([]);
-
-//   private sessionId: string | null = null;
-//   private cartId: number | null = null;
-//   private machineId!: number;
-
-//   constructor(private http: HttpClient) {
-//     this.sessionId = localStorage.getItem('CART_SESSION_ID');
-//   }
-
-//   /* ================= MACHINE ================= */
-//   setMachine(machineId: number) {
-//     this.machineId = machineId;
-//   }
-
-//   getMachine() {
-//     return this.machineId;
-//   }
-
-//   /* ================= SNAPSHOT ================= */
-//   getCartSnapshot() {
-//     if (!this.sessionId || !this.cartId) return null;
-//     return {
-//       sessionId: this.sessionId,
-//       cartId: this.cartId,
-//       machineId: this.machineId,
-//       items: this.cartItems
-//     };
-//   }
-
-//   /* ================= LOAD EXISTING CART ================= */
-//   loadExistingCart(machineId: number) {
-//     if (!this.sessionId) return;
-
-//     this.http.get<any>(`${this.BASE_URL}/cart`, {
-//       params: { sessionId: this.sessionId, vmMchId: machineId }
-//     }).subscribe(res => {
-//       if (res?.data?.cartId) {
-//         this.cartId = res.data.cartId;
-//       } else {
-//         localStorage.removeItem('CART_SESSION_ID');
-//         this.sessionId = null;
-//       }
-//     });
-//   }
-
-//   /* ================= CREATE CART ================= */
-//   private createCartIfNeeded(cb: () => void) {
-//     if (this.cartId) {
-//       cb();
-//       return;
-//     }
-
-//     this.http.post<any>(`${this.BASE_URL}/cart/create`, {
-//       machineId: this.machineId
-//     }).subscribe(res => {
-//       this.sessionId = res.data.sessionId;
-//       this.cartId = res.data.cartId;
-//       localStorage.setItem('CART_SESSION_ID', this.sessionId!);
-//       cb();
-//     });
-//   }
-
-//   /* ================= ADD TO CART ================= */
-//   addToCart(item: SelectedItem, machineId: number) {
-//     const qty = Number(item.quantity) || 1;
-
-//     const existing = this.cartItems.find(x => x.slotId === item.slotId);
-//     if (existing) {
-//       existing.quantity += qty;
-//     } else {
-//       this.cartItems.push({ ...item, quantity: qty });
-//     }
-
-//     this.items$.next([...this.cartItems]);
-
-//     this.createCartIfNeeded(() => {
-//       this.http.post(`${this.BASE_URL}/cart/items`, {
-//         sessionId: this.sessionId,
-//         items: [{
-//           itemId: Number(item.product.productId),
-//           quantity: qty
-//         }]
-//       }).subscribe();
-//     });
-//   }
-
-//   /* ================= UPDATE QTY (CART PAGE ONLY) ================= */
-//   updateQuantity(slotId: string, diff: number) {
-//     const item = this.cartItems.find(i => i.slotId === slotId);
-//     if (!item) return;
-
-//     item.quantity += diff;
-
-//     if (item.quantity <= 0) {
-//       this.cartItems = this.cartItems.filter(i => i.slotId !== slotId);
-//     }
-
-//     this.items$.next([...this.cartItems]);
-
-//     this.http.post(`${this.BASE_URL}/cart/items`, {
-//       sessionId: this.sessionId,
-//       items: [{
-//         itemId: Number(item.product.productId),
-//         quantity: item.quantity
-//       }]
-//     }).subscribe();
-//   }
-
-//   /* ================= TOTALS ================= */
-//   getCartTotals(cartId: number) {
-//     return this.http.get<any>(`${this.BASE_URL}/cart/${cartId}/totals`);
-//   }
-
-//   /* ================= HELPERS ================= */
-//   getCartItems() {
-//     return this.cartItems;
-//   }
-
-//   clear() {
-//     this.cartItems = [];
-//     this.items$.next([]);
-//     localStorage.removeItem('CART_SESSION_ID');
-//     this.sessionId = null;
-//     this.cartId = null;
-//   }
-
-//   //   getTotal() {
-//   //   return this.cartItems.reduce(
-//   //     (sum, i) => sum + Number(i.price) * Number(i.quantity || 0),
-//   //     0
-//   //   );
-//   // }
-// }
