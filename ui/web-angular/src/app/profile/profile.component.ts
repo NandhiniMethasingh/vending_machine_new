@@ -1,6 +1,7 @@
 import { Component, OnInit } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { Router } from '@angular/router';
+import { AuthService } from '../services/auth.service';
 
 @Component({
   selector: 'app-profile',
@@ -14,7 +15,9 @@ export class ProfileComponent implements OnInit {
   name: string = '';
   email: string = '';
 
-  constructor(private router: Router) {}
+  constructor(
+    private router: Router,
+    private authService: AuthService) {}
 
   ngOnInit() {
     // Get data saved during login
@@ -25,12 +28,14 @@ export class ProfileComponent implements OnInit {
     if (storedEmail) this.email = storedEmail;
   }
 
-  logout() {
-    localStorage.removeItem('isLoggedIn');
+logout() {
+  this.authService.logout().subscribe(() => {
+    // Clear local storage    localStorage.removeItem('JWT_TOKEN');
     localStorage.removeItem('userName');
     localStorage.removeItem('userEmail');
-
-    // Go back to home and show Login/Signup again
+    localStorage.removeItem('isLoggedIn');
     this.router.navigate(['/home']);
-  }
+  });
+}
+
 }

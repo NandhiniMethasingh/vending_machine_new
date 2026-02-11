@@ -64,18 +64,38 @@ export class VendingDashboardComponent implements OnInit, OnDestroy {
       this.userName = localStorage.getItem('userName'); // ✅ match login key
       this.isLoggedIn = localStorage.getItem('isLoggedIn') === 'true';
     }
-
+    
     this.vm.products$.subscribe((products: any[]) => {
 
-      this.loading = false;
+      // this.loading = false;
 
-      if (products?.length) {
-        products.forEach(p => {
-          p.uiQuantity = 0;
-        });
+      // if (products?.length) {
+      //   // products.forEach(p => {
+      //   //   p.uiQuantity = 0;
+      //   });
+      // }
+
+      // this.cdr.detectChanges();
+        this.loading = false;
+
+  const cartItems = this.cartService.getCartItems(); // create this getter
+
+  if (products?.length) {
+    products.forEach(p => {
+
+      const cartItem = cartItems.find((ci: { product: { productId: any; }; }) => ci.product.productId === p.productId);
+
+      if (cartItem) {
+        p.uiQuantity = cartItem.quantity;
+        p.stock = p.stock - cartItem.quantity; // reduce stock correctly
+      } else {
+        p.uiQuantity = 0;
       }
+    });
+  }
 
-      this.cdr.detectChanges();
+  this.cdr.detectChanges();
+
     });
 
     this.cartSub = this.cartService.items$.subscribe(items => {

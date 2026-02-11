@@ -1,96 +1,125 @@
-// package com.vending.service;
+package com.vending.service;
 
-// import com.vending.entity.CustomerMtr;
-// import com.vending.entity.TbAuditLog;
-// import com.vending.entity.TbLoginCookie;
-// import com.vending.repository.CustomerMtrRepository;
-// import com.vending.repository.TbAuditLogRepository;
-// import com.vending.repository.TbLoginCookieRepository;
-// import com.vending.security.JwtTokenProvider;
+import java.time.LocalDateTime;
 
-// import org.springframework.beans.factory.annotation.Autowired;
-// import org.springframework.security.authentication.AuthenticationManager;
-// import org.springframework.security.authentication.UsernamePasswordAuthenticationToken;
-// import org.springframework.security.core.Authentication;
-// import org.springframework.security.crypto.password.PasswordEncoder;
-// import org.springframework.stereotype.Service;
-// import org.springframework.transaction.annotation.Transactional;
+import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.security.crypto.password.PasswordEncoder;
+import org.springframework.stereotype.Service;
 
-// import java.time.LocalDateTime;
+import com.vending.entity.CustomerMtr;
+import com.vending.entity.TbAuditLog;
+import com.vending.entity.TbLoginCookie;
+import com.vending.repository.CustomerMtrRepository;
+import com.vending.repository.TbAuditLogRepository;
+import com.vending.repository.TbLoginCookieRepository;
+import com.vending.security.JwtTokenProvider;
 
-// import javax.naming.AuthenticationException;
+@Service
+public class LoginService {
 
-// import java.sql.Timestamp;
+    @Autowired
+    private CustomerMtrRepository customerMtrRepository;
 
-// @Service
-// @Transactional
-// public class LoginService {
+    @Autowired
+    private PasswordEncoder passwordEncoder;
 
-//     @Autowired
-//     private CustomerMtrRepository customerMtrRepository;
+    @Autowired
+    private TbLoginCookieRepository loginCookieRepository;
 
-//     @Autowired
-//     private TbLoginCookieRepository loginCookieRepository;
+    @Autowired
+    private TbAuditLogRepository auditLogRepository;
 
-//     @Autowired
-//     private TbAuditLogRepository auditLogRepository;
+    @Autowired
+    private JwtTokenProvider jwtTokenProvider;
 
-//     @Autowired
-//     private PasswordEncoder passwordEncoder;
+    public String login(String email, String rawPassword) {
 
-//     @Autowired
-//     private JwtTokenProvider jwtTokenProvider;
+        CustomerMtr customer = customerMtrRepository
+                .findByCusEmailId(email)
+                .orElseThrow(() ->
+                        new IllegalArgumentException("Invalid email or password")
+                );
 
-//     @Autowired
-//     private AuthenticationManager authenticationManager;
+        boolean success = passwordEncoder.matches(
+                rawPassword,
+                customer.getCusPassword()
+        );
 
-//    public String login(String email, String password) throws AuthenticationException {
+        // =========================
+        // LOGIN COOKIE (DB)
+        // =========================
+        TbLoginCookie cookie = loginCookieRepository
+                .findByLoginCustomerId(customer.getCusId())
+                .orElse(new TbLoginCookie());
 
-//     CustomerMtr customer =
-//         customerMtrRepository.findByCusEmailId(email)
-//             .orElseThrow(() ->
-//                 new IllegalArgumentException("Invalid email or password")
-//             );
+        cookie.setLoginCustomerId(customer.getCusId());
+        cookie.setLoginAttemptCount(
+                cookie.getLoginAttemptCount() == null
+                        ? 1
+                        : cookie.getLoginAttemptCount() + 1
+        );
+        cookie.setLoginLastLoginStatus(success ? 1 : 2);
+        cookie.setLoginLastLoginAt(LocalDateTime.now());
+        cookie.setLoginOrgId(1);
+        cookie.setLoginCookieUpdatedAt(LocalDateTime.now());
 
-//     TbLoginCookie loginCookie =
-//         loginCookieRepository
-//             .findByLoginCustomerId(customer.getCusId())
-//             .orElse(new TbLoginCookie());
+        cookie = loginCookieRepository.save(cookie);
 
-//     // 🔐 AUTHENTICATION
-//     Authentication authentication =
-//         authenticationManager.authenticate(
-//             new UsernamePasswordAuthenticationToken(email, password)
-//         );
+        // =========================
+        // AUDIT LOG
+        // =========================
+        TbAuditLog audit = new TbAuditLog();
+        audit.setAuditActivity(1); // LOGIN
+        audit.setAuditStatus(success ? 1 : 2);
+        audit.setAuditCustomerId(customer.getCusId());
+        audit.setAuditCookieId(cookie.getLoginId());
+        audit.setAuditOrgId(1);
+        audit.setAuditInformation(
+                success ? "Login successful" : "Invalid password"
+        );
 
-//     // =========================
-//     // ✅ LOGIN SUCCESS
-//     // =========================
-//     loginCookie.setLoginCustomerId(customer.getCusId());
-//     loginCookie.setLoginAttemptCount(
-//         loginCookie.getLoginAttemptCount() == null
-//             ? 1
-//             : loginCookie.getLoginAttemptCount() + 1
-//     );
-//     loginCookie.setLoginLastLoginStatus(1); // SUCCESS
-//     loginCookie.setLoginLastLoginAt(LocalDateTime.now());
-//     loginCookie.setLoginOrgId(1);
-//     loginCookie.setLoginCookieUpdatedAt(LocalDateTime.now());
+        auditLogRepository.save(audit);
 
-//     loginCookieRepository.save(loginCookie);
+        if (!success) {
+            throw new IllegalArgumentException("Invalid email or password");
+        }
 
-//     TbAuditLog audit = new TbAuditLog();
-//     audit.setAuditActivity(1); // LOGIN
-//     audit.setAuditStatus(1);   // SUCCESS
-//     audit.setAuditCustomerId(customer.getCusId());
-//     audit.setAuditUserId(customer.getCusPersonId());
-//     audit.setAuditCookieId(loginCookie.getLoginId());
-//     audit.setAuditOrgId(1);
-//     audit.setAuditInformation("Login successful");
+        // =========================
+        // JWT
+        // =========================
+        return jwtTokenProvider.generateToken(customer.getCusEmailId());
+    }
 
-//     auditLogRepository.save(audit);
+    public void logout(String customerEmail) {
 
-//     // 🔑 JWT
-//     return jwtTokenProvider.generateToken(authentication);
-//     }
-// }
+    CustomerMtr customer = customerMtrRepository
+            .findByCusEmailId(customerEmail)
+            .orElseThrow(() ->
+                    new IllegalArgumentException("Customer not found")
+            );
+
+    // =========================
+    // LOGIN COOKIE UPDATE
+    // =========================
+    loginCookieRepository
+        .findByLoginCustomerId(customer.getCusId())
+        .ifPresent(cookie -> {
+            cookie.setLoginLastLoginStatus(3); // 3 = LOGOUT
+            cookie.setLoginCookieUpdatedAt(LocalDateTime.now());
+            loginCookieRepository.save(cookie);
+        });
+
+    // =========================
+    // AUDIT LOG
+    // =========================
+    TbAuditLog audit = new TbAuditLog();
+    audit.setAuditActivity(2); // LOGOUT
+    audit.setAuditStatus(1);   // SUCCESS
+    audit.setAuditCustomerId(customer.getCusId());
+    audit.setAuditOrgId(1);
+    audit.setAuditInformation("Logout successful");
+
+    auditLogRepository.save(audit);
+}
+
+}

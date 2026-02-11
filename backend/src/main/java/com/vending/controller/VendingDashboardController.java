@@ -21,7 +21,7 @@ import org.springframework.web.bind.annotation.*;
 @RequestMapping("/dashboard")
 @Validated
 @Tag(name = "Vending Dashboard", description = "APIs for vending machine dashboard operations")
-@SecurityRequirement(name = "bearerAuth")
+//@SecurityRequirement(name = "bearerAuth")
 public class VendingDashboardController {
     
     private static final Logger logger = LoggerFactory.getLogger(VendingDashboardController.class);

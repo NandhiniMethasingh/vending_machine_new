@@ -5,6 +5,7 @@ import { FormsModule } from '@angular/forms';
 import { InputTextModule } from 'primeng/inputtext';
 import { ButtonModule } from 'primeng/button';
 import { CartService } from '../services/cart.service';
+import { AuthService } from '../services/auth.service';
 
 @Component({
   selector: 'app-login',
@@ -22,7 +23,8 @@ export class LoginPageComponent {
 
   constructor(
     private router: Router,
-    private cartService: CartService
+    private cartService: CartService,
+    private authService: AuthService,
   ) {}
 
   togglePassword(): void {
@@ -67,7 +69,14 @@ isValidPassword(password: string): boolean {
       next: (res: any) => {
         localStorage.setItem('isLoggedIn', 'true');
         localStorage.setItem('JWT_TOKEN', res.data);
-        console.log('JWT TOKEN:', res.data);
+        console.log('JWT TOKEN:', res.data);}
+
+    this.authService.login(payload).subscribe({
+      next: (res: any) => {
+        localStorage.setItem('isLoggedIn', 'true');
+        localStorage.setItem('JWT_TOKEN', res.data);
+        console.log('Login successful, token stored in localStorage', res.data);
+
         localStorage.setItem('userName', this.email.split('@')[0]);
         localStorage.setItem('userEmail', this.email);
 
@@ -85,7 +94,8 @@ isValidPassword(password: string): boolean {
         alert(err.error?.message || 'Invalid email or password');
       }
     });
-  }
+  })
+}
 
   goToSignup(): void {
     this.router.navigate(['/create-account']);
