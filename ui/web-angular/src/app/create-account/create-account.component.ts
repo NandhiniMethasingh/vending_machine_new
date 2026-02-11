@@ -117,4 +117,5 @@ export class CreateAccountComponent {
 
   return hasUpper && hasLower && hasSpecial;
 }
+
 }

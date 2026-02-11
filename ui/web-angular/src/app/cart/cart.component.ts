@@ -50,7 +50,7 @@ export class CartComponent implements OnInit {
   selectedProduct: any = null;
   // ⭐ Added for checkbox //
   accountCreated = false;
-  username = '';
+  name = '';
   phone = '';
   email = '';
   password = '';  

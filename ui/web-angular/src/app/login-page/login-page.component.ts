@@ -64,17 +64,24 @@ isValidPassword(password: string): boolean {
     };
 
     this.cartService.login(payload).subscribe({
-      next: (res) => {
-        // 🔍 STEP 1 — SEE JWT IN CONSOLE
-        console.log('JWT TOKEN:', res.data);
-
-        // 🔐 STEP 2 — SAVE JWT (MATCH INTERCEPTOR KEY)
+      next: (res: any) => {
+        localStorage.setItem('isLoggedIn', 'true');
         localStorage.setItem('JWT_TOKEN', res.data);
+        console.log('JWT TOKEN:', res.data);
+        localStorage.setItem('userName', this.email.split('@')[0]);
+        localStorage.setItem('userEmail', this.email);
 
-        // ✅ STEP 3 — NAVIGATE
+        // Profile data for profile page
+        const profile = {
+          username: this.email.split('@')[0],
+          email: this.email,
+          mobile: ''
+        };
+        localStorage.setItem('userProfile', JSON.stringify(profile));
+
         this.router.navigate(['/home']);
       },
-      error: (err) => {
+      error: (err: any) => {
         alert(err.error?.message || 'Invalid email or password');
       }
     });
