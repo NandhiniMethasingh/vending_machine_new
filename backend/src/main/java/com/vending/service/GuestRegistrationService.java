@@ -534,69 +534,69 @@ public class GuestRegistrationService {
         customerMtrRepository.save(customer);
     }
 
-    // =========================
-    // 🔐 LOGIN + AUDIT + COOKIE
-    // =========================
-    public String login(String email, String rawPassword) {
+    // // =========================
+    // // 🔐 LOGIN + AUDIT + COOKIE
+    // // =========================
+    // public String login(String email, String rawPassword) {
 
-        CustomerMtr customer = customerMtrRepository
-                .findByCusEmailId(email)
-                .orElseThrow(() ->
-                        new IllegalArgumentException("Invalid email or password")
-                );
+    //     CustomerMtr customer = customerMtrRepository
+    //             .findByCusEmailId(email)
+    //             .orElseThrow(() ->
+    //                     new IllegalArgumentException("Invalid email or password")
+    //             );
 
-        boolean success = passwordEncoder.matches(
-                rawPassword,
-                customer.getCusPassword()
-        );
+    //     boolean success = passwordEncoder.matches(
+    //             rawPassword,
+    //             customer.getCusPassword()
+    //     );
 
-        // =========================
-        // 🍪 LOGIN COOKIE
-        // =========================
-        TbLoginCookie cookie = loginCookieRepository
-                .findByLoginCustomerId(customer.getCusId())
-                .orElse(new TbLoginCookie());
+    //     // =========================
+    //     // 🍪 LOGIN COOKIE
+    //     // =========================
+    //     TbLoginCookie cookie = loginCookieRepository
+    //             .findByLoginCustomerId(customer.getCusId())
+    //             .orElse(new TbLoginCookie());
 
-        cookie.setLoginCustomerId(customer.getCusId());
-        cookie.setLoginAttemptCount(
-                cookie.getLoginAttemptCount() == null
-                        ? 1
-                        : cookie.getLoginAttemptCount() + 1
-        );
-        cookie.setLoginLastLoginStatus(success ? 1 : 2); // 1=SUCCESS, 2=FAILURE
-        cookie.setLoginLastLoginAt(LocalDateTime.now());
-        cookie.setLoginOrgId(1);
-        cookie.setLoginCookieUpdatedAt(LocalDateTime.now());
+    //     cookie.setLoginCustomerId(customer.getCusId());
+    //     cookie.setLoginAttemptCount(
+    //             cookie.getLoginAttemptCount() == null
+    //                     ? 1
+    //                     : cookie.getLoginAttemptCount() + 1
+    //     );
+    //     cookie.setLoginLastLoginStatus(success ? 1 : 2); // 1=SUCCESS, 2=FAILURE
+    //     cookie.setLoginLastLoginAt(LocalDateTime.now());
+    //     cookie.setLoginOrgId(1);
+    //     cookie.setLoginCookieUpdatedAt(LocalDateTime.now());
 
-        cookie = loginCookieRepository.save(cookie);
+    //     cookie = loginCookieRepository.save(cookie);
 
-        // =========================
-        // 📜 AUDIT LOG
-        // =========================
-        TbAuditLog audit = new TbAuditLog();
-        audit.setAuditActivity(1); // LOGIN
-        audit.setAuditStatus(success ? 1 : 2);
-        audit.setAuditCustomerId(customer.getCusId());
-        audit.setAuditCookieId(cookie.getLoginId());
-        audit.setAuditOrgId(1);
-        audit.setAuditInformation(
-                success ? "Login successful" : "Invalid password"
-        );
+    //     // =========================
+    //     // 📜 AUDIT LOG
+    //     // =========================
+    //     TbAuditLog audit = new TbAuditLog();
+    //     audit.setAuditActivity(1); // LOGIN
+    //     audit.setAuditStatus(success ? 1 : 2);
+    //     audit.setAuditCustomerId(customer.getCusId());
+    //     audit.setAuditCookieId(cookie.getLoginId());
+    //     audit.setAuditOrgId(1);
+    //     audit.setAuditInformation(
+    //             success ? "Login successful" : "Invalid password"
+    //     );
 
-        auditLogRepository.save(audit);
+    //     auditLogRepository.save(audit);
 
-        // =========================
-        // ❌ STOP ON FAILURE
-        // =========================
-        if (!success) {
-            throw new IllegalArgumentException("Invalid email or password");
-        }
+    //     // =========================
+    //     // ❌ STOP ON FAILURE
+    //     // =========================
+    //     if (!success) {
+    //         throw new IllegalArgumentException("Invalid email or password");
+    //     }
 
-        // =========================
-        // ✅ JWT ON SUCCESS
-        // =========================
-        return jwtTokenProvider.generateToken(customer.getCusEmailId());
-    }
+    //     // =========================
+    //     // ✅ JWT ON SUCCESS
+    //     // =========================
+    //     return jwtTokenProvider.generateToken(customer.getCusEmailId());
+    // }
 }
 
 

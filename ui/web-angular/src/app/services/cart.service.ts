@@ -328,12 +328,8 @@ export class CartService {
 //     message?: string;
 //   }>(`${this.BASE_URL}/auth/login`, payload);
 // }
-login(payload: { email: string; password: string }) {
-  return this.http.post<any>(
-    `${this.BASE_URL}/guest/login`,
-    payload
-  );
-}
+
+
 
 
 

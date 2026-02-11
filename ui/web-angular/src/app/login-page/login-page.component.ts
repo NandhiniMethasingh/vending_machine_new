@@ -5,6 +5,7 @@ import { FormsModule } from '@angular/forms';
 import { InputTextModule } from 'primeng/inputtext';
 import { ButtonModule } from 'primeng/button';
 import { CartService } from '../services/cart.service';
+import { AuthService } from '../services/auth.service';
 
 @Component({
   selector: 'app-login',
@@ -22,7 +23,8 @@ export class LoginPageComponent {
 
   constructor(
     private router: Router,
-    private cartService: CartService
+    private cartService: CartService,
+    private authService: AuthService,
   ) {}
 
   togglePassword(): void {
@@ -63,15 +65,22 @@ isValidPassword(password: string): boolean {
       password: this.password
     };
 
-    this.cartService.login(payload).subscribe({
-      next: (res) => {
-        // 🔍 STEP 1 — SEE JWT IN CONSOLE
-        console.log('JWT TOKEN:', res.data);
-
-        // 🔐 STEP 2 — SAVE JWT (MATCH INTERCEPTOR KEY)
+    this.authService.login(payload).subscribe({
+      next: (res: any) => {
+        localStorage.setItem('isLoggedIn', 'true');
         localStorage.setItem('JWT_TOKEN', res.data);
+        console.log('Login successful, token stored in localStorage', res.data);
+        localStorage.setItem('userName', this.email.split('@')[0]);
+        localStorage.setItem('userEmail', this.email);
 
-        // ✅ STEP 3 — NAVIGATE
+        // Profile data for profile page
+        const profile = {
+          username: this.email.split('@')[0],
+          email: this.email,
+          mobile: ''
+        };
+        localStorage.setItem('userProfile', JSON.stringify(profile));
+
         this.router.navigate(['/home']);
       },
       error: (err) => {
