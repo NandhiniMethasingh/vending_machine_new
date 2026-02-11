@@ -32,39 +32,29 @@ public class AuthController {
     @Autowired
     private LoginService loginService;
 
-    @PostMapping("/login")
+   @PostMapping("/login")
 public ResponseEntity<ApiResponse<String>> login(
         @Valid @RequestBody LoginRequest request,
         HttpServletResponse response) {
 
-    try {
-        String token = loginService.login(
-                request.getEmail(),
-                request.getPassword()
-        );
+    String token = loginService.login(
+            request.getEmail(),
+            request.getPassword()
+    );
 
-        // 🔥 CREATE COOKIE
-        ResponseCookie cookie = ResponseCookie.from("JWT_TOKEN", token)
-                .httpOnly(true)
-                .secure(false)   // true in HTTPS
-                .path("/")
-                .maxAge(24 * 60 * 60) // 1 day
-                .sameSite("Lax")
-                .build();
+    ResponseCookie cookie = ResponseCookie.from("JWT_TOKEN", token)
+            .httpOnly(true)
+            .secure(false)
+            .path("/")
+            .maxAge(24 * 60 * 60)
+            .sameSite("Lax")
+            .build();
 
-        response.addHeader(HttpHeaders.SET_COOKIE, cookie.toString());
+    response.addHeader(HttpHeaders.SET_COOKIE, cookie.toString());
 
-        return ResponseEntity.ok(
-                ApiResponse.success("Login successful")
-        );
-
-    } catch (IllegalArgumentException ex) {
-        return ResponseEntity.badRequest()
-                .body(ApiResponse.error(
-                        ex.getMessage(),
-                        "LOGIN_FAILED"
-                ));
-    }
+    return ResponseEntity.ok(
+            ApiResponse.success("Login successful")
+    );
 }
 
 

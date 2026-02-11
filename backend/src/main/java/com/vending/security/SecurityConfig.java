@@ -73,24 +73,41 @@ public class SecurityConfig {
             //     .anyRequest().authenticated()
 
             // )
-            .authenticationProvider(authenticationProvider())
+//             .authenticationProvider(authenticationProvider())
 
-            .authorizeHttpRequests(authz -> authz
-            .requestMatchers("/api/v1/guest/**").permitAll()
-            .requestMatchers("/guest/**").permitAll()
+//             .authorizeHttpRequests(authz -> authz
+//             .requestMatchers("/api/v1/guest/**").permitAll()
+//             .requestMatchers("/guest/**").permitAll()
 
-            .requestMatchers("/api/v1/auth/**").permitAll()
-            //.requestMatchers("/api/v1/dashboard/**").permitAll()
+//             .requestMatchers("/api/v1/auth/**").permitAll()
+//             //.requestMatchers("/api/v1/dashboard/**").permitAll()
 
-            .requestMatchers("/dashboard/**").permitAll()
-             .requestMatchers("/auth/**").permitAll()
-             .requestMatchers("/guest/**").permitAll()
+//             .requestMatchers("/dashboard/**").permitAll()
+//              .requestMatchers("/auth/**").permitAll()
+//              .requestMatchers("/guest/**").permitAll()
+//              .requestMatchers("/cart/**").permitAll()
+//              .requestMatchers("/api/v1/orders/**").permitAll()
+// )
+
+             
 
  
-            .requestMatchers("/api/v1/auth/logout").authenticated()
+//             .requestMatchers("/api/v1/auth/logout").authenticated()
 
-            .anyRequest().authenticated()
-        )
+//             .anyRequest().authenticated()
+.authorizeHttpRequests(authz -> authz
+    .requestMatchers("/api/v1/guest/**").permitAll()
+    .requestMatchers("/api/v1/auth/**").permitAll()
+    .requestMatchers("/dashboard/**").permitAll()
+    .requestMatchers("/auth/**").permitAll()
+    .requestMatchers("/guest/**").permitAll()
+    .requestMatchers("/cart/**").permitAll()
+    .requestMatchers("/api/v1/orders/**").permitAll()
+    .requestMatchers("/api/v1/auth/logout").authenticated()
+    .anyRequest().permitAll()
+)
+
+
 
             .addFilterBefore(jwtAuthenticationFilter, UsernamePasswordAuthenticationFilter.class);
         
@@ -100,10 +117,7 @@ public class SecurityConfig {
     @Bean
     public CorsConfigurationSource corsConfigurationSource() {
         CorsConfiguration configuration = new CorsConfiguration();
-        // configuration.setAllowedOriginPatterns(Arrays.asList("*"));
         configuration.setAllowedOriginPatterns(Arrays.asList("http://localhost:4200"));
-        
-
         configuration.setAllowedMethods(Arrays.asList("GET", "POST", "PUT", "DELETE", "OPTIONS"));
         configuration.setAllowedHeaders(Arrays.asList("*"));
         configuration.setAllowCredentials(true);
