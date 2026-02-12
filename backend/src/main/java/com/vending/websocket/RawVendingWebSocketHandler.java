@@ -32,6 +32,20 @@ public class RawVendingWebSocketHandler extends TextWebSocketHandler {
     @Override
     public void afterConnectionEstablished(WebSocketSession session) throws Exception {
         System.out.println("Raw WebSocket connection established: " + session.getId());
+        
+        // Send test JSON message on new connection
+        WebSocketMessage testMessage = new WebSocketMessage(
+            WebSocketMessage.MessageType.CONNECT,
+            null,
+            Map.of(
+                "status", "test_connection",
+                "message", "WebSocket connection test successful",
+                "sessionId", session.getId(),
+                "timestamp", System.currentTimeMillis()
+            )
+        );
+        
+        sendMessage(session, testMessage);
     }
 
     @Override

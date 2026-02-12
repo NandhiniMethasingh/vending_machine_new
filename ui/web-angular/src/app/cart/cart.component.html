@@ -25,7 +25,7 @@
       <div class="left-part">
         <div class="prod-name">{{ item.name }}</div>
         <div class="unit-price">
-          Unit Price: ₹{{ item.price }}
+          Unit Price: ₹{{ item.price | number:'1.2-2' }}
         </div>
       </div>
 
@@ -47,31 +47,27 @@
 
       <!-- ITEM TOTAL -->
       <div class="price">
-        ₹ {{ item.price * item.quantity }}
+        ₹ {{ (item.price * item.quantity) | number:'1.2-2' }}
       </div>
-<button class="delete-btn" (click)="removeItem(item.slotId)">
-    <i class="pi pi-trash"></i>
-</button>
+
+      <button class="delete-btn" (click)="removeItem(item.slotId)">
+        <i class="pi pi-trash"></i>
+      </button>
+
     </div>
 
     <hr />
 
     <!-- SUB TOTAL -->
     <div class="row">
-      <span>Sub Total</span>
-      <span>₹ {{ subTotal }}</span>
+      <span>Taxable Amount</span>
+      <span>₹ {{ subTotal | number:'1.2-2' }}</span>
     </div>
 
     <!-- GST -->
     <div class="row">
-      <span>GST @{{ gstRate }}%</span>
-      <span>₹ {{ gstTotal }}</span>
-    </div>
-
-    <!-- TOTAL GST -->
-    <div class="row">
-      <span>Total GST</span>
-      <span>₹ {{ gstTotal }}</span>
+      <span>GST @5%</span>
+      <span>₹ {{ gstTotal | number:'1.2-2' }}</span>
     </div>
 
     <hr />
@@ -79,7 +75,7 @@
     <!-- GRAND TOTAL -->
     <div class="total-row">
       <b>TOTAL</b>
-      <b>₹ {{ grandTotal }}</b>
+      <b>₹ {{ grandTotal | number:'1.2-2' }}</b>
     </div>
 
   </div>
@@ -93,21 +89,23 @@
         <input
           type="checkbox"
           [(ngModel)]="createUser"
-          (change)="onCreateUserToggle( )"
+          (change)="onCreateUserToggle()"
         />
         Create User
       </label>
     </div>
 
-  <!-- PAY BUTTON -->
-  <button
-    class="pay-btn"
-    *ngIf="items.length > 0"
-    (click)="proceedToPay()">
+    <!-- PAY BUTTON -->
+    <button
+      class="pay-btn"
+      *ngIf="items.length > 0"
+      (click)="proceedToPay()">
 
-    PROCEED TO PAY – ₹ {{ grandTotal }}
+      PROCEED TO PAY – ₹ {{ grandTotal | number:'1.2-2' }}
 
-  </button>
+    </button>
+
+  </div>
 
 </div>
 

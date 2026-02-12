@@ -28,6 +28,11 @@ public class OrderItemDto {
     private String itemImageUrl;
     
     private Integer itemCategory;
+    
+    // Added slot information for dispensing
+    private Integer slotId;
+    
+    private Integer rowNumber;
 
     public Integer getOrderItemId() {
         return orderItemId;
@@ -107,5 +112,21 @@ public class OrderItemDto {
 
     public void setItemCategory(Integer itemCategory) {
         this.itemCategory = itemCategory;
+    }
+
+    public Integer getSlotId() {
+        return slotId;
+    }
+
+    public void setSlotId(Integer slotId) {
+        this.slotId = slotId;
+    }
+
+    public Integer getRowNumber() {
+        return rowNumber;
+    }
+
+    public void setRowNumber(Integer rowNumber) {
+        this.rowNumber = rowNumber;
     }
 }

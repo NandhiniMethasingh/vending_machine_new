@@ -53,10 +53,11 @@ export class VendingService {
   }
 
 // vending.service.ts
-sendVendCommand(payload: { slot_id: number; quantity: number }[]) {
+sendVendCommand(payload: { slot_id: number; quantity: number }[], machineId: string) {
   return this.http.post(
     'http://localhost:8080/api/v1/vend',
-    payload
+    payload,
+    { params: { machine_id: machineId } }
   );
 }
 

@@ -1,0 +1,26 @@
+<div class="tap-to-vend-container">
+  <div class="vend-card">
+    <div class="icon-section">
+      <i class="pi pi-check-circle success-icon"></i>
+    </div>
+    
+    <div class="message-section">
+      <h2>Payment Successful!</h2>
+      <p>Your payment has been processed successfully. Tap below to dispense your item.</p>
+    </div>
+    
+    <div class="vend-button-section">
+      <button pButton pRaised class="vend-btn" (click)="vendItem()">
+        <i class="pi pi-shopping-cart"></i>
+        Tap to Vend
+      </button>
+    </div>
+    
+    <div class="footer-section">
+      <button pButton class="dashboard-link" (click)="goToDashboard()">
+        <i class="pi pi-home"></i>
+        Back to Dashboard
+      </button>
+    </div>
+  </div>
+</div>

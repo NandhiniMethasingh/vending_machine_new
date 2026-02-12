@@ -1,10 +1,8 @@
 {
   "chip": 0,
   "debounce_micros": 5000,
-
   "ir_confirm_pin": 23,
-  "ir_high_confirm_sec": 1.0,
-
+  "ir_poll_delay": 0.05,
   "motors": [
     {
       "slot_id": 1,
@@ -23,11 +21,11 @@
       "min_spin_time": 0.25
     }
   ],
-
   "server": {
     "host": "172.16.208.211",
     "port": 8080,
     "device_id": "1",
+    "ws_path": "/api/v1/ws/vending-raw",
     "api_endpoints": {
       "register": "/api/device/register",
       "authenticate": "/api/device/auth",
@@ -38,6 +36,10 @@
     "connection_timeout": 30,
     "retry_interval": 60,
     "heartbeat_interval": 300
+  },
+  "wifi": {
+    "ssid": "DEEPAK",
+    "password": "12345678"
   },
   "auth": {
     "token_file": "device_token.json",

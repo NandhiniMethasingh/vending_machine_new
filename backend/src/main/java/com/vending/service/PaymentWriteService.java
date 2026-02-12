@@ -18,8 +18,10 @@ import com.vending.dto.PaymentCreateRequest;
 import com.vending.dto.PaymentResponseDto;
 import com.vending.entity.Payment;
 import com.vending.entity.Order;
+import com.vending.entity.Cart;
 import com.vending.repository.PaymentWriteRepository;
 import com.vending.repository.OrderWriteRepository;
+import com.vending.repository.CartRepository;
 import com.vending.service.FulfillmentService;
 import com.vending.utils.Constants;
 
@@ -31,6 +33,7 @@ public class PaymentWriteService {
     
     private final PaymentWriteRepository paymentWriteRepository;
     private final OrderWriteRepository orderWriteRepository;
+    private final CartRepository cartRepository;
     private final FulfillmentService fulfillmentService;
     private final RestTemplate restTemplate;
     
@@ -41,9 +44,10 @@ public class PaymentWriteService {
     private String paymentProcessEndpoint;
     
     @Autowired
-    public PaymentWriteService(PaymentWriteRepository paymentWriteRepository, OrderWriteRepository orderWriteRepository, FulfillmentService fulfillmentService, RestTemplate restTemplate) {
+    public PaymentWriteService(PaymentWriteRepository paymentWriteRepository, OrderWriteRepository orderWriteRepository, CartRepository cartRepository, FulfillmentService fulfillmentService, RestTemplate restTemplate) {
         this.paymentWriteRepository = paymentWriteRepository;
         this.orderWriteRepository = orderWriteRepository;
+        this.cartRepository = cartRepository;
         this.fulfillmentService = fulfillmentService;
         this.restTemplate = restTemplate;
     }
@@ -54,7 +58,12 @@ public class PaymentWriteService {
         
         try {
             // 1. Validate sessionId exists in tb_cart (foreign key constraint)
-            if (!isSessionValid(request.getSessionId())) {
+            logger.info("🔍 PAYMENT VALIDATION - Checking if sessionId exists in tb_cart: {}", request.getSessionId());
+            boolean sessionValid = isSessionValid(request.getSessionId());
+            logger.info("🔍 PAYMENT VALIDATION - SessionId valid: {}", sessionValid);
+            
+            if (!sessionValid) {
+                logger.error("❌ PAYMENT FAILED - Invalid session ID: {} - session not found in tb_cart", request.getSessionId());
                 return createErrorResponse("Invalid session ID - session not found");
             }
             
@@ -73,6 +82,9 @@ public class PaymentWriteService {
             }
             
             // 5. Create payment record
+            logger.info("💳 PAYMENT CREATION - Creating payment record for sessionId: {}, orderId: {}, amount: {}", 
+                       request.getSessionId(), request.getOrderId(), orderTotalAmount);
+            
             Payment payment = new Payment();
             payment.setSessionId(request.getSessionId());
             payment.setVmMchId(request.getVmMchId());
@@ -93,8 +105,12 @@ public class PaymentWriteService {
             payment.setCompletedAt(null);
             payment.setLastVerifiedAt(null);
             
+            logger.info("💳 PAYMENT CREATION - Saving payment to database...");
             payment = paymentWriteRepository.save(payment);
-            logger.info("Successfully created payment with ID: {}", payment.getPaymentId());
+            logger.info("✅ PAYMENT SAVED - Successfully created payment with ID: {}", payment.getPaymentId());
+            logger.info("💳 PAYMENT CREATED - PaymentSessionId updated to DB: {}", payment.getPaymentId());
+            logger.info("💳 PAYMENT CREATED - SessionId: {}, OrderId: {}, Amount: {}", 
+                       payment.getSessionId(), payment.getOrderId(), payment.getTotalAmount());
             
             // 6. Call payment gateway asynchronously
             callPaymentGatewayAsync(payment.getPaymentId());
@@ -110,7 +126,7 @@ public class PaymentWriteService {
     
     private boolean isSessionValid(String sessionId) {
         // Check if sessionId exists in tb_cart (for foreign key constraint)
-        return paymentWriteRepository.existsBySessionId(sessionId);
+        return cartRepository.existsBySessionId(sessionId);
     }
     
     private String generateUniqueAttemptKey() {
@@ -136,6 +152,9 @@ public class PaymentWriteService {
             try {
                 logger.info("Calling payment gateway for payment ID: {}", paymentId);
                 
+                // Add small delay to ensure transaction is committed
+                Thread.sleep(100);
+                
                 // Get payment details for amount
                 Payment payment = paymentWriteRepository.findById(paymentId).orElse(null);
                 if (payment == null) {
@@ -143,59 +162,104 @@ public class PaymentWriteService {
                     return;
                 }
                 
-                // Prepare payment gateway request
+                logger.info("🔗 GATEWAY CALL - Found payment: ID={}, Amount={}, OrderID={}", 
+                           paymentId, payment.getTotalAmount(), payment.getOrderId());
+                
+                // Prepare payment gateway request - ONLY send required fields
                 Map<String, Object> gatewayRequest = new HashMap<>();
                 gatewayRequest.put("orderId", "ORD-" + payment.getOrderId());
-                gatewayRequest.put("amount", payment.getTotalAmount().toString()); // Use actual order amount
-                gatewayRequest.put("currency", "INR");
-                gatewayRequest.put("paymentMethod", "credit_card");
-                gatewayRequest.put("customerEmail", "test@example.com");
-                gatewayRequest.put("customerPhone", "9876543210");
-                gatewayRequest.put("description", "Vending Machine Purchase");
+                gatewayRequest.put("amount", payment.getTotalAmount()); // Send as BigDecimal, not String
+                
+                logger.info("🔗 GATEWAY CALL - Sending request: {}", gatewayRequest);
                 
                 // Call payment gateway
                 String gatewayUrl = paymentGatewayUrl + paymentProcessEndpoint;
+                logger.info("🔗 GATEWAY CALL - Calling URL: {}", gatewayUrl);
+                
                 Map<String, Object> gatewayResponse = restTemplate.postForObject(gatewayUrl, gatewayRequest, Map.class);
                 
+                logger.info("🔗 GATEWAY RESPONSE - Full Response: {}", gatewayResponse);
+                logger.info("🔗 GATEWAY RESPONSE - Response Type: {}", gatewayResponse != null ? gatewayResponse.getClass().getSimpleName() : "null");
+                
                 if (gatewayResponse != null) {
+                    // Log all response fields
+                    logger.info("🔗 GATEWAY RESPONSE - All response fields:");
+                    gatewayResponse.forEach((key, value) -> {
+                        logger.info("   {}: {} ({})", key, value, value != null ? value.getClass().getSimpleName() : "null");
+                    });
+                    
                     Boolean success = (Boolean) gatewayResponse.get("success");
                     String gatewayPaymentId = (String) gatewayResponse.get("paymentId");
                     String gatewayMessage = (String) gatewayResponse.get("message");
+                    String transactionId = (String) gatewayResponse.get("transactionId");
+                    String timestamp = (String) gatewayResponse.get("timestamp");
+                    String status = (String) gatewayResponse.get("status");
+                    
+                    logger.info("🔗 GATEWAY RESPONSE - Parsed Details:");
+                    logger.info("   ✅ Success: {}", success);
+                    logger.info("   💳 PaymentId: {}", gatewayPaymentId);
+                    logger.info("   📝 Message: {}", gatewayMessage);
+                    logger.info("   🔄 TransactionId: {}", transactionId);
+                    logger.info("   ⏰ Timestamp: {}", timestamp);
+                    logger.info("   📊 Status: {}", status);
+                    logger.info("🔗 GATEWAY RESPONSE - Summary: Payment {} - {}", 
+                               success != null && success ? "SUCCESS" : "FAILED", gatewayMessage);
                     
                     // Update payment with gateway response
                     updatePaymentWithGatewayResponse(paymentId, success, gatewayPaymentId, gatewayMessage);
+                } else {
+                    logger.error("🔗 GATEWAY ERROR - No response received from payment gateway");
+                    updatePaymentWithGatewayFailure(paymentId, "No response from payment gateway");
                 }
             } catch (Exception gatewayException) {
-                logger.error("Payment gateway call failed for payment {}: {}", 
-                           paymentId, gatewayException.getMessage());
+                logger.error("🔗 GATEWAY ERROR - Payment gateway call failed for payment {}: {}", 
+                           paymentId, gatewayException.getMessage(), gatewayException);
+                logger.error("🔗 GATEWAY ERROR - Exception Type: {}", gatewayException.getClass().getSimpleName());
+                logger.error("🔗 GATEWAY ERROR - Exception Stack Trace:");
+                for (StackTraceElement element : gatewayException.getStackTrace()) {
+                    logger.error("   at {}", element.toString());
+                }
                 
                 // Update payment with gateway failure
-                updatePaymentWithGatewayFailure(paymentId, "Payment gateway unavailable");
+                updatePaymentWithGatewayFailure(paymentId, "Payment gateway unavailable: " + gatewayException.getMessage());
             }
         }).start();
     }
     
     private void updatePaymentWithGatewayResponse(int paymentId, Boolean success, String gatewayPaymentId, String gatewayMessage) {
-        Payment paymentToUpdate = paymentWriteRepository.findById(paymentId).orElse(null);
-        if (paymentToUpdate != null) {
-            paymentToUpdate.setGatewayPaymentId(gatewayPaymentId);
-            paymentToUpdate.setGatewayResponse(gatewayMessage);
+        try {
+            logger.info("🔄 PAYMENT UPDATE - Updating payment {} with gateway response", paymentId);
+            logger.info("🔄 PAYMENT UPDATE - Success: {}, GatewayPaymentId: {}, Message: {}", 
+                       success, gatewayPaymentId, gatewayMessage);
             
-            if (success != null && success) {
-                paymentToUpdate.setStatus(Constants.PAYMENT_STATUS_PAID); // PAID status
-                paymentToUpdate.setCompletedAt(LocalDateTime.now());
-                logger.info("Payment gateway processed payment {} successfully", paymentId);
+            Payment paymentToUpdate = paymentWriteRepository.findById(paymentId).orElse(null);
+            if (paymentToUpdate != null) {
+                paymentToUpdate.setGatewayPaymentId(gatewayPaymentId);
+                paymentToUpdate.setGatewayResponse(gatewayMessage);
                 
-                // Update order with payment success
-                updateOrderWithPaymentSuccess(paymentToUpdate.getOrderId(), gatewayPaymentId);
+                if (success != null && success) {
+                    paymentToUpdate.setStatus(Constants.PAYMENT_STATUS_PAID); // PAID status
+                    paymentToUpdate.setCompletedAt(LocalDateTime.now());
+                    logger.info("✅ PAYMENT SUCCESS - Payment {} marked as PAID", paymentId);
+                    
+                    // Update order with payment success
+                    updateOrderWithPaymentSuccess(paymentToUpdate.getOrderId(), gatewayPaymentId);
+                } else {
+                    paymentToUpdate.setStatus(Constants.PAYMENT_STATUS_FAILED); // FAILED status
+                    paymentToUpdate.setFailureReason(gatewayMessage);
+                    paymentToUpdate.setCompletedAt(LocalDateTime.now());
+                    logger.warn("❌ PAYMENT FAILED - Payment {} marked as FAILED: {}", paymentId, gatewayMessage);
+                }
+                
+                paymentToUpdate = paymentWriteRepository.save(paymentToUpdate);
+                logger.info("💾 PAYMENT DB UPDATED - Payment {} saved with status: {}", 
+                           paymentId, paymentToUpdate.getStatus());
+                
             } else {
-                paymentToUpdate.setStatus(Constants.PAYMENT_STATUS_FAILED); // FAILED status
-                paymentToUpdate.setFailureReason(gatewayMessage);
-                paymentToUpdate.setCompletedAt(LocalDateTime.now());
-                logger.warn("Payment gateway failed for payment {}: {}", paymentId, gatewayMessage);
+                logger.error("❌ PAYMENT UPDATE ERROR - Payment {} not found for update", paymentId);
             }
-            
-            paymentWriteRepository.save(paymentToUpdate);
+        } catch (Exception e) {
+            logger.error("❌ PAYMENT UPDATE ERROR - Failed to update payment {}: {}", paymentId, e.getMessage(), e);
         }
     }
     
@@ -210,29 +274,38 @@ public class PaymentWriteService {
     
     private void updateOrderWithPaymentSuccess(Integer orderId, String gatewayPaymentId) {
         try {
+            logger.info("🔄 ORDER UPDATE - Updating order {} with payment success", orderId);
+            
             Order order = orderWriteRepository.findById(orderId).orElse(null);
             if (order != null) {
                 order.setPaidStatus(Constants.PAYMENT_STATUS_PAID);
                 order.setPaymentReference(gatewayPaymentId);
                 order.setStatus(Constants.ORDER_STATUS_PAID);
-                orderWriteRepository.save(order);
                 
-                logger.info("Updated order {} with payment success", orderId);
+                order = orderWriteRepository.save(order);
+                logger.info("💾 ORDER DB UPDATED - Order {} saved with paidStatus: {}, status: {}", 
+                           orderId, order.getPaidStatus(), order.getStatus());
                 
                 // Create fulfillment for successful payment
+                logger.info("📦 FULFILLMENT - Creating fulfillment for successful order: {}", orderId);
                 createFulfillmentForOrder(order);
+            } else {
+                logger.error("❌ ORDER UPDATE ERROR - Order {} not found for payment update", orderId);
             }
         } catch (Exception e) {
-            logger.error("Failed to update order {} with payment success: {}", orderId, e.getMessage());
+            logger.error("❌ ORDER UPDATE ERROR - Failed to update order {} with payment success: {}", 
+                        orderId, e.getMessage(), e);
         }
     }
     
     private void createFulfillmentForOrder(Order order) {
         try {
+            logger.info("📦 FULFILLMENT - Starting fulfillment creation for order: {}", order.getOrderId());
             fulfillmentService.createFulfillmentForOrder(order);
-            logger.info("Successfully triggered fulfillment creation for order: {}", order.getOrderId());
+            logger.info("✅ FULFILLMENT SUCCESS - Successfully triggered fulfillment creation for order: {}", order.getOrderId());
         } catch (Exception e) {
-            logger.error("Failed to create fulfillment for order {}: {}", order.getOrderId(), e.getMessage());
+            logger.error("❌ FULFILLMENT ERROR - Failed to create fulfillment for order {}: {}", 
+                        order.getOrderId(), e.getMessage(), e);
             // Don't throw exception here as payment was successful
         }
     }

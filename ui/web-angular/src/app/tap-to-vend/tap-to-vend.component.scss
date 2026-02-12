@@ -1,0 +1,115 @@
+.tap-to-vend-container {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  min-height: 100vh;
+  background: linear-gradient(135deg, #11998e 0%, #38ef7d 100%);
+  padding: 20px;
+}
+
+.vend-card {
+  background: white;
+  border-radius: 20px;
+  padding: 40px;
+  text-align: center;
+  box-shadow: 0 20px 40px rgba(0, 0, 0, 0.1);
+  max-width: 400px;
+  width: 100%;
+}
+
+.icon-section {
+  margin-bottom: 30px;
+}
+
+.success-icon {
+  font-size: 80px;
+  color: #27ae60;
+  animation: pulse 1.5s ease-in-out infinite;
+}
+
+@keyframes pulse {
+  0% { transform: scale(1); }
+  50% { transform: scale(1.1); }
+  100% { transform: scale(1); }
+}
+
+.message-section {
+  margin-bottom: 40px;
+}
+
+.message-section h2 {
+  color: #2c3e50;
+  font-size: 28px;
+  margin-bottom: 15px;
+  font-weight: 600;
+}
+
+.message-section p {
+  color: #7f8c8d;
+  font-size: 16px;
+  line-height: 1.6;
+  margin: 0;
+}
+
+.vend-button-section {
+  margin-bottom: 30px;
+}
+
+.vend-btn {
+  background: linear-gradient(135deg, #11998e 0%, #38ef7d 100%);
+  border: none;
+  padding: 20px 40px;
+  border-radius: 15px;
+  color: white;
+  font-size: 20px;
+  font-weight: 600;
+  cursor: pointer;
+  transition: all 0.3s ease;
+  box-shadow: 0 10px 20px rgba(17, 153, 142, 0.3);
+}
+
+.vend-btn:hover {
+  transform: translateY(-3px);
+  box-shadow: 0 15px 30px rgba(17, 153, 142, 0.4);
+}
+
+.vend-btn:active {
+  transform: translateY(-1px);
+}
+
+.footer-section {
+  border-top: 1px solid #ecf0f1;
+  padding-top: 20px;
+}
+
+.dashboard-link {
+  background: transparent;
+  border: none;
+  color: #7f8c8d;
+  font-size: 14px;
+  cursor: pointer;
+  transition: color 0.2s ease;
+}
+
+.dashboard-link:hover {
+  color: #11998e;
+}
+
+@media (max-width: 480px) {
+  .vend-card {
+    padding: 30px 20px;
+  }
+  
+  .success-icon {
+    font-size: 60px;
+  }
+  
+  .message-section h2 {
+    font-size: 24px;
+  }
+  
+  .vend-btn {
+    padding: 15px 30px;
+    font-size: 18px;
+  }
+}

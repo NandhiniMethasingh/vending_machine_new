@@ -22,6 +22,8 @@ export class CartService {
 
   private machineId!: number;
   private cartId: number | null = null;
+  private orderId: number | null = null;
+  private paymentReference: string | null = null;
   private cartSubject = new BehaviorSubject<any>(this.getCartSnapshot());
   cart$ = this.cartSubject.asObservable();
 
@@ -47,6 +49,11 @@ export class CartService {
     this.cartId = cartId;
   }
 
+  setOrderInfo(orderId: number, paymentReference: string) {
+    this.orderId = orderId;
+    this.paymentReference = paymentReference;
+  }
+
   getMachine() {
     return this.machineId;
   }
@@ -67,7 +74,24 @@ export class CartService {
   /* ================= CART SNAPSHOT ================= */
 
   getCartSnapshot() {
-    if (!this.sessionId || !this.machineId || !this.cartId) {
+    // For dispense flow, we only need sessionId, machineId, orderId, and paymentReference
+    if (!this.sessionId || !this.machineId) {
+      return null;
+    }
+
+    // If we have order info, return order-specific snapshot
+    if (this.orderId && this.paymentReference) {
+      return {
+        sessionId: this.sessionId,
+        machineId: this.machineId,
+        orderId: this.orderId,
+        paymentReference: this.paymentReference,
+        items: this.cartItems
+      };
+    }
+
+    // Otherwise, return cart-specific snapshot
+    if (!this.cartId) {
       return null;
     }
 
@@ -75,6 +99,8 @@ export class CartService {
       sessionId: this.sessionId,
       machineId: this.machineId,
       cartId: this.cartId,
+      orderId: this.orderId,
+      paymentReference: this.paymentReference,
       items: this.cartItems
     };
   }
@@ -230,15 +256,23 @@ export class CartService {
     return this.cartItems;
   }
 
-  clear() {
+  clear(preserveOrderInfo: boolean = false) {
     this.cartItems = [];
     this.items$.next(this.cartItems);
-    this.invalidateSession();
-    if (this.isBrowser) {
-      localStorage.removeItem('CART_SESSION_ID');
+    
+    if (!preserveOrderInfo) {
+      this.orderId = null;
+      this.paymentReference = null;
+      this.invalidateSession();
+      if (this.isBrowser) {
+        localStorage.removeItem('CART_SESSION_ID');
+      }
+      this.sessionId = null;
+    } else {
+      // When preserving order info, only clear cart items and cart status
+      this.cartCreated = false;
+      this.cartId = null;
     }
-
-    this.sessionId = null;
   }
 
   getTotal() {

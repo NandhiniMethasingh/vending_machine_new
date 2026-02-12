@@ -4,17 +4,28 @@ import { Observable } from 'rxjs';
 
 @Injectable({ providedIn: 'root' })
 export class OrderService {
+    orderId: any;
 
   private readonly BASE_URL = 'http://localhost:8080/api/v1';
+
 
   constructor(private http: HttpClient) {}
 
   /* ================= CREATE ORDER ================= */
 
+
   createOrder(payload: OrderCreateRequest): Observable<any> {
     return this.http.post(
       `${this.BASE_URL}/orders/create`,
       payload
+    );
+  }
+
+  /* ================= GET ORDER BY ID ================= */
+
+  getOrderById(orderId: number): Observable<any> {
+    return this.http.get(
+      `${this.BASE_URL}/orders/${orderId}`
     );
   }
 
@@ -38,6 +49,14 @@ export class OrderService {
       `${this.BASE_URL}/order/${orderId}/status`,
       { status }
     );
+  }
+
+  setOrderId(orderId: number) {
+    this.orderId = orderId;
+  }
+
+  getOrderId() {
+    return this.orderId;
   }
 }
 

@@ -33,7 +33,7 @@ export class LoginPageComponent {
 
 isValidGmail(email: string): boolean {
   if (!email) return false;
-  const gmailPattern = /^[a-zA-Z0-9._%+-]+@gmail\.com$/;
+  const gmailPattern = /^[a-zA-Z0-9._%+-]+@*\.com$/;
   return gmailPattern.test(email);
 }
 
@@ -50,10 +50,10 @@ isValidPassword(password: string): boolean {
       return;
     }
 
-    if (!this.isValidGmail(this.email)) {
-      alert('Please enter a valid Gmail address');
-      return;
-    }
+    // if (!this.isValidGmail(this.email)) {
+    //   alert('Please enter a valid Gmail address');
+    //   return;
+    // }
 
     if (!this.isValidPassword(this.password)) {
       alert('Password must contain uppercase, lowercase, special character (@#$%^&*), and be at least 6 characters');

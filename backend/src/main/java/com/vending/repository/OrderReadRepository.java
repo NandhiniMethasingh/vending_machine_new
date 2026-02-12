@@ -72,14 +72,19 @@ public class OrderReadRepository {
                 i.item_name as itemName,
                 i.item_description as itemDescription,
                 i.item_image_url as itemImageUrl,
-                i.item_category as itemCategory
+                i.item_category as itemCategory,
+                vmi.vmi_row_id as slotId,
+                vmr.vm_row_number as rowNumber
             FROM tb_order_items oi
             JOIN tb_items_mtr i ON oi.oit_item_id = i.item_id
+            LEFT JOIN tb_vm_row_item vmi ON i.item_id = vmi.vmi_item_id 
+                AND vmi.vmi_vm_mch_id = (SELECT ord_vm_mch_id FROM tb_orders WHERE ord_id = ?)
+            LEFT JOIN tb_vending_machine_row vmr ON vmi.vmi_row_id = vmr.vm_row_id
             WHERE oi.oit_order_id = ?
             ORDER BY oi.oit_id
             """;
         
-        List<OrderItemDto> items = jdbcTemplate.query(itemsSql, new Object[]{orderId}, (rs, rowNum) -> {
+        List<OrderItemDto> items = jdbcTemplate.query(itemsSql, new Object[]{orderId, orderId}, (rs, rowNum) -> {
             OrderItemDto item = new OrderItemDto();
             item.setOrderItemId(rs.getInt("orderItemId"));
             item.setItemId(rs.getInt("itemId"));
@@ -91,6 +96,8 @@ public class OrderReadRepository {
             item.setItemDescription(rs.getString("itemDescription"));
             item.setItemImageUrl(rs.getString("itemImageUrl"));
             item.setItemCategory(rs.getInt("itemCategory"));
+            item.setSlotId(rs.getInt("slotId"));
+            item.setRowNumber(rs.getInt("rowNumber"));
             return item;
         });
         
@@ -147,14 +154,19 @@ public class OrderReadRepository {
                     i.item_name as itemName,
                     i.item_description as itemDescription,
                     i.item_image_url as itemImageUrl,
-                    i.item_category as itemCategory
+                    i.item_category as itemCategory,
+                    vmi.vmi_row_id as slotId,
+                    vmr.vm_row_number as rowNumber
                 FROM tb_order_items oi
                 JOIN tb_items_mtr i ON oi.oit_item_id = i.item_id
+                LEFT JOIN tb_vm_row_item vmi ON i.item_id = vmi.vmi_item_id 
+                    AND vmi.vmi_vm_mch_id = ?
+                LEFT JOIN tb_vending_machine_row vmr ON vmi.vmi_row_id = vmr.vm_row_id
                 WHERE oi.oit_order_id = ?
                 ORDER BY oi.oit_id
                 """;
             
-            List<OrderItemDto> items = jdbcTemplate.query(itemsSql, new Object[]{order.getOrderId()}, (rs, rowNum) -> {
+            List<OrderItemDto> items = jdbcTemplate.query(itemsSql, new Object[]{order.getVmMchId(), order.getOrderId()}, (rs, rowNum) -> {
                 OrderItemDto item = new OrderItemDto();
                 item.setOrderItemId(rs.getInt("orderItemId"));
                 item.setItemId(rs.getInt("itemId"));
@@ -166,6 +178,8 @@ public class OrderReadRepository {
                 item.setItemDescription(rs.getString("itemDescription"));
                 item.setItemImageUrl(rs.getString("itemImageUrl"));
                 item.setItemCategory(rs.getInt("itemCategory"));
+                item.setSlotId(rs.getInt("slotId"));
+                item.setRowNumber(rs.getInt("rowNumber"));
                 return item;
             });
             
