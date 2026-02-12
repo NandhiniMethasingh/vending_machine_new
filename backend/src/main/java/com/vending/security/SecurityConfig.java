@@ -85,6 +85,7 @@ public class SecurityConfig {
             .requestMatchers("/dashboard/**").permitAll()
              .requestMatchers("/auth/**").permitAll()
              .requestMatchers("/guest/**").permitAll()
+             .requestMatchers("/cart/**").permitAll()
 
  
             .requestMatchers("/api/v1/auth/logout").authenticated()
@@ -100,10 +101,7 @@ public class SecurityConfig {
     @Bean
     public CorsConfigurationSource corsConfigurationSource() {
         CorsConfiguration configuration = new CorsConfiguration();
-        // configuration.setAllowedOriginPatterns(Arrays.asList("*"));
-        configuration.setAllowedOriginPatterns(Arrays.asList("http://localhost:4200"));
-        
-
+        configuration.setAllowedOriginPatterns(Arrays.asList("*"));
         configuration.setAllowedMethods(Arrays.asList("GET", "POST", "PUT", "DELETE", "OPTIONS"));
         configuration.setAllowedHeaders(Arrays.asList("*"));
         configuration.setAllowCredentials(true);
