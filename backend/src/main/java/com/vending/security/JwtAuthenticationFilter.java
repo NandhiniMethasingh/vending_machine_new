@@ -15,7 +15,6 @@ import org.springframework.security.web.authentication.WebAuthenticationDetailsS
 import org.springframework.stereotype.Component;
 import org.springframework.web.filter.OncePerRequestFilter;
 
-import jakarta.servlet.http.Cookie;
 
 
 import java.io.IOException;
@@ -54,22 +53,10 @@ public class JwtAuthenticationFilter extends OncePerRequestFilter {
         
     //     filterChain.doFilter(request, response);
     // }
-//    @Override
-// protected boolean shouldNotFilter(HttpServletRequest request) {
-//     return request.getRequestURI().startsWith("/guest");
-// }
-
-@Override
+   @Override
 protected boolean shouldNotFilter(HttpServletRequest request) {
-    String path = request.getRequestURI();
-
-    return path.contains("/auth/login")
-        || path.contains("/auth/logout")
-        || path.contains("/guest")
-        || path.contains("/dashboard");
+    return request.getRequestURI().startsWith("/guest");
 }
-
-
 
 
     
@@ -97,8 +84,6 @@ protected void doFilterInternal(
 
         if (jwt != null && tokenProvider.validateToken(jwt)) {
             String username = tokenProvider.getUsernameFromJWT(jwt);
-
-            System.out.println("Authenticated user: " + username);
 
             UserDetails userDetails =
                     userDetailsService.loadUserByUsername(username);
@@ -136,14 +121,11 @@ protected void doFilterInternal(
     private String getJwtFromRequest(HttpServletRequest request) {
 
     if (request.getCookies() == null) {
-        System.out.println("No cookies found");
         return null;
     }
 
-    for (Cookie cookie : request.getCookies()) {
-        System.out.println("Cookie found: " + cookie.getName());
+    for (jakarta.servlet.http.Cookie cookie : request.getCookies()) {
         if ("JWT_TOKEN".equals(cookie.getName())) {
-            System.out.println("JWT Cookie detected");
             return cookie.getValue();
         }
     }
