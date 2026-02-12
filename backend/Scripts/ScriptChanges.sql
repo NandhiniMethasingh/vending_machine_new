@@ -5,7 +5,8 @@ ADD COLUMN `crt_user_id` INT NULL DEFAULT 0 AFTER `crt_timestamp`;
 ALTER TABLE `tb_orders` 
 ADD COLUMN `ord_user_id` INT NULL DEFAULT 0 AFTER `ord_timestamp`;
 
-
+ALTER TABLE `tb_fulfillment` 
+ADD COLUMN `ffl_user_id` INT NULL DEFAULT 0 AFTER `ffl_timestamp`;
 
 ALTER TABLE `tb_code_list` 
 CHANGE COLUMN `cl_group` `cl_group` VARCHAR(255) NOT NULL ,

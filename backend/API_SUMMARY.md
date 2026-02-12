@@ -1,183 +1,2197 @@
-# Vending Machine API Summary
-# Complete API Documentation with Payloads and Status
+# Vending Machine Backend API Documentation
 
-## Base URL
-`http://localhost:8080/api/v1`
+## Table of Contents
 
-## Authentication APIs (/auth)
-
-### POST /auth/login
-**Purpose**: User authentication and JWT token generation
-**Status**: ✅ WORKING
-**Payload**: `email=admin@example.com&password=admin123` (query params)
-**Response**: JWT token on success, 400 error on invalid credentials
-
-### GET /auth/health  
-**Purpose**: Health check for auth service
-**Status**: ✅ WORKING
-**Payload**: None
-**Response**: Service status confirmation
+1. [Phase 1: Machine Discovery & Product Loading](#phase-1-machine-discovery--product-loading)
+2. [Phase 2: Cart Management](#phase-2-cart-management)
+3. [Phase 3: Guest Authentication](#phase-3-guest-authentication)
+4. [Phase 4: Order Management](#phase-4-order-management)
+5. [Phase 5: Payment Processing](#phase-5-payment-processing)
+6. [Phase 6: Alternative Checkout Flow](#phase-6-alternative-checkout-flow)
+7. [Phase 7: Health & Monitoring](#phase-7-health--monitoring)
 
 ---
 
-## Cart Management APIs (/cart)
-
-### POST /cart/create
-**Purpose**: Create new shopping cart
-**Status**: ✅ WORKING  
-**Payload**: `{"machineId": 1, "sessionId": "test-session-1054", "userId": null}`
-**Response**: Cart ID on success
-
-### GET /cart
-**Purpose**: Retrieve cart by session ID
-**Status**: ✅ WORKING
-**Payload**: `?sessionId=test-session-1054`
-**Response**: Cart details with items
-
-### POST /cart/items
-**Purpose**: Add/update items in cart
-**Status**: ✅ WORKING
-**Payload**: `{"sessionId": "test-session-1054", "userId": null, "items": [{"itemId": 1, "quantity": 2}]}`
-**Response**: Updated cart with items
-
-### DELETE /cart/items
-**Purpose**: Remove items from cart
-**Status**: ✅ WORKING
-**Payload**: `{"sessionId": "test-session-1054", "userId": null, "itemIds": [1]}`
-**Response**: Cart with items removed
-
-### POST /cart/checkout
-**Purpose**: Initiate checkout process
-**Status**: ✅ WORKING
-**Payload**: `{"sessionId": "test-session-1054", "userId": null, "paymentMode": "CREDIT_CARD"}`
-**Response**: Checkout initiation confirmation
-
----
-
-## Order Management APIs (/orders)
-
-### POST /orders
-**Purpose**: Create order from cart
-**Status**: ❌ BROKEN - 500 Internal Server Error
-**Payload**: `{"sessionId": "test-session-1054", "vmMchId": 1, "cartId": 77, "paidStatus": 0, "totalQuantity": 2, "totalAmount": 70.00, "status": 1, "items": [{"itemId": 2, "itemStatus": 1, "unitPrice": 35.00, "totalQuantity": 2, "totalAmount": 70.00}]}`
-**Response**: Order ID on success (currently failing)
-
-### GET /orders/{orderId}
-**Purpose**: Get order by ID
-**Status**: ⚠️ DEPENDENT - Needs working order creation
-**Payload**: `/orders/{orderId}`
-**Response**: Order details
-
-### GET /orders/session/{sessionId}
-**Purpose**: Get orders by session
-**Status**: ✅ WORKING
-**Payload**: `/orders/session/test-session-1054`
-**Response**: List of orders for session
-
-### GET /orders/machine/{vmMchId}
-**Purpose**: Get orders by machine
-**Status**: ✅ WORKING
-**Payload**: `/orders/machine/1`
-**Response**: List of orders for machine
-
-### PUT /orders/{orderId}/status
-**Purpose**: Update order status
-**Status**: ⚠️ DEPENDENT - Needs working order creation
-**Payload**: `/orders/{orderId}/status?status=2`
-**Response**: Updated order
-
-### PUT /orders/{orderId}/payment-status
-**Purpose**: Update payment status
-**Status**: ⚠️ DEPENDENT - Needs working order creation
-**Payload**: `/orders/{orderId}/payment-status?paidStatus=1&paymentReference=PAY-12345`
-**Response**: Updated order with payment status
-
-### DELETE /orders/{orderId}
-**Purpose**: Delete order (soft delete)
-**Status**: ⚠️ DEPENDENT - Needs working order creation
-**Payload**: `/orders/{orderId}`
-**Response**: Order deletion confirmation
-
----
-
-## Payment Management APIs (/payments)
-
-### POST /payments
-**Purpose**: Create payment for order
-**Status**: ⚠️ DEPENDENT - Needs working order creation
-**Payload**: `{"sessionId": "test-session-1054", "vmMchId": 1, "orderId": null, "totalAmount": 105.00, "status": 0, "paymentMode": 1, "attemptKey": "uuid-key-123"}`
-**Response**: Payment ID on success
-
-### GET /payments/{paymentId}
-**Purpose**: Get payment by ID
-**Status**: ⚠️ DEPENDENT - Needs working payment creation
-**Payload**: `/payments/{paymentId}`
-**Response**: Payment details
-
-### GET /payments/session/{sessionId}
-**Purpose**: Get payments by session
-**Status**: ✅ WORKING
-**Payload**: `/payments/session/test-session-1054`
-**Response**: List of payments for session
-
-### GET /payments/order/{orderId}
-**Purpose**: Get payments by order
-**Status**: ⚠️ DEPENDENT - Needs working order creation
-**Payload**: `/payments/order/{orderId}`
-**Response**: List of payments for order
-
-### GET /payments/pending-retry
-**Purpose**: Get payments pending retry
-**Status**: ✅ WORKING
-**Payload**: `/payments/pending-retry`
-**Response**: List of pending payments
-
-### PUT /payments/{paymentId}/status
-**Purpose**: Update payment status
-**Status**: ⚠️ DEPENDENT - Needs working payment creation
-**Payload**: `/payments/{paymentId}/status?status=1&gatewayPaymentId=gateway-123`
-**Response**: Updated payment
-
-### POST /payments/{paymentId}/refund
-**Purpose**: Process refund
-**Status**: ⚠️ DEPENDENT - Needs working payment creation
-**Payload**: `/payments/{paymentId}/refund?refundAmount=25.50&refundReference=REF-12345`
-**Response**: Refund confirmation
-
----
-
-## Vending Dashboard APIs (/dashboard)
+## Phase 1: Machine Discovery & Product Loading
 
 ### GET /dashboard/machine/{machineId}
-**Purpose**: Get vending machine items
-**Status**: ✅ WORKING
-**Payload**: `/dashboard/machine/1`
-**Response**: List of 10 items with prices and quantities
 
-### GET /dashboard/health
-**Purpose**: Dashboard health check
-**Status**: ✅ WORKING
-**Payload**: `/dashboard/health`
-**Response**: Service status confirmation
+**What it does:** Retrieves all available products, their current stock quantities, and pricing information for a specific vending machine. This API is called when a user scans a QR code on the vending machine and the app needs to display the product catalog with real-time availability and pricing.
+
+**What triggers it:** 
+- QR code scan on vending machine
+- App launch with machineId parameter
+- Manual refresh of product catalog
+
+**What APIs it triggers:** None (leaf endpoint)
+
+**Request Payload:** None (GET request with path parameter)
+```
+GET /dashboard/machine/{machineId}
+Path Parameters:
+- machineId: Integer (from route params, default: 1)
+```
+**Data Source:**
+- `machineId`: From URL path parameter (user input or default)
+
+**Response Payload:**
+```json
+{
+  "success": true,
+  "message": "Items retrieved successfully",
+  "data": {
+    "machineId": 1, (from request path parameter)
+    "items": [
+      {
+        "itemId": 123, (from tb_vm_row_item.vmi_item_id)
+        "itemName": "Coke", (from tb_items_mtr.item_name)
+        "itemDescription": "Refreshing cola drink", (from tb_items_mtr.item_description)
+        "itemImageUrl": "assets/coke.jpg", (from tb_items_mtr.item_image_url)
+        "itemCategory": "Beverages", (from tb_items_mtr.item_category)
+        "price": 25.50, (from tb_rate_card_mtr.rcm_item_price)
+        "quantity": 10, (from tb_vm_row_stock.vms_quantity)
+        "rowId": "A1", (from tb_vm_row_item.vmi_row_id)
+        "status": 1 (from tb_vm_row_item.vmi_status)
+      }
+    ],
+    "message": "Items retrieved successfully" (service-generated)
+  }
+}
+```
+**Data Source:**
+- `machineId`: Echoed from request path parameter
+- `items.*.itemId`: From `tb_vm_row_item.vmi_item_id`
+- `items.*.itemName`: From `tb_items_mtr.item_name`
+- `items.*.itemDescription`: From `tb_items_mtr.item_description`
+- `items.*.itemImageUrl`: From `tb_items_mtr.item_image_url`
+- `items.*.itemCategory`: From `tb_items_mtr.item_category`
+- `items.*.price`: From `tb_rate_card_mtr.rcm_item_price` (current pricing)
+- `items.*.quantity`: From `tb_vm_row_stock.vms_quantity`
+- `items.*.rowId`: From `tb_vm_row_item.vmi_row_id`
+- `items.*.status`: From `tb_vm_row_item.vmi_status`
+- `message`: Service-generated success message
+
+**Database Tables Read:**
+- `tb_vm_row_item` - Machine-item mappings (which items are in which rows)
+- `tb_items_mtr` - Master item catalog (names, descriptions, images, categories)
+- `tb_vm_row_stock` - Live stock quantities per row
+- `tb_vm_location_mapping` - Links machine to location for pricing
+- `tb_rate_card_mtr` - Current pricing by location and date range
+
+**Database Tables Updated:** None (read-only operation)
 
 ---
 
-## Working Status Summary
+## Phase 2: Cart Management
 
-### ✅ Fully Working (25/36 APIs - 69.44%)
-- Authentication: 3/3 APIs
-- Cart Management: 7/7 APIs  
-- Vending Dashboard: 3/3 APIs
-- Error Handling: 9/9 APIs
-- Payment Read: 2/7 APIs (session-based)
+### POST /cart/create
 
-### ❌ Broken (11/36 APIs)
-- Order Creation: 1/1 API (500 Internal Server Error)
-- Order Management: 5/6 APIs (dependent on order creation)
-- Payment Management: 5/7 APIs (dependent on order creation)
+**What it does:** Creates a new shopping cart linked to a specific vending machine and user session. Generates a unique session ID if not provided, establishing a temporary shopping context for the user's selections.
 
-### 🎯 Root Cause
-OrderWriteService.java has a bug where `order.getOrderId()` is called before order is saved, causing NullPointerException. Backend needs recompilation with fix.
+**What triggers it:**
+- User adds first item to cart
+- App initialization after product catalog load
+- Session timeout requiring new cart
 
-### 📋 Expected After Fix
-Success rate should increase to ~95% (34/36 APIs) with complete business flow working.
+**What APIs it triggers:** None (leaf endpoint)
+
+**Request Payload:**
+```json
+{
+  "machineId": 1, (from frontend cart service)
+  "sessionId": "SESSION_1640995200000_abc12345", (optional, from localStorage or null)
+  "userId": null (optional, for logged-in users)
+}
+```
+**Data Source:**
+- `machineId`: From frontend `CartService.machineId`
+- `sessionId`: From `localStorage.getItem('CART_SESSION_ID')` or null
+- `userId`: Optional, from authenticated user session
+
+**Response Payload:**
+```json
+{
+  "success": true,
+  "message": "Cart created successfully",
+  "data": {
+    "cartId": 12345, (auto-generated by database sequence)
+    "sessionId": "SESSION_1640995200000_abc12345", (from request or generated)
+    "vmMchId": 1, (from request.machineId)
+    "totalPieces": 0, (calculated - empty cart)
+    "totalAmount": 0.00, (calculated - empty cart)
+    "status": 1, (hardcoded - ACTIVE)
+    "items": [], (empty - new cart)
+    "createdAt": "2024-01-01T10:00:00", (auto-generated by system)
+    "updatedOn": "2024-01-01T10:00:00", (auto-generated by system)
+    "message": "Cart created successfully with session ID: SESSION_1640995200000_abc12345" (service-generated)
+  }
+}
+```
+**Data Source:**
+- `cartId`: Auto-generated by database sequence `tb_cart.crt_id`
+- `sessionId`: From request or generated by `generateUniqueSessionId()`
+- `vmMchId`: From request.machineId
+- `totalPieces`: Calculated (0 for new cart)
+- `totalAmount`: Calculated (0 for new cart)
+- `status`: Hardcoded (1 = ACTIVE)
+- `items`: Empty array for new cart
+- `createdAt`: Auto-generated by `LocalDateTime.now()`
+- `updatedOn`: Auto-generated by `LocalDateTime.now()`
+- `message`: Service-generated with session ID
+
+**Database Tables Read:** None
+
+**Database Tables Updated:**
+- `tb_cart` - INSERT new cart record with sessionId, machineId, status=1 (Active)
+
+### POST /cart/items
+
+**What it does:** Adds new items to cart or updates quantities of existing items. Uses additive logic to increment quantities rather than replace them. Recalculates cart totals after each update and validates item availability and pricing.
+
+**What triggers it:**
+- User adds product to cart
+- User changes item quantity in cart
+- Bulk item updates from product selection screen
+
+**What APIs it triggers:** None (leaf endpoint)
+
+**Request Payload:**
+```json
+{
+  "sessionId": "SESSION_1640995200000_abc12345", (from localStorage)
+  "userId": null, (optional, from authenticated session)
+  "items": [
+    {
+      "itemId": 123, (from product.productId)
+      "quantity": 2 (from item.uiQuantity or delta)
+    }
+  ]
+}
+```
+**Data Source:**
+- `sessionId`: From `localStorage.getItem('CART_SESSION_ID')`
+- `userId`: Optional, from authenticated user session
+- `items[].itemId`: From frontend product.productId
+- `items[].quantity`: From frontend item.uiQuantity (additive) or delta change
+
+**Response Payload:**
+```json
+{
+  "success": true,
+  "message": "Cart updated successfully",
+  "data": {
+    "cartId": 12345, (from existing cart record)
+    "sessionId": "SESSION_1640995200000_abc12345", (from request)
+    "vmMchId": 1, (from existing cart record)
+    "totalPieces": 5, (calculated from cart items)
+    "totalAmount": 127.50, (calculated from cart items)
+    "status": 1, (from existing cart record)
+    "items": [
+      {
+        "cartItemId": 678, (from tb_cart_items.cit_id)
+        "itemId": 123, (from tb_cart_items.cit_item_id)
+        "itemName": "Coke", (from tb_items_mtr.item_name)
+        "quantity": 3, (from tb_cart_items.cit_quantity)
+        "unitPrice": 25.50, (from tb_cart_items.cit_unit_price)
+        "totalAmount": 76.50, (calculated: quantity * unitPrice)
+        "status": 1 (from tb_cart_items.cit_status)
+      }
+    ],
+    "createdAt": "2024-01-01T10:00:00", (from cart record)
+    "updatedOn": "2024-01-01T10:05:00", (updated timestamp)
+    "message": "Cart updated successfully" (service-generated)
+  }
+}
+```
+**Data Source:**
+- `cartId`: From existing `tb_cart.crt_id`
+- `sessionId`: From request
+- `vmMchId`: From existing `tb_cart.crt_vm_mch_id`
+- `totalPieces`: Calculated from sum of `tb_cart_items.cit_quantity`
+- `totalAmount`: Calculated from sum of `tb_cart_items.cit_total_amount`
+- `status`: From existing `tb_cart.crt_status`
+- `items[].cartItemId`: From `tb_cart_items.cit_id`
+- `items[].itemId`: From `tb_cart_items.cit_item_id`
+- `items[].itemName`: From `tb_items_mtr.item_name`
+- `items[].quantity`: From `tb_cart_items.cit_quantity`
+- `items[].unitPrice`: From `tb_cart_items.cit_unit_price`
+- `items[].totalAmount`: From `tb_cart_items.cit_total_amount`
+- `items[].status`: From `tb_cart_items.cit_status`
+- `createdAt`: From existing `tb_cart.crt_created_at`
+- `updatedOn`: Updated to `LocalDateTime.now()`
+- `message`: Service-generated success message
+
+**Database Tables Read:**
+- `tb_cart` - Find active cart by sessionId
+- `tb_cart_items` - Check for existing items
+- `tb_rate_card_mtr` - Get current pricing for items
+
+**Database Tables Updated:**
+- `tb_cart_items` - INSERT new items or UPDATE existing quantities
+- `tb_cart` - UPDATE totalPieces and totalAmount
+
+### DELETE /cart/items
+
+**What it does:** Removes specified items from the cart by setting their status to inactive (soft delete). Recalculates cart totals after item removal to maintain accurate pricing.
+
+**What triggers it:**
+- User removes item from cart
+- User clears entire cart
+- Bulk item removal from cart screen
+
+**What APIs it triggers:** None (leaf endpoint)
+
+**Request Payload:**
+```json
+{
+  "sessionId": "SESSION_1640995200000_abc12345", (from localStorage)
+  "userId": null, (optional, from authenticated session)
+  "itemIds": [123, 456] (from selected items to remove)
+}
+```
+**Data Source:**
+- `sessionId`: From `localStorage.getItem('CART_SESSION_ID')`
+- `userId`: Optional, from authenticated user session
+- `itemIds`: From frontend selected items for removal
+
+**Response Payload:**
+```json
+{
+  "success": true,
+  "message": "Items removed successfully",
+  "data": {
+    "cartId": 12345, (from existing cart record)
+    "sessionId": "SESSION_1640995200000_abc12345", (from request)
+    "vmMchId": 1, (from existing cart record)
+    "totalPieces": 2, (recalculated after removal)
+    "totalAmount": 51.00, (recalculated after removal)
+    "status": 1, (from existing cart record)
+    "items": [
+      {
+        "cartItemId": 679, (from tb_cart_items.cit_id)
+        "itemId": 789, (from tb_cart_items.cit_item_id)
+        "itemName": "Pepsi", (from tb_items_mtr.item_name)
+        "quantity": 2, (from tb_cart_items.cit_quantity)
+        "unitPrice": 25.50, (from tb_cart_items.cit_unit_price)
+        "totalAmount": 51.00, (calculated: quantity * unitPrice)
+        "status": 1 (from tb_cart_items.cit_status - active items only)
+      }
+    ],
+    "createdAt": "2024-01-01T10:00:00", (from cart record)
+    "updatedOn": "2024-01-01T10:08:00", (updated timestamp)
+    "message": "Items removed successfully" (service-generated)
+  }
+}
+```
+**Data Source:**
+- `cartId`: From existing `tb_cart.crt_id`
+- `sessionId`: From request
+- `vmMchId`: From existing `tb_cart.crt_vm_mch_id`
+- `totalPieces`: Recalculated from remaining active items
+- `totalAmount`: Recalculated from remaining active items
+- `status`: From existing `tb_cart.crt_status`
+- `items`: Filtered to show only active items (status = 1)
+- `createdAt`: From existing `tb_cart.crt_created_at`
+- `updatedOn`: Updated to `LocalDateTime.now()`
+- `message`: Service-generated success message
+
+**Database Tables Read:**
+- `tb_cart` - Find active cart by sessionId
+- `tb_cart_items` - Identify items to remove
+
+**Database Tables Updated:**
+- `tb_cart_items` - UPDATE status to 0 (soft delete)
+- `tb_cart` - UPDATE totalPieces and totalAmount
+
+### GET /cart?sessionId={sessionId}
+
+**What it does:** Retrieves complete cart details including all items, quantities, pricing, and calculated totals. Includes item details like names, images, and descriptions by joining with the item master table. Validates session expiration (2 minutes).
+
+**What triggers it:**
+- Cart view screen load
+- Before checkout process
+- Periodic cart refresh
+- App resume from background
+
+**What APIs it triggers:** None (leaf endpoint)
+
+**Request Payload:**
+```json
+GET /cart?sessionId=SESSION_1640995200000_abc12345&vmMchId=1
+Query Parameters:
+- sessionId: String (from localStorage)
+- vmMchId: Integer (optional, from cart service)
+```
+**Data Source:**
+- `sessionId`: From `localStorage.getItem('CART_SESSION_ID')`
+- `vmMchId`: Optional, from frontend cart service machine context
+
+**Response Payload:**
+```json
+{
+  "success": true,
+  "message": "Cart retrieved successfully",
+  "data": {
+    "cartId": 12345, (from tb_cart.crt_id)
+    "sessionId": "SESSION_1640995200000_abc12345", (from tb_cart.crt_session_id)
+    "vmMchId": 1, (from tb_cart.crt_vm_mch_id)
+    "totalPieces": 5, (from tb_cart.crt_total_pieces)
+    "totalAmount": 127.50, (from tb_cart.crt_total_amount)
+    "status": 1, (from tb_cart.crt_status)
+    "items": [
+      {
+        "cartItemId": 678, (from tb_cart_items.cit_id)
+        "itemId": 123, (from tb_cart_items.cit_item_id)
+        "itemName": "Coke", (from tb_items_mtr.item_name)
+        "itemDescription": "Refreshing cola drink", (from tb_items_mtr.item_description)
+        "itemImageUrl": "assets/coke.jpg", (from tb_items_mtr.item_image_url)
+        "quantity": 3, (from tb_cart_items.cit_quantity)
+        "unitPrice": 25.50, (from tb_cart_items.cit_unit_price)
+        "totalAmount": 76.50, (from tb_cart_items.cit_total_amount)
+        "status": 1 (from tb_cart_items.cit_status)
+      }
+    ],
+    "createdAt": "2024-01-01T10:00:00", (from tb_cart.crt_created_at)
+    "updatedOn": "2024-01-01T10:05:00", (from tb_cart.crt_updated_on)
+    "message": "Cart retrieved successfully" (service-generated)
+  }
+}
+```
+**Data Source:**
+- `cartId`: From `tb_cart.crt_id`
+- `sessionId`: From `tb_cart.crt_session_id`
+- `vmMchId`: From `tb_cart.crt_vm_mch_id`
+- `totalPieces`: From `tb_cart.crt_total_pieces`
+- `totalAmount`: From `tb_cart.crt_total_amount`
+- `status`: From `tb_cart.crt_status`
+- `items[].cartItemId`: From `tb_cart_items.cit_id`
+- `items[].itemId`: From `tb_cart_items.cit_item_id`
+- `items[].itemName`: From `tb_items_mtr.item_name`
+- `items[].itemDescription`: From `tb_items_mtr.item_description`
+- `items[].itemImageUrl`: From `tb_items_mtr.item_image_url`
+- `items[].quantity`: From `tb_cart_items.cit_quantity`
+- `items[].unitPrice`: From `tb_cart_items.cit_unit_price`
+- `items[].totalAmount`: From `tb_cart_items.cit_total_amount`
+- `items[].status`: From `tb_cart_items.cit_status`
+- `createdAt`: From `tb_cart.crt_created_at`
+- `updatedOn`: From `tb_cart.crt_updated_on`
+- `message`: Service-generated success message
+
+**Database Tables Read:**
+- `tb_cart` - Cart header with totals and status
+- `tb_cart_items` - Cart line items with quantities and prices
+- `tb_items_mtr` - Item details (names, images, descriptions, categories)
+
+**Database Tables Updated:** None (read-only operation)
+
+### POST /cart/checkout
+
+**What it does:** Initiates checkout process by validating cart contents and preparing for order creation. Currently returns mock payment URL but is designed to transition cart to checked-out status and trigger payment gateway integration.
+
+**What triggers it:**
+- User clicks "Checkout" button
+- Payment process initiation
+- Order conversion from cart
+
+**What APIs it triggers:** 
+- POST /orders/create (order creation)
+- POST /payments/initiate (payment initiation)
+
+**Request Payload:**
+```json
+{
+  "sessionId": "SESSION_1640995200000_abc12345", (from localStorage)
+  "userId": null, (optional, from authenticated session)
+  "paymentMode": "CASH" (from frontend payment selection)
+}
+```
+**Data Source:**
+- `sessionId`: From `localStorage.getItem('CART_SESSION_ID')`
+- `userId`: Optional, from authenticated user session
+- `paymentMode`: From frontend payment mode selection (CASH, CARD, UPI)
+
+**Response Payload:**
+```json
+{
+  "success": true,
+  "message": "Checkout initiated successfully",
+  "data": "https://payment-gateway.com/pay?ref=PAY_1640995200000_abc12345", (mock payment URL)
+  "code": "CHECKOUT_SUCCESS"
+}
+```
+**Data Source:**
+- `data`: Mock payment URL generated by service
+- `message`: Service-generated success message
+- `code`: Service-generated status code
+
+**Database Tables Read:**
+- `tb_cart` - Find active cart by sessionId
+- `tb_cart_items` - Validate cart has items
+
+**Database Tables Updated:** None (currently mock, should update cart status to CHECKED_OUT)
+
+---
+
+## Phase 3: Guest Authentication
+
+### POST /guest/customer
+
+**What it does:** Stores guest customer details including name, email, phone, and encrypted password. Creates person record and customer record with proper foreign key relationships. Links to existing cart session if provided.
+
+**What triggers it:**
+- Guest registration during checkout
+- User opts to save details for future orders
+- Account creation from guest checkout flow
+
+**What APIs it triggers:** None (leaf endpoint)
+
+**Request Payload:**
+```json
+{
+  "name": "John Doe", (from frontend form)
+  "email": "john@example.com", (from frontend form)
+  "phone": "9876543210", (from frontend form)
+  "password": "password123", (from frontend form)
+  "sessionId": "SESSION_1640995200000_abc12345", (from localStorage)
+  "address": "123 Main St", (optional, from frontend form)
+  "city": "Mumbai", (optional, from frontend form)
+  "state": "Maharashtra", (optional, from frontend form)
+  "postalCode": "400001" (optional, from frontend form)
+}
+```
+**Data Source:**
+- `name`: From frontend customer name input
+- `email`: From frontend customer email input
+- `phone`: From frontend customer phone input
+- `password`: From frontend customer password input
+- `sessionId`: From `localStorage.getItem('CART_SESSION_ID')`
+- `address`: Optional, from frontend address input
+- `city`: Optional, from frontend city input
+- `state`: Optional, from frontend state input
+- `postalCode`: Optional, from frontend postal code input
+
+**Response Payload:**
+```json
+{
+  "success": true,
+  "message": "Customer registered successfully",
+  "data": {
+    "customerId": 12345, (auto-generated by database sequence)
+    "personId": 67890, (auto-generated by database sequence)
+    "name": "John Doe", (from request.name)
+    "email": "john@example.com", (from request.email)
+    "phone": "9876543210", (from request.phone)
+    "status": 1, (hardcoded - ACTIVE)
+    "createdAt": "2024-01-01T10:00:00", (auto-generated by system)
+    "sessionId": "SESSION_1640995200000_abc12345" (from request.sessionId)
+  }
+}
+```
+**Data Source:**
+- `customerId`: Auto-generated by database sequence `tb_customer_mtr.cus_id`
+- `personId`: Auto-generated by database sequence `tb_person_mtr.person_id`
+- `name`: From request.name
+- `email`: From request.email
+- `phone`: From request.phone
+- `status`: Hardcoded (1 = ACTIVE)
+- `createdAt`: Auto-generated by `LocalDateTime.now()`
+- `sessionId`: From request.sessionId
+
+**Database Tables Read:**
+- `tb_customer_mtr` - Check for duplicate email/phone
+
+**Database Tables Updated:**
+- `tb_person_mtr` - INSERT new person record (type=6 for customer)
+- `tb_customer_mtr` - INSERT customer with encrypted password
+- `tb_cart` - UPDATE timestamp for session linking (optional)
+
+### POST /auth/login
+
+**What it does:** Authenticates user credentials against stored encrypted password and generates JWT token for session management. Validates email/password combination and returns signed token for subsequent API calls.
+
+**What triggers it:**
+- User login attempt
+- Token refresh
+- Session re-authentication
+
+**What APIs it triggers:** None (leaf endpoint)
+
+**Request Payload:**
+```json
+{
+  "email": "john@example.com", (from frontend login form)
+  "password": "password123" (from frontend login form)
+}
+```
+**Data Source:**
+- `email`: From frontend login email input
+- `password`: From frontend login password input
+
+**Response Payload:**
+```json
+{
+  "success": true,
+  "message": "Login successful",
+  "data": {
+    "jwtToken": "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9...", (generated by JWT service)
+    "user": {
+      "userId": 12345, (from tb_user.user_id)
+      "email": "john@example.com", (from tb_user.user_email)
+      "name": "John Doe", (from tb_person_mtr.person_fname)
+      "phone": "9876543210", (from tb_customer_mtr.cus_phone)
+      "role": "CUSTOMER", (from tb_user.user_role)
+      "status": 1 (from tb_user.user_status)
+    },
+    "message": "Login successful", (service-generated)
+    "expiresIn": 86400 (hardcoded - 24 hours)
+  }
+}
+```
+**Data Source:**
+- `jwtToken`: Generated by `JwtTokenProvider.generateToken()`
+- `user.userId`: From `tb_user.user_id`
+- `user.email`: From `tb_user.user_email`
+- `user.name`: From `tb_person_mtr.person_fname`
+- `user.phone`: From `tb_customer_mtr.cus_phone`
+- `user.role`: From `tb_user.user_role`
+- `user.status`: From `tb_user.user_status`
+- `message`: Service-generated success message
+- `expiresIn`: Hardcoded (86400 seconds = 24 hours)
+
+**Database Tables Read:**
+- `tb_user` - Find user by email and verify password
+- `tb_customer_mtr` - User details for authentication
+
+**Database Tables Updated:** None (authentication only)
+
+---
+
+## Phase 4: Order Management
+
+### POST /orders/create
+
+**What it does:** Creates a new order from provided order data including session, machine, and item details. Validates session ID, item availability, and stock before creating order with machine-specific pricing. Direct order creation without cart conversion.
+
+**What triggers it:**
+- Manual order creation by admin
+- System-to-system order integration
+- Direct order API calls
+- Bulk order import
+
+**What APIs it triggers:** None (leaf endpoint)
+
+**Request Payload:**
+```json
+{
+  "sessionId": "SESSION_1640995200000_abc12345", (required, from order system - MUST exist in tb_cart)
+  "vmMchId": 1, (required, from machine selection)
+  "cartId": 456, (optional, reference cart for validation)
+  "paidStatus": 2, (optional, from payment system - defaults to 1=PENDING if not provided)
+  "totalQuantity": 5, (required, calculated from items)
+  "totalAmount": 127.50, (required, calculated from items)
+  "status": 1, (required, from order system)
+  "paymentReference": "PAY_123456", (optional, from payment gateway)
+  "items": [
+    {
+      "itemId": 123, (required, from product catalog)
+      "itemStatus": 1, (optional, defaults to 1)
+      "unitPrice": 25.50, (required, from pricing system - overridden by machine pricing)
+      "totalQuantity": 3, (required, from order details)
+      "totalAmount": 76.50 (required, calculated: quantity * unitPrice)
+    }
+  ]
+}
+```
+**Data Source:**
+- `sessionId`: Required, from order management system or external API (MUST exist in tb_cart.crt_session_id)
+- `vmMchId`: Required, from machine selection or order context
+- `cartId`: Optional, reference to source cart for validation (must belong to same sessionId and vmMchId)
+- `paidStatus`: Optional, from payment system or order status (defaults to 1=PENDING if not provided)
+- `totalQuantity`: Required, sum of all item quantities
+- `totalAmount`: Required, sum of all item amounts
+- `status`: Required, from order workflow system
+- `paymentReference`: Optional, from payment gateway transaction ID
+- `items[].itemId`: Required, from product catalog or order entry
+- `items[].itemStatus`: Optional, defaults to active (1)
+- `items[].unitPrice`: Required, from pricing system (OVERRIDDEN by machine-specific rate card pricing)
+- `items[].totalQuantity`: Required, from order quantity specification
+- `items[].totalAmount`: Required, calculated as quantity * unitPrice
+
+**Response Payload:**
+```json
+{
+  "success": true,
+  "message": "Order created successfully",
+  "data": {
+    "orderId": 789, (auto-generated by database sequence)
+    "sessionId": "SESSION_1640995200000_abc12345", (from request - stored in ord_session_id)
+    "vmMchId": 1, (from request.vmMchId)
+    "cartId": 456, (from request.cartId)
+    "userId": null, (from session context or cart validation)
+    "paidStatus": 1, (from request.paidStatus or default PENDING=1 if not provided)
+    "totalQuantity": 5, (from request.totalQuantity)
+    "totalAmount": 127.50, (from request.totalAmount)
+    "status": 1, (from request.status)
+    "paymentReference": "PAY_123456", (from request.paymentReference)
+    "items": null, (not loaded in write service)
+    "createdAt": "2024-01-01T10:15:00", (auto-generated by system)
+    "updatedOn": "2024-01-01T10:15:00", (auto-generated by system)
+    "message": "Order created successfully" (service-generated)
+  }
+}
+```
+**Data Source:**
+- `orderId`: Auto-generated by database sequence `tb_orders.ord_id`
+- `sessionId`: From request.sessionId (stored in tb_orders.ord_session_id with foreign key to tb_cart.crt_session_id)
+- `vmMchId`: From request.vmMchId
+- `cartId`: From request.cartId
+- `userId`: From session context or cart validation (null for guest)
+- `paidStatus`: From request.paidStatus or default PENDING=1 if not provided
+- `totalQuantity`: From request.totalQuantity
+- `totalAmount`: From request.totalAmount
+- `status`: From request.status
+- `paymentReference`: From request.paymentReference
+- `items`: Not loaded in write service (null)
+- `createdAt`: Auto-generated by `LocalDateTime.now()`
+- `updatedOn`: Auto-generated by `LocalDateTime.now()`
+- `message`: Service-generated success message
+
+**Database Tables Read:**
+- `tb_cart` - Validate sessionId exists (foreign key constraint)
+- `tb_vm_row_item` - Check item availability in machine
+- `tb_vm_row_stock` - Validate stock quantity
+- `tb_rate_card_mtr` - Get machine-specific pricing (overrides request unitPrice)
+
+**Database Tables Updated:**
+- `tb_orders` - INSERT order header with sessionId (ord_session_id)
+- `tb_order_items` - INSERT order items with machine-specific pricing
+
+**Validation Logic:**
+- Session ID must exist in `tb_cart.crt_session_id` (foreign key constraint)
+- Cart (if provided) must belong to same sessionId and vmMchId
+- Items must be available in specified vending machine
+- Stock quantity must be sufficient for requested quantities
+- Unit prices from request are overridden by machine-specific rate card pricing
+
+### GET /orders/{orderId}
+
+**What it does:** Retrieves complete order details including header information and all line items with product details. Used for order confirmation, tracking, and history display.
+
+**What triggers it:**
+- Order confirmation page
+- Order tracking
+- Order history details
+- Payment status verification
+
+**What APIs it triggers:** None (leaf endpoint)
+
+**Database Tables Read:**
+- `tb_orders` - Order header with status and totals
+- `tb_order_items` - Order line items with quantities and prices
+- `tb_items_mtr` - Product details (names, images, descriptions)
+
+**Database Tables Updated:** None (read-only operation)
+
+### GET /orders/789
+Path Parameters:
+- orderId: 789 (from order confirmation page or tracking)
+
+**Data Source:**
+- `orderId`: From URL path parameter (order confirmation, tracking, history)
+
+**Response Payload:**
+```json
+{
+  "success": true,
+  "message": "Order retrieved successfully",
+  "data": {
+    "orderId": 789, (from tb_orders.ord_id)
+    "sessionId": "SESSION_1640995200000_abc12345", (from tb_orders.ord_session_id)
+    "vmMchId": 1, (from tb_orders.ord_vm_mch_id)
+    "cartId": 456, (from tb_orders.ord_cart_id)
+    "userId": null, (from tb_orders.ord_user_id)
+    "isGuest": true, (calculated from userId null)
+    "paidStatus": 3, (from tb_orders.ord_paid_status)
+    "totalQuantity": 5, (from tb_orders.ord_total_quantity)
+    "totalAmount": 127.50, (from tb_orders.ord_total_amount)
+    "status": 5, (from tb_orders.ord_status)
+    "paymentReference": "GUEST-SESSION_1640995200000_abc12345-1703123456789", (from tb_orders.ord_payment_reference)
+    "items": [
+      {
+        "orderItemId": 101, (from tb_order_items.oit_id)
+        "itemId": 123, (from tb_order_items.oit_item_id)
+        "itemName": "Coke", (from tb_items_mtr.item_name)
+        "itemDescription": "Refreshing cola drink", (from tb_items_mtr.item_description)
+        "itemImageUrl": "assets/coke.jpg", (from tb_items_mtr.item_image_url)
+        "itemCategory": "Beverages", (from tb_items_mtr.item_category)
+        "itemStatus": 5, (from tb_order_items.oit_item_status)
+        "unitPrice": 25.50, (from tb_order_items.oit_unit_price)
+        "totalQuantity": 3, (from tb_order_items.oit_total_quantity)
+        "totalAmount": 76.50, (from tb_order_items.oit_total_amount)
+      }
+    ],
+    "createdAt": "2024-01-01T10:15:00", (from tb_orders.ord_created_at)
+    "updatedOn": "2024-01-01T10:25:00", (from tb_orders.ord_updated_on)
+    "message": "Order retrieved successfully" (service-generated)
+  }
+}
+```
+**Data Source:**
+- `orderId`: From `tb_orders.ord_id`
+- `sessionId`: From `tb_orders.ord_session_id`
+- `vmMchId`: From `tb_orders.ord_vm_mch_id`
+- `cartId`: From `tb_orders.ord_cart_id`
+- `userId`: From `tb_orders.ord_user_id`
+- `isGuest`: Calculated (userId = null)
+- `paidStatus`: From `tb_orders.ord_paid_status`
+- `totalQuantity`: From `tb_orders.ord_total_quantity`
+- `totalAmount`: From `tb_orders.ord_total_amount`
+- `status`: From `tb_orders.ord_status`
+- `paymentReference`: From `tb_orders.ord_payment_reference`
+- `items[].orderItemId`: From `tb_order_items.oit_id`
+- `items[].itemId`: From `tb_order_items.oit_item_id`
+- `items[].itemName`: From `tb_items_mtr.item_name`
+- `items[].itemDescription`: From `tb_items_mtr.item_description`
+- `items[].itemImageUrl`: From `tb_items_mtr.item_image_url`
+- `items[].itemCategory`: From `tb_items_mtr.item_category`
+- `items[].itemStatus`: From `tb_order_items.oit_item_status`
+- `items[].unitPrice`: From `tb_order_items.oit_unit_price`
+- `items[].totalQuantity`: From `tb_order_items.oit_total_quantity`
+- `items[].totalAmount`: From `tb_order_items.oit_total_amount`
+- `createdAt`: From `tb_orders.ord_created_at`
+- `updatedOn`: From `tb_orders.ord_updated_on`
+- `message`: Service-generated success message
+
+**Database Tables Read:**
+- `tb_orders` - Order header with status and totals
+- `tb_order_items` - Order line items with quantities and prices
+- `tb_items_mtr` - Product details (names, images, descriptions, categories)
+
+**Database Tables Updated:** None (read-only operation)
+
+
+### PUT /orders/{orderId}/payment-status
+
+**What it does:** Updates payment status and optionally stores payment reference number. Used by payment gateway callbacks and manual payment status updates. Links external payment references to internal orders.
+
+**What triggers it:**
+- Payment gateway callback
+- Manual payment verification
+- Payment status reconciliation
+- Refund processing
+
+**What APIs it triggers:** None (leaf endpoint)
+
+**Request Payload:**
+```json
+PUT /orders/789/payment-status?paidStatus=3&paymentReference=TXN_1234567890_ABCDEF
+Path Parameters:
+- orderId: 789 (from payment gateway callback)
+Query Parameters:
+- paidStatus: 3 (from payment gateway callback)
+- paymentReference: "TXN_1234567890_ABCDEF" (optional, from payment gateway)
+```
+**Data Source:**
+- `orderId`: From URL path parameter (payment gateway callback)
+- `paidStatus`: From query parameter (payment gateway callback)
+- `paymentReference`: Optional, from query parameter (payment gateway transaction ID)
+
+**Response Payload:**
+```json
+{
+  "success": true,
+  "message": "Order payment status updated successfully",
+  "data": {
+    "orderId": 789, (from existing order record)
+    "sessionId": "SESSION_1640995200000_abc12345", (from existing order record)
+    "vmMchId": 1, (from existing order record)
+    "cartId": 456, (from existing order record)
+    "userId": null, (from existing order record)
+    "isGuest": true, (calculated from userId null)
+    "paidStatus": 3, (from request.paidStatus)
+    "totalQuantity": 5, (from existing order record)
+    "totalAmount": 127.50, (from existing order record)
+    "status": 1, (from existing order record)
+    "paymentReference": "TXN_1234567890_ABCDEF", (from request.paymentReference)
+    "items": null, (not loaded in write service)
+    "createdAt": "2024-01-01T10:15:00", (from existing order record)
+    "updatedOn": "2024-01-01T10:20:00", (updated timestamp)
+    "message": "Order payment status updated successfully" (service-generated)
+  }
+}
+```
+**Data Source:**
+- `orderId`: From existing `tb_orders.ord_id`
+- `sessionId`: From existing `tb_orders.ord_session_id`
+- `vmMchId`: From existing `tb_orders.ord_vm_mch_id`
+- `cartId`: From existing `tb_orders.ord_cart_id`
+- `userId`: From existing `tb_orders.ord_user_id`
+- `isGuest`: Calculated (userId = null)
+- `paidStatus`: From request.paidStatus (query parameter)
+- `totalQuantity`: From existing `tb_orders.ord_total_quantity`
+- `totalAmount`: From existing `tb_orders.ord_total_amount`
+- `status`: From existing `tb_orders.ord_status`
+- `paymentReference`: From request.paymentReference (query parameter)
+- `items`: Not loaded in write service (null)
+- `createdAt`: From existing `tb_orders.ord_created_at`
+- `updatedOn`: Updated to `LocalDateTime.now()`
+- `message`: Service-generated success message
+
+**Database Tables Read:**
+- `tb_orders` - Find order to update
+
+**Database Tables Updated:**
+- `tb_orders` - UPDATE paidStatus and paymentReference
+
+### GET /orders/session/{sessionId}
+
+**What it does:** Retrieves all orders associated with a specific session ID. Used for displaying order history and tracking user's complete transaction history within a session.
+
+**What triggers it:**
+- Order history page
+- Session summary
+- User transaction review
+
+**What APIs it triggers:** None (leaf endpoint)
+
+**Request Payload:**
+```json
+GET /orders/session/SESSION_1640995200000_abc12345
+Path Parameters:
+- sessionId: "SESSION_1640995200000_abc12345" (from localStorage)
+```
+**Data Source:**
+- `sessionId`: From `localStorage.getItem('CART_SESSION_ID')` or session tracking
+
+**Response Payload:**
+```json
+{
+  "success": true,
+  "message": "Orders retrieved successfully",
+  "data": [
+    {
+      "orderId": 789, (from tb_orders.ord_id)
+      "sessionId": "SESSION_1640995200000_abc12345", (from tb_orders.ord_session_id)
+      "vmMchId": 1, (from tb_orders.ord_vm_mch_id)
+      "cartId": 456, (from tb_orders.ord_cart_id)
+      "userId": null, (from tb_orders.ord_user_id)
+      "isGuest": true, (calculated from userId null)
+      "paidStatus": 3, (from tb_orders.ord_paid_status)
+      "totalQuantity": 5, (from tb_orders.ord_total_quantity)
+      "totalAmount": 127.50, (from tb_orders.ord_total_amount)
+      "status": 5, (from tb_orders.ord_status)
+      "paymentReference": "GUEST-SESSION_1640995200000_abc12345-1703123456789", (from tb_orders.ord_payment_reference)
+      "items": [
+        {
+          "orderItemId": 101, (from tb_order_items.oit_id)
+          "itemId": 123, (from tb_order_items.oit_item_id)
+          "itemName": "Coke", (from tb_items_mtr.item_name)
+          "itemDescription": "Refreshing cola drink", (from tb_items_mtr.item_description)
+          "itemImageUrl": "assets/coke.jpg", (from tb_items_mtr.item_image_url)
+          "itemCategory": "Beverages", (from tb_items_mtr.item_category)
+          "itemStatus": 5, (from tb_order_items.oit_item_status)
+          "unitPrice": 25.50, (from tb_order_items.oit_unit_price)
+          "totalQuantity": 3, (from tb_order_items.oit_total_quantity)
+          "totalAmount": 76.50, (from tb_order_items.oit_total_amount)
+        }
+      ],
+      "createdAt": "2024-01-01T10:15:00", (from tb_orders.ord_created_at)
+      "updatedOn": "2024-01-01T10:30:00", (from tb_orders.ord_updated_on)
+    }
+  ],
+  "message": "Orders retrieved successfully" (service-generated)
+}
+```
+**Data Source:**
+- `orders[].orderId`: From `tb_orders.ord_id`
+- `orders[].sessionId`: From `tb_orders.ord_session_id`
+- `orders[].vmMchId`: From `tb_orders.ord_vm_mch_id`
+- `orders[].cartId`: From `tb_orders.ord_cart_id`
+- `orders[].userId`: From `tb_orders.ord_user_id`
+- `orders[].isGuest`: Calculated (userId = null)
+- `orders[].paidStatus`: From `tb_orders.ord_paid_status`
+- `orders[].totalQuantity`: From `tb_orders.ord_total_quantity`
+- `orders[].totalAmount`: From `tb_orders.ord_total_amount`
+- `orders[].status`: From `tb_orders.ord_status`
+- `orders[].paymentReference`: From `tb_orders.ord_payment_reference`
+- `orders[].items[].orderItemId`: From `tb_order_items.oit_id`
+- `orders[].items[].itemId`: From `tb_order_items.oit_item_id`
+- `orders[].items[].itemName`: From `tb_items_mtr.item_name`
+- `orders[].items[].itemDescription`: From `tb_items_mtr.item_description`
+- `orders[].items[].itemImageUrl`: From `tb_items_mtr.item_image_url`
+- `orders[].items[].itemCategory`: From `tb_items_mtr.item_category`
+- `orders[].items[].itemStatus`: From `tb_order_items.oit_item_status`
+- `orders[].items[].unitPrice`: From `tb_order_items.oit_unit_price`
+- `orders[].items[].totalQuantity`: From `tb_order_items.oit_total_quantity`
+- `orders[].items[].totalAmount`: From `tb_order_items.oit_total_amount`
+- `orders[].createdAt`: From `tb_orders.ord_created_at`
+- `orders[].updatedOn`: From `tb_orders.ord_updated_on`
+- `message`: Service-generated success message
+
+**Database Tables Read:**
+- `tb_orders` - All orders for session
+- `tb_order_items` - Line items for each order
+- `tb_items_mtr` - Product details for each item
+
+**Database Tables Updated:** None (read-only operation)
+
+### GET /orders/machine/{machineId}
+
+**What it does:** Retrieves all orders for a specific vending machine. Used for machine analytics, inventory reconciliation, and maintenance tracking.
+
+**What triggers it:**
+- Machine performance dashboard
+- Inventory reconciliation
+- Maintenance scheduling
+- Revenue analytics
+
+**What APIs it triggers:** None (leaf endpoint)
+
+**Request Payload:**
+```json
+GET /orders/machine/1
+Path Parameters:
+- machineId: 1 (from admin dashboard or analytics)
+```
+**Data Source:**
+- `machineId`: From admin dashboard, machine selection, or analytics system
+
+**Response Payload:**
+```json
+{
+  "success": true,
+  "message": "Machine orders retrieved successfully",
+  "data": [
+    {
+      "orderId": 789, (from tb_orders.ord_id)
+      "sessionId": "SESSION_1640995200000_abc12345", (from tb_orders.ord_session_id)
+      "vmMchId": 1, (from tb_orders.ord_vm_mch_id)
+      "cartId": 456, (from tb_orders.ord_cart_id)
+      "userId": null, (from tb_orders.ord_user_id)
+      "isGuest": true, (calculated from userId null)
+      "paidStatus": 3, (from tb_orders.ord_paid_status)
+      "totalQuantity": 5, (from tb_orders.ord_total_quantity)
+      "totalAmount": 127.50, (from tb_orders.ord_total_amount)
+      "status": 5, (from tb_orders.ord_status)
+      "paymentReference": "GUEST-SESSION_1640995200000_abc12345-1703123456789", (from tb_orders.ord_payment_reference)
+      "items": null, (not included in machine orders response)
+      "createdAt": "2024-01-01T10:15:00", (from tb_orders.ord_created_at)
+      "updatedOn": "2024-01-01T10:30:00", (from tb_orders.ord_updated_on)
+    }
+  ],
+  "message": "Machine orders retrieved successfully" (service-generated)
+}
+```
+**Data Source:**
+- `orders[].orderId`: From `tb_orders.ord_id`
+- `orders[].sessionId`: From `tb_orders.ord_session_id`
+- `orders[].vmMchId`: From `tb_orders.ord_vm_mch_id`
+- `orders[].cartId`: From `tb_orders.ord_cart_id`
+- `orders[].userId`: From `tb_orders.ord_user_id`
+- `orders[].isGuest`: Calculated (userId = null)
+- `orders[].paidStatus`: From `tb_orders.ord_paid_status`
+- `orders[].totalQuantity`: From `tb_orders.ord_total_quantity`
+- `orders[].totalAmount`: From `tb_orders.ord_total_amount`
+- `orders[].status`: From `tb_orders.ord_status`
+- `orders[].paymentReference`: From `tb_orders.ord_payment_reference`
+- `orders[].items`: Not included in machine orders response (null)
+- `orders[].createdAt`: From `tb_orders.ord_created_at`
+- `orders[].updatedOn`: From `tb_orders.ord_updated_on`
+- `message`: Service-generated success message
+
+**Database Tables Read:**
+- `tb_orders` - All orders for machine
+- `tb_order_items` - Line items for each order (optional)
+- `tb_items_mtr` - Product details for reporting (optional)
+
+**Database Tables Updated:** None (read-only operation)
+
+### GET /orders/payment/{paymentReference}
+
+**What it does:** Finds order by payment reference number. Used by payment gateway systems to look up orders and update payment status. Critical for payment reconciliation.
+
+**What triggers it:**
+- Payment gateway callback
+- Payment reference lookup
+- Transaction reconciliation
+- Dispute resolution
+
+**What APIs it triggers:** None (leaf endpoint)
+
+**Request Payload:**
+```json
+GET /orders/payment/TXN_1234567890_ABCDEF
+Path Parameters:
+- paymentReference: "TXN_1234567890_ABCDEF" (from payment gateway)
+```
+**Data Source:**
+- `paymentReference`: From payment gateway callback, reconciliation system, or dispute resolution
+
+**Response Payload:**
+```json
+{
+  "success": true,
+  "message": "Order found by payment reference",
+  "data": {
+    "orderId": 789, (from tb_orders.ord_id)
+    "sessionId": "SESSION_1640995200000_abc12345", (from tb_orders.ord_session_id)
+    "vmMchId": 1, (from tb_orders.ord_vm_mch_id)
+    "cartId": 456, (from tb_orders.ord_cart_id)
+    "userId": null, (from tb_orders.ord_user_id)
+    "isGuest": true, (calculated from userId null)
+    "paidStatus": 3, (from tb_orders.ord_paid_status)
+    "totalQuantity": 5, (from tb_orders.ord_total_quantity)
+    "totalAmount": 127.50, (from tb_orders.ord_total_amount)
+    "status": 5, (from tb_orders.ord_status)
+    "paymentReference": "TXN_1234567890_ABCDEF", (from tb_orders.ord_payment_reference)
+    "items": null, (not included in payment reference lookup)
+    "createdAt": "2024-01-01T10:15:00", (from tb_orders.ord_created_at)
+    "updatedOn": "2024-01-01T10:30:00", (from tb_orders.ord_updated_on)
+    "message": "Order found by payment reference" (service-generated)
+  }
+}
+```
+**Data Source:**
+- `orderId`: From `tb_orders.ord_id`
+- `sessionId`: From `tb_orders.ord_session_id`
+- `vmMchId`: From `tb_orders.ord_vm_mch_id`
+- `cartId`: From `tb_orders.ord_cart_id`
+- `userId`: From `tb_orders.ord_user_id`
+- `isGuest`: Calculated (userId = null)
+- `paidStatus`: From `tb_orders.ord_paid_status`
+- `totalQuantity`: From `tb_orders.ord_total_quantity`
+- `totalAmount`: From `tb_orders.ord_total_amount`
+- `status`: From `tb_orders.ord_status`
+- `paymentReference`: From `tb_orders.ord_payment_reference`
+- `items`: Not included in payment reference lookup (null)
+- `createdAt`: From `tb_orders.ord_created_at`
+- `updatedOn`: From `tb_orders.ord_updated_on`
+- `message`: Service-generated success message
+
+**Database Tables Read:**
+- `tb_orders` - Find order by payment reference
+- `tb_order_items` - Order details (optional)
+- `tb_items_mtr` - Product details (optional)
+
+**Database Tables Updated:** None (read-only operation)
+
+### DELETE /orders/{orderId}
+
+**What it does:** Permanently deletes order and all associated line items. Used for order cancellation and data cleanup. Removes all traces of the order from the system.
+
+**What triggers it:**
+- Order cancellation
+- Data cleanup
+- Test data removal
+- Administrative deletion
+
+**What APIs it triggers:** None (leaf endpoint)
+
+**Request Payload:**
+```json
+DELETE /orders/789
+Path Parameters:
+- orderId: 789 (from admin panel or cancellation system)
+```
+**Data Source:**
+- `orderId`: From admin panel, cancellation system, or data cleanup process
+
+**Response Payload:**
+```json
+{
+  "success": true,
+  "message": "Order deleted successfully",
+  "data": "Order deleted successfully", (success message)
+  "code": "OK"
+}
+```
+**Data Source:**
+- `data`: Success message from service
+- `message`: Service-generated success message
+- `code`: Service-generated status code
+
+**Database Tables Read:**
+- `tb_orders` - Find order to delete
+
+**Database Tables Updated:**
+- `tb_order_items` - DELETE all line items for order
+- `tb_orders` - DELETE order header
+
+---
+
+## Phase 5: Payment Processing
+
+### POST /payments
+
+**What it does:** Initiates payment processing by creating payment record and calling external payment gateway asynchronously. Validates session ID and uses machine-specific order amounts. Handles different payment modes and manages payment attempt tracking with unique attempt keys.
+
+**What triggers it:**
+- Order checkout completion
+- Payment initiation from frontend
+- Retry failed payments
+- Manual payment processing
+
+**What APIs it triggers:**
+- External payment gateway (http://localhost:8081/api/v1/payment/process) - Asynchronous call
+
+**Request Payload:**
+```json
+{
+  "sessionId": "SESSION_1640995200000_abc12345", (from localStorage or session management - MUST exist in tb_cart)
+  "vmMchId": 1, (from order context or machine selection)
+  "orderId": 789, (from order creation system)
+  "totalAmount": 127.50, (calculated from order total - overridden by service)
+  "status": 14, (from payment workflow - PENDING status)
+  "paymentMode": 1, (from frontend payment mode selection)
+  "transactionReference": "TXN_123456", (optional, from payment system)
+  "attemptKey": "uuid-key-123", (optional, generated if not provided)
+  "gatewayPaymentId": null, (optional, from gateway response)
+  "gatewayResponse": null, (optional, from gateway response)
+  "failureReason": null, (optional, from gateway failure)
+  "refundAmount": null, (optional, for refund processing)
+  "refundReference": null (optional, for refund tracking)
+}
+```
+**Data Source:**
+- `sessionId`: From `localStorage.getItem('CART_SESSION_ID')` or session management (MUST exist in tb_cart.crt_session_id)
+- `vmMchId`: From order context or vending machine selection
+- `orderId`: From order creation system or checkout flow
+- `totalAmount`: From order total calculation (overridden by service using order data)
+- `status`: From payment workflow system (14 = PENDING)
+- `paymentMode`: From frontend payment mode selection (1=CASH, 2=CARD, 3=UPI)
+- `transactionReference`: Optional, from payment system or external reference
+- `attemptKey`: Optional, generated by UUID if not provided
+- `gatewayPaymentId`: Optional, populated from gateway response
+- `gatewayResponse`: Optional, populated from gateway response
+- `failureReason`: Optional, populated from gateway failure
+- `refundAmount`: Optional, for refund processing scenarios
+- `refundReference`: Optional, for refund tracking
+
+**Response Payload:**
+```json
+{
+  "success": true,
+  "message": "Payment initiated successfully",
+  "data": {
+    "paymentId": 456, (auto-generated by database sequence)
+    "sessionId": "SESSION_1640995200000_abc12345", (from request - stored in pay_session_id)
+    "vmMchId": 1, (from request)
+    "orderId": 789, (from request)
+    "totalAmount": 127.50, (from order total in database)
+    "status": 14, (from request - PENDING)
+    "paymentMode": 1, (from request)
+    "transactionReference": "TXN_123456", (from request)
+    "attemptKey": "uuid-key-123", (from request or generated)
+    "gatewayPaymentId": null, (populated asynchronously)
+    "gatewayResponse": null, (populated asynchronously)
+    "failureReason": null, (populated asynchronously)
+    "refundAmount": 0.00, (default to ZERO)
+    "refundReference": null, (null for new payments)
+    "retryCount": 0, (initial payment attempt)
+    "nextRetryAt": null, (set on failure)
+    "initiatedAt": "2024-01-01T10:30:00", (auto-generated by system)
+    "completedAt": null, (set on completion)
+    "lastVerifiedAt": null, (set on status updates)
+    "createdAt": "2024-01-01T10:30:00", (auto-generated by database)
+    "updatedOn": "2024-01-01T10:30:00", (auto-generated by database)
+    "message": "Payment initiated successfully" (service-generated)
+  }
+}
+```
+**Data Source:**
+- `paymentId`: Auto-generated by database sequence `tb_payments.pay_id`
+- `sessionId`: From request.sessionId (stored in tb_payments.pay_session_id with foreign key to tb_cart.crt_session_id)
+- `vmMchId`: From request.vmMchId
+- `orderId`: From request.orderId
+- `totalAmount`: From order total in database (overwrites request amount)
+- `status`: From request.status (14 = PENDING)
+- `paymentMode`: From request.paymentMode
+- `transactionReference`: From request.transactionReference
+- `attemptKey`: From request.attemptKey or generated UUID
+- `gatewayPaymentId`: Populated asynchronously from gateway response
+- `gatewayResponse`: Populated asynchronously from gateway response
+- `failureReason`: Populated asynchronously from gateway failure
+- `refundAmount`: Default to BigDecimal.ZERO for new payments
+- `refundReference`: Null for new payments
+- `retryCount`: Initial value 0 for new payments
+- `nextRetryAt`: Null for new payments (set on failure)
+- `initiatedAt`: Auto-generated by `LocalDateTime.now()`
+- `completedAt`: Null for new payments (set on completion)
+- `lastVerifiedAt`: Null for new payments (set on status updates)
+- `createdAt`: Auto-generated by database
+- `updatedOn`: Auto-generated by database
+- `message`: Service-generated success message
+
+**Database Tables Read:**
+- `tb_cart` - Validate sessionId exists (foreign key constraint)
+- `tb_orders` - Get order total amount for validation
+
+**Database Tables Updated:**
+- `tb_payments` - INSERT payment record with sessionId (pay_session_id)
+
+**Validation Logic:**
+- Session ID must exist in `tb_cart.crt_session_id` (foreign key constraint)
+- Order total amount is fetched from database, overriding request amount
+- Unique attempt key validation to prevent duplicate payment attempts
+- Asynchronous payment gateway processing
+
+**Asynchronous Processing:**
+- Payment gateway called in separate thread to avoid blocking
+- Gateway response updates payment status asynchronously
+- Status updates: PAID (15) on success, FAILED (16) on failure
+
+---
+
+### GET /payments/{paymentId}
+
+**What it does:** Retrieves complete payment details including status, gateway response, retry information, and timestamps. Used for payment tracking, verification, and status monitoring.
+
+**What triggers it:**
+- Payment status verification
+- Payment tracking and monitoring
+- Transaction history lookup
+- Dispute investigation
+- Customer support queries
+
+**What APIs it triggers:** None (leaf endpoint)
+
+**Request Payload:**
+```json
+GET /payments/456
+Path Parameters:
+- paymentId: 456 (from payment response or tracking system)
+```
+**Data Source:**
+- `paymentId`: From payment creation response, tracking system, or customer support
+
+**Response Payload:**
+```json
+{
+  "success": true,
+  "message": "Payment retrieved successfully",
+  "data": {
+    "paymentId": 456, (from tb_payments.pay_id)
+    "sessionId": "SESSION_1640995200000_abc12345", (from tb_payments.pay_session_id)
+    "vmMchId": 1, (from tb_payments.pay_vm_mch_id)
+    "orderId": 789, (from tb_payments.pay_order_id)
+    "totalAmount": 127.50, (from tb_payments.pay_amount)
+    "status": 15, (from tb_payments.pay_status)
+    "paymentMode": 1, (from tb_payments.pay_payment_mode)
+    "transactionReference": "TXN_123456", (from tb_payments.pay_transaction_reference)
+    "attemptKey": "uuid-key-123", (from tb_payments.pay_attempt_key)
+    "gatewayPaymentId": "PAY_1703123456789_abc12345", (from tb_payments.pay_gateway_payment_id)
+    "gatewayResponse": "Payment processed successfully", (from tb_payments.pay_gateway_response)
+    "failureReason": null, (from tb_payments.pay_failure_reason)
+    "refundAmount": 0.00, (from tb_payments.pay_refund_amount)
+    "refundReference": null, (from tb_payments.pay_refund_reference)
+    "retryCount": 0, (from tb_payments.pay_retry_count)
+    "nextRetryAt": null, (from tb_payments.pay_next_retry_at)
+    "initiatedAt": "2024-01-01T10:30:00", (from tb_payments.pay_initiated_at)
+    "completedAt": "2024-01-01T10:32:00", (from tb_payments.pay_completed_at)
+    "lastVerifiedAt": "2024-01-01T10:32:00", (from tb_payments.pay_last_verified_at)
+    "createdAt": "2024-01-01T10:30:00", (from tb_payments.pay_created_at)
+    "updatedOn": "2024-01-01T10:32:00", (from tb_payments.pay_updated_on)
+    "message": "Payment retrieved successfully" (service-generated)
+  }
+}
+```
+**Data Source:**
+- All fields from `tb_payments` table by paymentId lookup
+- `message`: Service-generated success message
+
+**Database Tables Read:**
+- `tb_payments` - Payment details by paymentId
+
+**Database Tables Updated:** None (read-only operation)
+
+---
+
+### GET /payments/session/{sessionId}
+
+**What it does:** Retrieves all payments associated with a specific session ID. Used for payment history analysis, session reconciliation, and transaction tracking within a user session.
+
+**What triggers it:**
+- Session payment history
+- Transaction reconciliation
+- Session analytics
+- Customer payment tracking
+
+**What APIs it triggers:** None (leaf endpoint)
+
+**Request Payload:**
+```json
+GET /payments/session/SESSION_1640995200000_abc12345
+Path Parameters:
+- sessionId: "SESSION_1640995200000_abc12345" (from localStorage or session tracking)
+```
+**Data Source:**
+- `sessionId`: From `localStorage.getItem('CART_SESSION_ID')` or session tracking system
+
+**Response Payload:**
+```json
+{
+  "success": true,
+  "message": "Payments retrieved successfully",
+  "data": [
+    {
+      "paymentId": 456, (from tb_payments.pay_id)
+      "sessionId": "SESSION_1640995200000_abc12345", (from tb_payments.pay_session_id)
+      "vmMchId": 1, (from tb_payments.pay_vm_mch_id)
+      "orderId": 789, (from tb_payments.pay_order_id)
+      "totalAmount": 127.50, (from tb_payments.pay_amount)
+      "status": 15, (from tb_payments.pay_status)
+      "paymentMode": 1, (from tb_payments.pay_payment_mode)
+      "transactionReference": "TXN_123456", (from tb_payments.pay_transaction_reference)
+      "attemptKey": "uuid-key-123", (from tb_payments.pay_attempt_key)
+      "gatewayPaymentId": "PAY_1703123456789_abc12345", (from tb_payments.pay_gateway_payment_id)
+      "gatewayResponse": "Payment processed successfully", (from tb_payments.pay_gateway_response)
+      "failureReason": null, (from tb_payments.pay_failure_reason)
+      "refundAmount": 0.00, (from tb_payments.pay_refund_amount)
+      "refundReference": null, (from tb_payments.pay_refund_reference)
+      "retryCount": 0, (from tb_payments.pay_retry_count)
+      "nextRetryAt": null, (from tb_payments.pay_next_retry_at)
+      "initiatedAt": "2024-01-01T10:30:00", (from tb_payments.pay_initiated_at)
+      "completedAt": "2024-01-01T10:32:00", (from tb_payments.pay_completed_at)
+      "lastVerifiedAt": "2024-01-01T10:32:00", (from tb_payments.pay_last_verified_at)
+      "createdAt": "2024-01-01T10:30:00", (from tb_payments.pay_created_at)
+      "updatedOn": "2024-01-01T10:32:00", (from tb_payments.pay_updated_on)
+      "message": null (not set for list responses)
+    }
+  ],
+  "message": "Payments retrieved successfully" (service-generated)
+}
+```
+**Data Source:**
+- All payment records from `tb_payments` filtered by sessionId
+- `message`: Service-generated success message
+
+**Database Tables Read:**
+- `tb_payments` - All payments for sessionId
+
+**Database Tables Updated:** None (read-only operation)
+
+---
+
+### GET /payments/order/{orderId}
+
+**What it does:** Retrieves all payments associated with a specific order. Handles multiple payment attempts, partial payments, and refund tracking for the same order.
+
+**What triggers it:**
+- Order payment history
+- Refund processing verification
+- Payment reconciliation
+- Order payment analytics
+
+**What APIs it triggers:** None (leaf endpoint)
+
+**Request Payload:**
+```json
+GET /payments/order/789
+Path Parameters:
+- orderId: 789 (from order management system or customer support)
+```
+**Data Source:**
+- `orderId`: From order management system, customer support, or payment tracking
+
+**Response Payload:**
+```json
+{
+  "success": true,
+  "message": "Payments retrieved successfully",
+  "data": [
+    {
+      "paymentId": 456, (from tb_payments.pay_id)
+      "sessionId": "SESSION_1640995200000_abc12345", (from tb_payments.pay_session_id)
+      "vmMchId": 1, (from tb_payments.pay_vm_mch_id)
+      "orderId": 789, (from tb_payments.pay_order_id)
+      "totalAmount": 127.50, (from tb_payments.pay_amount)
+      "status": 15, (from tb_payments.pay_status)
+      "paymentMode": 1, (from tb_payments.pay_payment_mode)
+      "transactionReference": "TXN_123456", (from tb_payments.pay_transaction_reference)
+      "attemptKey": "uuid-key-123", (from tb_payments.pay_attempt_key)
+      "gatewayPaymentId": "PAY_1703123456789_abc12345", (from tb_payments.pay_gateway_payment_id)
+      "gatewayResponse": "Payment processed successfully", (from tb_payments.pay_gateway_response)
+      "failureReason": null, (from tb_payments.pay_failure_reason)
+      "refundAmount": 0.00, (from tb_payments.pay_refund_amount)
+      "refundReference": null, (from tb_payments.pay_refund_reference)
+      "retryCount": 0, (from tb_payments.pay_retry_count)
+      "nextRetryAt": null, (from tb_payments.pay_next_retry_at)
+      "initiatedAt": "2024-01-01T10:30:00", (from tb_payments.pay_initiated_at)
+      "completedAt": "2024-01-01T10:32:00", (from tb_payments.pay_completed_at)
+      "lastVerifiedAt": "2024-01-01T10:32:00", (from tb_payments.pay_last_verified_at)
+      "createdAt": "2024-01-01T10:30:00", (from tb_payments.pay_created_at)
+      "updatedOn": "2024-01-01T10:32:00", (from tb_payments.pay_updated_on)
+      "message": null (not set for list responses)
+    }
+  ],
+  "message": "Payments retrieved successfully" (service-generated)
+}
+```
+**Data Source:**
+- All payment records from `tb_payments` filtered by orderId
+- `message`: Service-generated success message
+
+**Database Tables Read:**
+- `tb_payments` - All payments for orderId
+
+**Database Tables Updated:** None (read-only operation)
+
+---
+
+### GET /payments/attempt/{attemptKey}
+
+**What it does:** Finds payment by unique attempt key. Used for tracking specific payment attempts, correlating gateway responses, and debugging payment failures.
+
+**What triggers it:**
+- Payment attempt tracking
+- Gateway response correlation
+- Payment failure debugging
+- Async payment monitoring
+
+**What APIs it triggers:** None (leaf endpoint)
+
+**Request Payload:**
+```json
+GET /payments/attempt/uuid-key-123
+Path Parameters:
+- attemptKey: "uuid-key-123" (from payment creation response or tracking system)
+```
+**Data Source:**
+- `attemptKey`: From payment creation response or payment tracking system
+
+**Response Payload:**
+```json
+{
+  "success": true,
+  "message": "Payment retrieved successfully",
+  "data": {
+    "paymentId": 456, (from tb_payments.pay_id)
+    "sessionId": "SESSION_1640995200000_abc12345", (from tb_payments.pay_session_id)
+    "vmMchId": 1, (from tb_payments.pay_vm_mch_id)
+    "orderId": 789, (from tb_payments.pay_order_id)
+    "totalAmount": 127.50, (from tb_payments.pay_amount)
+    "status": 15, (from tb_payments.pay_status)
+    "paymentMode": 1, (from tb_payments.pay_payment_mode)
+    "transactionReference": "TXN_123456", (from tb_payments.pay_transaction_reference)
+    "attemptKey": "uuid-key-123", (from tb_payments.pay_attempt_key)
+    "gatewayPaymentId": "PAY_1703123456789_abc12345", (from tb_payments.pay_gateway_payment_id)
+    "gatewayResponse": "Payment processed successfully", (from tb_payments.pay_gateway_response)
+    "failureReason": null, (from tb_payments.pay_failure_reason)
+    "refundAmount": 0.00, (from tb_payments.pay_refund_amount)
+    "refundReference": null, (from tb_payments.pay_refund_reference)
+    "retryCount": 0, (from tb_payments.pay_retry_count)
+    "nextRetryAt": null, (from tb_payments.pay_next_retry_at)
+    "initiatedAt": "2024-01-01T10:30:00", (from tb_payments.pay_initiated_at)
+    "completedAt": "2024-01-01T10:32:00", (from tb_payments.pay_completed_at)
+    "lastVerifiedAt": "2024-01-01T10:32:00", (from tb_payments.pay_last_verified_at)
+    "createdAt": "2024-01-01T10:30:00", (from tb_payments.pay_created_at)
+    "updatedOn": "2024-01-01T10:32:00", (from tb_payments.pay_updated_on)
+    "message": "Payment retrieved successfully" (service-generated)
+  }
+}
+```
+**Data Source:**
+- All fields from `tb_payments` table by attemptKey lookup
+- `message`: Service-generated success message
+
+**Database Tables Read:**
+- `tb_payments` - Payment details by attemptKey
+
+**Database Tables Updated:** None (read-only operation)
+
+---
+
+### GET /payments/pending-retry
+
+**What it does:** Retrieves all failed payments that are eligible for retry based on retry count and next retry timestamp. Used for automated retry processes and manual payment recovery operations.
+
+**What triggers it:**
+- Automated retry scheduler
+- Failed payment recovery process
+- Payment monitoring dashboard
+- Manual retry operations
+
+**What APIs it triggers:** None (leaf endpoint)
+
+**Request Payload:** None (GET request)
+
+**Data Source:** System-initiated for retry processing
+
+**Response Payload:**
+```json
+{
+  "success": true,
+  "message": "Pending retry payments retrieved successfully",
+  "data": [
+    {
+      "paymentId": 457, (from tb_payments.pay_id)
+      "sessionId": "SESSION_1640995200000_def67890", (from tb_payments.pay_session_id)
+      "vmMchId": 1, (from tb_payments.pay_vm_mch_id)
+      "orderId": 790, (from tb_payments.pay_order_id)
+      "totalAmount": 85.00, (from tb_payments.pay_amount)
+      "status": 16, (from tb_payments.pay_status - FAILED)
+      "paymentMode": 2, (from tb_payments.pay_payment_mode)
+      "transactionReference": "TXN_789012", (from tb_payments.pay_transaction_reference)
+      "attemptKey": "uuid-key-456", (from tb_payments.pay_attempt_key)
+      "gatewayPaymentId": null, (from tb_payments.pay_gateway_payment_id)
+      "gatewayResponse": "Payment gateway timeout", (from tb_payments.pay_gateway_response)
+      "failureReason": "Payment gateway timeout", (from tb_payments.pay_failure_reason)
+      "refundAmount": 0.00, (from tb_payments.pay_refund_amount)
+      "refundReference": null, (from tb_payments.pay_refund_reference)
+      "retryCount": 2, (from tb_payments.pay_retry_count)
+      "nextRetryAt": "2024-01-01T10:40:00", (from tb_payments.pay_next_retry_at)
+      "initiatedAt": "2024-01-01T10:25:00", (from tb_payments.pay_initiated_at)
+      "completedAt": "2024-01-01T10:30:00", (from tb_payments.pay_completed_at)
+      "lastVerifiedAt": "2024-01-01T10:30:00", (from tb_payments.pay_last_verified_at)
+      "createdAt": "2024-01-01T10:25:00", (from tb_payments.pay_created_at)
+      "updatedOn": "2024-01-01T10:30:00", (from tb_payments.pay_updated_on)
+      "message": null (not set for list responses)
+    }
+  ],
+  "message": "Pending retry payments retrieved successfully" (service-generated)
+}
+```
+**Data Source:**
+- Failed payments from `tb_payments` with retryCount < 3 and nextRetryAt <= now
+- `message`: Service-generated success message
+
+**Database Tables Read:**
+- `tb_payments` - Failed payments eligible for retry
+
+**Database Tables Updated:** None (read-only operation)
+
+**Retry Logic:**
+- Maximum 3 retry attempts
+- Exponential backoff: 5min, 10min, 15min
+- Only payments with FAILED status (16) are considered
+
+---
+
+### PUT /payments/{paymentId}/status
+
+**What it does:** Updates payment status based on gateway response or manual verification. Handles gateway payment ID storage, failure reasons, and retry scheduling for failed payments.
+
+**What triggers it:**
+- Payment gateway callback
+- Manual status verification
+- Payment reconciliation
+- Retry processing
+
+**What APIs it triggers:** None (leaf endpoint)
+
+**Request Payload:**
+```json
+PUT /payments/456/status?status=15&gatewayPaymentId=PAY_1703123456789_abc12345&gatewayResponse=Payment%20processed%20successfully&failureReason=
+Query Parameters:
+- paymentId: 456 (from URL path)
+- status: 15 (from payment gateway callback or manual update)
+- gatewayPaymentId: "PAY_1703123456789_abc12345" (optional, from payment gateway)
+- gatewayResponse: "Payment processed successfully" (optional, from payment gateway)
+- failureReason: "" (optional, from payment gateway or manual update)
+```
+**Data Source:**
+- `paymentId`: From URL path parameter
+- `status`: From payment gateway callback or manual verification
+- `gatewayPaymentId`: Optional, from payment gateway response
+- `gatewayResponse`: Optional, from payment gateway response
+- `failureReason`: Optional, from payment gateway failure or manual reason
+
+**Response Payload:**
+```json
+{
+  "success": true,
+  "message": "Payment status updated successfully",
+  "data": {
+    "paymentId": 456, (from existing payment record)
+    "sessionId": "SESSION_1640995200000_abc12345", (from existing payment record)
+    "vmMchId": 1, (from existing payment record)
+    "orderId": 789, (from existing payment record)
+    "totalAmount": 127.50, (from existing payment record)
+    "status": 15, (from request status parameter)
+    "paymentMode": 1, (from existing payment record)
+    "transactionReference": "TXN_123456", (from existing payment record)
+    "attemptKey": "uuid-key-123", (from existing payment record)
+    "gatewayPaymentId": "PAY_1703123456789_abc12345", (from request parameter)
+    "gatewayResponse": "Payment processed successfully", (from request parameter)
+    "failureReason": null, (from request parameter)
+    "refundAmount": 0.00, (from existing payment record)
+    "refundReference": null, (from existing payment record)
+    "retryCount": 0, (from existing payment record)
+    "nextRetryAt": null, (calculated for failed payments)
+    "initiatedAt": "2024-01-01T10:30:00", (from existing payment record)
+    "completedAt": "2024-01-01T10:32:00", (set for success/failed payments)
+    "lastVerifiedAt": "2024-01-01T10:32:00", (updated to now)
+    "createdAt": "2024-01-01T10:30:00", (from existing payment record)
+    "updatedOn": "2024-01-01T10:32:00", (updated to now)
+    "message": "Payment status updated successfully" (service-generated)
+  }
+}
+```
+**Data Source:**
+- Existing payment record fields from `tb_payments`
+- `status`: From request status parameter
+- `gatewayPaymentId`: From request parameter (if provided)
+- `gatewayResponse`: From request parameter (if provided)
+- `failureReason`: From request parameter (if provided)
+- `completedAt`: Set to `LocalDateTime.now()` for success (1) or failed (3) status
+- `lastVerifiedAt`: Updated to `LocalDateTime.now()`
+- `nextRetryAt`: Calculated for failed payments with retryCount < 3
+- `retryCount`: Incremented for failed payments with retryCount < 3
+- `updatedOn`: Updated to `LocalDateTime.now()`
+- `message`: Service-generated success message
+
+**Database Tables Read:**
+- `tb_payments` - Find payment to update
+
+**Database Tables Updated:**
+- `tb_payments` - UPDATE status, gateway details, and retry information
+
+**Status Update Logic:**
+- Status 1 (SUCCESS) or 3 (FAILED): Set completedAt
+- Status 3 (FAILED) with retryCount < 3: Increment retryCount, set nextRetryAt
+- Always update lastVerifiedAt to current timestamp
+
+---
+
+### POST /payments/{paymentId}/refund
+
+**What it does:** Processes refund for a successful payment by updating refund amount, reference, and changing status to REFUNDED. Validates that payment is successful before allowing refund.
+
+**What triggers it:**
+- Refund request from customer service
+- Order cancellation with refund
+- Dispute resolution
+- Manual refund processing
+
+**What APIs it triggers:** None (leaf endpoint)
+
+**Request Payload:**
+```json
+POST /payments/456/refund?refundAmount=127.50&refundReference=REF_123456
+Path Parameters:
+- paymentId: 456 (from payment management or customer service)
+Query Parameters:
+- refundAmount: 127.50 (from refund request or order amount)
+- refundReference: "REF_123456" (optional, from refund system)
+```
+**Data Source:**
+- `paymentId`: From URL path parameter (payment management, customer service)
+- `refundAmount`: From refund request system or order total amount
+- `refundReference`: Optional, from refund tracking system
+
+**Response Payload:**
+```json
+{
+  "success": true,
+  "message": "Refund processed successfully",
+  "data": {
+    "paymentId": 456, (from existing payment record)
+    "sessionId": "SESSION_1640995200000_abc12345", (from existing payment record)
+    "vmMchId": 1, (from existing payment record)
+    "orderId": 789, (from existing payment record)
+    "totalAmount": 127.50, (from existing payment record)
+    "status": 4, (updated to REFUNDED status)
+    "paymentMode": 1, (from existing payment record)
+    "transactionReference": "TXN_123456", (from existing payment record)
+    "attemptKey": "uuid-key-123", (from existing payment record)
+    "gatewayPaymentId": "PAY_1703123456789_abc12345", (from existing payment record)
+    "gatewayResponse": "Payment processed successfully", (from existing payment record)
+    "failureReason": null, (from existing payment record)
+    "refundAmount": 127.50, (from request parameter)
+    "refundReference": "REF_123456", (from request parameter)
+    "retryCount": 0, (from existing payment record)
+    "nextRetryAt": null, (from existing payment record)
+    "initiatedAt": "2024-01-01T10:30:00", (from existing payment record)
+    "completedAt": "2024-01-01T10:32:00", (from existing payment record)
+    "lastVerifiedAt": "2024-01-01T10:32:00", (from existing payment record)
+    "createdAt": "2024-01-01T10:30:00", (from existing payment record)
+    "updatedOn": "2024-01-01T10:35:00", (updated to now)
+    "message": "Refund processed successfully" (service-generated)
+  }
+}
+```
+**Data Source:**
+- Existing payment record fields from `tb_payments`
+- `status`: Updated to 4 (REFUNDED)
+- `refundAmount`: From request parameter
+- `refundReference`: From request parameter
+- `updatedOn`: Updated to `LocalDateTime.now()`
+- `message`: Service-generated success message
+
+**Database Tables Read:**
+- `tb_payments` - Find payment to refund
+
+**Database Tables Updated:**
+- `tb_payments` - UPDATE refundAmount, refundReference, and status to REFUNDED
+
+**Refund Validation:**
+- Payment must exist
+- Payment status must be 1 (SUCCESS) to be refundable
+- Refund amount must be positive
+
+---
+
+## Phase 6: Alternative Checkout Flow
+
+### POST /checkout/order
+
+**What it does:** Combined checkout and order creation in single API call. Streamlines checkout process by creating order directly from checkout request without separate cart-to-order conversion. Supports both guest and registered users.
+
+**What triggers it:**
+- Express checkout from mobile app
+- Simplified payment flow
+- One-click checkout
+- Mobile-first checkout experience
+
+**What APIs it triggers:**
+- Internal order creation service
+- Internal payment initiation (optional)
+
+**Request Payload:**
+```json
+{
+  "sessionId": "SESSION_1640995200000_abc12345", (from localStorage or session management)
+  "vmMchId": 1, (from vending machine context)
+  "userId": 12345, (optional, from authenticated user session)
+  "paymentMode": 1, (from frontend payment mode selection)
+  "paymentReference": "TXN_123456", (optional, from payment system)
+  "guestUserDetails": "{\"name\":\"John Doe\",\"email\":\"john@example.com\",\"phone\":\"9876543210\"}" (optional, JSON string for guest users)
+}
+```
+**Data Source:**
+- `sessionId`: From `localStorage.getItem('CART_SESSION_ID')` or session management
+- `vmMchId`: From vending machine context or QR code scan
+- `userId`: Optional, from authenticated user session or JWT token
+- `paymentMode`: From frontend payment mode selection (1=CASH, 2=CARD, 3=UPI)
+- `paymentReference`: Optional, from payment system or external reference
+- `guestUserDetails`: Optional, JSON string with guest user details for guest checkout
+
+**Response Payload:**
+```json
+{
+  "success": true,
+  "message": "Order created successfully",
+  "data": {
+    "orderId": 791, (auto-generated by database sequence)
+    "sessionId": "SESSION_1640995200000_abc12345", (from request)
+    "vmMchId": 1, (from request)
+    "cartId": 457, (from cart conversion)
+    "userId": 12345, (from request or null for guest)
+    "isGuest": false, (calculated from userId null)
+    "paidStatus": 14, (from payment workflow - PENDING)
+    "totalQuantity": 3, (from cart items)
+    "totalAmount": 76.50, (from cart total)
+    "status": 1, (from order workflow - PENDING)
+    "paymentReference": "TXN_123456", (from request)
+    "items": [
+      {
+        "orderItemId": 102, (from tb_order_items.oit_id)
+        "itemId": 123, (from tb_order_items.oit_item_id)
+        "itemName": "Coke", (from tb_items_mtr.item_name)
+        "itemDescription": "Refreshing cola drink", (from tb_items_mtr.item_description)
+        "itemImageUrl": "assets/coke.jpg", (from tb_items_mtr.item_image_url)
+        "itemCategory": "Beverages", (from tb_items_mtr.item_category)
+        "itemStatus": 1, (from tb_order_items.oit_item_status)
+        "unitPrice": 25.50, (from tb_order_items.oit_unit_price)
+        "totalQuantity": 3, (from tb_order_items.oit_total_quantity)
+        "totalAmount": 76.50, (from tb_order_items.oit_total_amount)
+      }
+    ],
+    "createdAt": "2024-01-01T11:00:00", (auto-generated by system)
+    "updatedOn": "2024-01-01T11:00:00", (auto-generated by system)
+    "message": "Order created successfully" (service-generated)
+  }
+}
+```
+**Data Source:**
+- `orderId`: Auto-generated by database sequence `tb_orders.ord_id`
+- `sessionId`: From request.sessionId
+- `vmMchId`: From request.vmMchId
+- `cartId`: From cart conversion process
+- `userId`: From request.userId or null for guest
+- `isGuest`: Calculated (userId = null)
+- `paidStatus`: From payment workflow (14 = PENDING)
+- `totalQuantity`: Calculated from cart items
+- `totalAmount`: Calculated from cart total
+- `status`: From order workflow (1 = PENDING)
+- `paymentReference`: From request.paymentReference
+- `items`: Converted from cart items with product details
+- `createdAt`: Auto-generated by `LocalDateTime.now()`
+- `updatedOn`: Auto-generated by `LocalDateTime.now()`
+- `message`: Service-generated success message
+
+**Database Tables Read:**
+- `tb_cart` - Find cart by sessionId for conversion
+- `tb_cart_items` - Get cart items for order creation
+- `tb_items_mtr` - Product details for order items
+- `tb_rate_card_mtr` - Current pricing validation
+
+**Database Tables Updated:**
+- `tb_orders` - INSERT order header with checkout details
+- `tb_order_items` - INSERT all items from cart conversion
+- `tb_cart` - UPDATE status to CHECKED_OUT (2)
+
+**Guest User Processing:**
+- Parse guestUserDetails JSON if userId is null
+- Create temporary customer record if needed
+- Link order to guest session
+
+---
+
+### POST /checkout/order/{orderId}/payment
+
+**What it does:** Initiates payment for an existing order. Used when order is created separately from payment initiation or for payment retries on existing orders.
+
+**What triggers it:**
+- Payment after order creation
+- Payment retry for failed payments
+- Manual payment processing
+- Split payment scenarios
+
+**What APIs it triggers:**
+- Payment creation service
+- External payment gateway
+
+**Request Payload:**
+```json
+POST /checkout/order/791/payment
+Path Parameters:
+- orderId: 791 (from order creation or order management)
+{
+  "sessionId": "SESSION_1640995200000_abc12345", (from order context)
+  "vmMchId": 1, (from order context)
+  "userId": 12345, (optional, from order context)
+  "paymentMode": 2, (from payment method selection)
+  "paymentReference": "TXN_789012", (optional, for payment tracking)
+  "guestUserDetails": null (optional, not used for existing orders)
+}
+```
+**Data Source:**
+- `orderId`: From URL path parameter (order creation, order management)
+- `sessionId`: From order context or session tracking
+- `vmMchId`: From order context
+- `userId`: Optional, from order context or authenticated session
+- `paymentMode`: From payment method selection
+- `paymentReference`: Optional, for payment tracking and reconciliation
+- `guestUserDetails`: Not used for existing orders (null)
+
+**Response Payload:**
+```json
+{
+  "success": true,
+  "message": "Payment initiated successfully",
+  "data": {
+    "paymentId": 458, (auto-generated by database sequence)
+    "sessionId": "SESSION_1640995200000_abc12345", (from request)
+    "vmMchId": 1, (from request)
+    "orderId": 791, (from URL path parameter)
+    "totalAmount": 76.50, (from order total in database)
+    "status": 14, (from payment workflow - PENDING)
+    "paymentMode": 2, (from request)
+    "transactionReference": "TXN_789012", (from request)
+    "attemptKey": "uuid-key-789", (generated by service)
+    "gatewayPaymentId": null, (populated asynchronously)
+    "gatewayResponse": null, (populated asynchronously)
+    "failureReason": null, (populated asynchronously)
+    "refundAmount": 0.00, (default to ZERO)
+    "refundReference": null, (null for new payments)
+    "retryCount": 0, (initial payment attempt)
+    "nextRetryAt": null, (set on failure)
+    "initiatedAt": "2024-01-01T11:05:00", (auto-generated by system)
+    "completedAt": null, (set on completion)
+    "lastVerifiedAt": null, (set on status updates)
+    "createdAt": "2024-01-01T11:05:00", (auto-generated by system)
+    "updatedOn": "2024-01-01T11:05:00", (auto-generated by system)
+    "message": "Payment initiated successfully" (service-generated)
+  }
+}
+```
+**Data Source:**
+- `paymentId`: Auto-generated by database sequence `tb_payments.pay_id`
+- `sessionId`: From request.sessionId
+- `vmMchId`: From request.vmMchId
+- `orderId`: From URL path parameter
+- `totalAmount`: From order total in database
+- `status`: From payment workflow (14 = PENDING)
+- `paymentMode`: From request.paymentMode
+- `transactionReference`: From request.paymentReference
+- `attemptKey`: Generated by service using UUID
+- `gatewayPaymentId`: Populated asynchronously from gateway response
+- `gatewayResponse`: Populated asynchronously from gateway response
+- `failureReason`: Populated asynchronously from gateway failure
+- `refundAmount`: Default to BigDecimal.ZERO for new payments
+- `refundReference`: Null for new payments
+- `retryCount`: Initial value 0 for new payments
+- `nextRetryAt`: Null for new payments (set on failure)
+- `initiatedAt`: Auto-generated by `LocalDateTime.now()`
+- `completedAt`: Null for new payments (set on completion)
+- `lastVerifiedAt`: Null for new payments (set on status updates)
+- `createdAt`: Auto-generated by database
+- `updatedOn`: Auto-generated by database
+- `message`: Service-generated success message
+
+**Database Tables Read:**
+- `tb_orders` - Find order for payment initiation
+- `tb_order_items` - Order details for payment amount validation
+- `tb_payments` - Check for existing payments on order
+
+**Database Tables Updated:**
+- `tb_payments` - INSERT new payment record
+
+**Payment Processing:**
+- Asynchronous gateway call initiated
+- Order payment status updated based on gateway response
+- Retry logic applied for failed payments
+
+---
+
+### GET /checkout/order/{orderId}/status
+
+**What it does:** Tracks checkout status including order creation and payment status. Provides unified view of checkout progress for real-time status updates.
+
+**What triggers it:**
+- Checkout progress tracking
+- Status polling from frontend
+- Real-time status updates
+- Customer service status checks
+
+**What APIs it triggers:** None (leaf endpoint)
+
+**Request Payload:**
+```json
+GET /checkout/order/791/status
+Path Parameters:
+- orderId: 791 (from checkout process or order tracking)
+```
+**Data Source:**
+- `orderId`: From checkout process, order tracking, or customer service
+
+**Response Payload:**
+```json
+{
+  "success": true,
+  "message": "Order status retrieved successfully",
+  "data": {
+    "orderId": 791, (from tb_orders.ord_id)
+    "sessionId": "SESSION_1640995200000_abc12345", (from tb_orders.ord_session_id)
+    "vmMchId": 1, (from tb_orders.ord_vm_mch_id)
+    "cartId": 457, (from tb_orders.ord_cart_id)
+    "userId": 12345, (from tb_orders.ord_user_id)
+    "isGuest": false, (calculated from userId null)
+    "paidStatus": 15, (from tb_orders.ord_paid_status)
+    "totalQuantity": 3, (from tb_orders.ord_total_quantity)
+    "totalAmount": 76.50, (from tb_orders.ord_total_amount)
+    "status": 2, (from tb_orders.ord_status)
+    "paymentReference": "TXN_789012", (from tb_orders.ord_payment_reference)
+    "items": [
+      {
+        "orderItemId": 102, (from tb_order_items.oit_id)
+        "itemId": 123, (from tb_order_items.oit_item_id)
+        "itemName": "Coke", (from tb_items_mtr.item_name)
+        "itemDescription": "Refreshing cola drink", (from tb_items_mtr.item_description)
+        "itemImageUrl": "assets/coke.jpg", (from tb_items_mtr.item_image_url)
+        "itemCategory": "Beverages", (from tb_items_mtr.item_category)
+        "itemStatus": 2, (from tb_order_items.oit_item_status)
+        "unitPrice": 25.50, (from tb_order_items.oit_unit_price)
+        "totalQuantity": 3, (from tb_order_items.oit_total_quantity)
+        "totalAmount": 76.50, (from tb_order_items.oit_total_amount)
+      }
+    ],
+    "payment": {
+      "paymentId": 458, (from tb_payments.pay_id)
+      "status": 15, (from tb_payments.pay_status)
+      "paymentMode": 2, (from tb_payments.pay_payment_mode)
+      "gatewayPaymentId": "PAY_1703123456789_def789", (from tb_payments.pay_gateway_payment_id)
+      "gatewayResponse": "Payment processed successfully", (from tb_payments.pay_gateway_response)
+      "initiatedAt": "2024-01-01T11:05:00", (from tb_payments.pay_initiated_at)
+      "completedAt": "2024-01-01T11:07:00" (from tb_payments.pay_completed_at)
+    },
+    "createdAt": "2024-01-01T11:00:00", (from tb_orders.ord_created_at)
+    "updatedOn": "2024-01-01T11:07:00", (from tb_orders.ord_updated_on)
+    "message": "Order status retrieved successfully" (service-generated)
+  }
+}
+```
+**Data Source:**
+- `orderId`: From `tb_orders.ord_id`
+- `sessionId`: From `tb_orders.ord_session_id`
+- `vmMchId`: From `tb_orders.ord_vm_mch_id`
+- `cartId`: From `tb_orders.ord_cart_id`
+- `userId`: From `tb_orders.ord_user_id`
+- `isGuest`: Calculated (userId = null)
+- `paidStatus`: From `tb_orders.ord_paid_status`
+- `totalQuantity`: From `tb_orders.ord_total_quantity`
+- `totalAmount`: From `tb_orders.ord_total_amount`
+- `status`: From `tb_orders.ord_status`
+- `paymentReference`: From `tb_orders.ord_payment_reference`
+- `items`: From `tb_order_items` with product details from `tb_items_mtr`
+- `payment`: From `tb_payments` (latest payment for order)
+- `createdAt`: From `tb_orders.ord_created_at`
+- `updatedOn`: From `tb_orders.ord_updated_on`
+- `message`: Service-generated success message
+
+**Database Tables Read:**
+- `tb_orders` - Order header with status and totals
+- `tb_order_items` - Order line items with quantities and prices
+- `tb_items_mtr` - Product details for order items
+- `tb_payments` - Latest payment information for order
+
+**Database Tables Updated:** None (read-only operation)
+
+**Status Integration:**
+- Combines order status and payment status
+- Provides complete checkout progress view
+- Real-time status updates for frontend polling
+
+---
+
+## Phase 7: Health & Monitoring
+
+### GET /auth/health
+
+**What it does:** Health check for authentication service. Verifies that authentication components are functioning properly and service is available.
+
+**What triggers it:**
+- Service monitoring systems
+- Load balancer health checks
+- Container orchestration health probes
+- System diagnostics and monitoring dashboards
+
+**What APIs it triggers:** None (leaf endpoint)
+
+**Request Payload:**
+```json
+GET /auth/health
+```
+**Data Source:** System-initiated health check
+
+**Response Payload:**
+```json
+{
+  "success": true,
+  "message": "Auth service is running",
+  "data": "Auth service is running", (health status message)
+  "code": "OK" (service-generated status code)
+}
+```
+**Data Source:**
+- `data`: Hardcoded health status message
+- `message`: Service-generated success message
+- `code`: Service-generated status code
+
+**Database Tables Read:** None
+
+**Database Tables Updated:** None
+
+**Health Check Logic:**
+- Simple availability check
+- No database connectivity validation
+- Lightweight response for monitoring systems
+
+---
+
+### GET /dashboard/health
+
+**What it does:** Health check for dashboard service. Verifies that product catalog and inventory services are operational and responding to requests.
+
+**What triggers it:**
+- Service monitoring systems
+- Load balancer health checks
+- Container orchestration health probes
+- System diagnostics and monitoring dashboards
+
+**What APIs it triggers:** None (leaf endpoint)
+
+**Request Payload:**
+```json
+GET /dashboard/health
+```
+**Data Source:** System-initiated health check
+
+**Response Payload:**
+```json
+{
+  "success": true,
+  "message": "Dashboard service is running",
+  "data": "Dashboard service is running", (health status message)
+  "code": "OK" (service-generated status code)
+}
+```
+**Data Source:**
+- `data`: Hardcoded health status message
+- `message`: Service-generated success message
+- `code`: Service-generated status code
+
+**Database Tables Read:** None
+
+**Database Tables Updated:** None
+
+**Health Check Logic:**
+- Simple availability check
+- No database connectivity validation
+- Lightweight response for monitoring systems
+
+**Security Note:**
+- Endpoint marked with `@SecurityRequirement(name = "")` - no authentication required
+- Allows unrestricted access for health monitoring
+
+---
+
+## Database Schema Summary
+
+### Core Tables
+
+| Table | Purpose | Key Fields |
+|--------|---------|-------------|
+| `tb_cart` | Shopping cart header | crt_id, crt_session_id, crt_vm_mch_id, crt_status, crt_total_pieces, crt_total_amount |
+| `tb_cart_items` | Cart line items | cit_id, cit_cart_id, cit_item_id, cit_quantity, cit_unit_price, cit_total_amount, cit_status |
+| `tb_orders` | Order header | ord_id, ord_session_id, ord_vm_mch_id, ord_cart_id, ord_status, ord_paid_status, ord_total_quantity, ord_total_amount, ord_payment_reference |
+| `tb_order_items` | Order line items | oit_id, oit_order_id, oit_item_id, oit_unit_price, oit_total_quantity, oit_total_amount, oit_item_status |
+| `tb_payments` | Payment records | pay_id, pay_order_id, pay_session_id, pay_status, pay_amount, pay_payment_mode, pay_gateway_payment_id, pay_attempt_key |
+| `tb_items_mtr` | Item master | item_id, item_name, item_description, item_image_url, item_category, item_status |
+| `tb_vm_row_item` | Machine-item mapping | vmi_id, vmi_vm_mch_id, vmi_item_id, vmi_row_id, vmi_status |
+| `tb_vm_row_stock` | Inventory levels | vms_id, vms_vmi_id, vms_quantity |
+| `tb_rate_card_mtr` | Pricing | rcm_id, rcm_item_id, rcm_vm_location_id, rcm_item_price, rcm_effective_date_from, rcm_effective_date_to |
+| `tb_customer_mtr` | Customer data | cus_id, cus_person_id, cus_email_id, cus_phone, cus_password, cus_status |
+| `tb_person_mtr` | Person records | person_id, person_type, person_fname, person_uid, person_status |
+
+### Status Codes
+
+| Entity | Status | Meaning |
+|--------|--------|---------|
+| Cart | 1 | ACTIVE |
+| Cart | 2 | CHECKED_OUT |
+| Order | 1 | PENDING |
+| Order | 2 | COMPLETED |
+| Order | 3 | CANCELLED |
+| Payment | 14 | PENDING |
+| Payment | 15 | PAID |
+| Payment | 16 | FAILED |
+
+---
+
+## API Flow Summary
+
+### Typical User Journey
+
+1. **Discovery**: `GET /dashboard/machine/{machineId}` - Load products
+2. **Cart Creation**: `POST /cart/create` - Create shopping cart
+3. **Cart Management**: `POST /cart/items` - Add products
+4. **Cart Review**: `GET /cart?sessionId={sessionId}` - Review cart
+5. **Guest Registration**: `POST /guest/customer` - Save customer details (optional)
+6. **Order Creation**: `POST /orders/create` - Convert cart to order
+7. **Payment**: `POST /payments` - Process payment
+8. **Confirmation**: `GET /orders/{orderId}` - Get order details
+9. **History**: `GET /orders/session/{sessionId}` - View order history
+
+### Payment Gateway Integration
+
+- Payment initiation calls external gateway at `http://localhost:8081/api/v1/payment/process`
+- Gateway callbacks update payment status via `PUT /payments/{paymentId}/status`
+- Payment references link orders to gateway transactions
+
+### CQRS Implementation
+
+- **Write Operations**: JPA entities with transactional integrity
+- **Read Operations**: JDBC with native SQL for performance
+- **Separation**: Independent scaling of read and write operations

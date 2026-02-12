@@ -1,8 +1,10 @@
 package com.vending.dto;
 
 import jakarta.validation.constraints.NotBlank;
+import jakarta.validation.constraints.NotEmpty;
 import jakarta.validation.constraints.NotNull;
 import jakarta.validation.constraints.PositiveOrZero;
+import jakarta.validation.Valid;
 import java.math.BigDecimal;
 import java.util.List;
 
@@ -16,7 +18,6 @@ public class OrderCreateRequest {
     
     private Integer cartId;
     
-    @NotNull(message = "Paid status is required")
     private Integer paidStatus;
     
     @NotNull(message = "Total quantity is required")
@@ -32,6 +33,8 @@ public class OrderCreateRequest {
     
     private String paymentReference;
     
+    @NotEmpty(message = "Items list cannot be empty")
+    @Valid
     private List<OrderItemRequest> items;
     
     public static class OrderItemRequest {

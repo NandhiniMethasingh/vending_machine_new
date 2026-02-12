@@ -3,19 +3,67 @@
 
 -- Insert into tb_code_list (Master data for codes)
 INSERT INTO tb_code_list (cl_group, cl_label, cl_status, cl_order, cl_value) VALUES
-('STATUS', 'ACTIVE', '1', 1, 1),
-('STATUS', 'INACTIVE', '1', 2, 0),
-('STATUS', 'PENDING', '1', 3, 2),
-('PERSON_TYPE', 'ADMIN', '1', 1, 1),
-('PERSON_TYPE', 'OPERATOR', '1', 2, 2),
-('PERSON_TYPE', 'CUSTOMER', '1', 3, 3),
-('ITEM_CATEGORY', 'BEVERAGES', '1', 1, 1),
-('ITEM_CATEGORY', 'SNACKS', '1', 2, 2),
-('ITEM_CATEGORY', 'CANDIES', '1', 3, 3),
-('ITEM_CATEGORY', 'HEALTHY', '1', 4, 4),
-('PAYMENT_MODE', 'CASH', '1', 1, 1),
-('PAYMENT_MODE', 'CARD', '1', 2, 2),
-('PAYMENT_MODE', 'UPI', '1', 3, 3);
+
+-- ================= GENERIC STATUS =================
+('STATUS', 'ACTIVE', 1, 1, 1),
+('STATUS', 'INACTIVE', 1, 2, 0),
+('STATUS', 'PENDING', 1, 3, 2),
+
+-- ================= PERSON TYPES =================
+('PERSON_TYPE', 'ADMIN', 1, 1, 1),
+('PERSON_TYPE', 'OPERATOR', 1, 2, 2),
+('PERSON_TYPE', 'CUSTOMER', 1, 3, 3),
+
+-- ================= ITEM CATEGORY =================
+('ITEM_CATEGORY', 'BEVERAGES', 1, 1, 1),
+('ITEM_CATEGORY', 'SNACKS', 1, 2, 2),
+('ITEM_CATEGORY', 'CANDIES', 1, 3, 3),
+('ITEM_CATEGORY', 'HEALTHY', 1, 4, 4),
+
+-- ================= CART STATUS =================
+('CART_STATUS', 'ACTIVE', 1, 1, 1),                 -- user currently adding items
+('CART_STATUS', 'CHECKED_OUT', 1, 2, 2),            -- cart checked out for order
+('CART_STATUS', 'CLOSED', 1, 3, 3),                 -- cart closed/completed
+('CART_STATUS', 'ABANDONED', 1, 4, 4),              -- user left / timeout
+
+-- ================= PAYMENT MODE =================
+('PAYMENT_MODE', 'CASH', 1, 1, 1),
+('PAYMENT_MODE', 'CARD', 1, 2, 2),
+('PAYMENT_MODE', 'UPI', 1, 3, 3),
+
+-- ================= ORDER STATUS =================
+('ORDER_STATUS', 'CREATED', 1, 1, 1),
+('ORDER_STATUS', 'PAID', 1, 2, 2),
+('ORDER_STATUS', 'PROCESSING', 1, 3, 3),
+('ORDER_STATUS', 'VEND_REQUESTED', 1, 4, 4),
+('ORDER_STATUS', 'VENDING_IN_PROGRESS', 1, 5, 5),
+('ORDER_STATUS', 'VEND_SUCCESS', 1, 6, 6),
+('ORDER_STATUS', 'PARTIAL_SUCCESS', 1, 7, 7),
+('ORDER_STATUS', 'VEND_FAILED', 1, 8, 8),
+('ORDER_STATUS', 'CANCELLED', 1, 9, 9),
+
+-- ================= PAYMENT STATUS =================
+('PAYMENT_STATUS', 'INITIATED', 1, 1, 1),
+('PAYMENT_STATUS', 'PENDING', 1, 2, 2),
+('PAYMENT_STATUS', 'PAID', 1, 3, 3),
+('PAYMENT_STATUS', 'FAILED', 1, 4, 4),
+('PAYMENT_STATUS', 'CANCELLED', 1, 5, 5),
+('PAYMENT_STATUS', 'REFUND_INITIATED', 1, 6, 6),
+('PAYMENT_STATUS', 'REFUNDED', 1, 7, 7),
+
+-- ================= DISPENSE STATUS =================
+('DISPENSE_STATUS', 'NOT_STARTED', 1, 1, 1),
+('DISPENSE_STATUS', 'QUEUED', 1, 2, 2),
+('DISPENSE_STATUS', 'IN_PROGRESS', 1, 3, 3),
+('DISPENSE_STATUS', 'ITEM_RELEASED', 1, 4, 4),
+('DISPENSE_STATUS', 'SUCCESS', 1, 5, 5),
+('DISPENSE_STATUS', 'FAILED', 1, 6, 6),
+('DISPENSE_STATUS', 'JAM_DETECTED', 1, 7, 7),
+('DISPENSE_STATUS', 'OUT_OF_STOCK', 1, 8, 8),
+('DISPENSE_STATUS', 'SENSOR_ERROR', 1, 9, 9),
+('DISPENSE_STATUS', 'RETRYING', 1, 10, 10),
+('DISPENSE_STATUS', 'ABORTED', 1, 11, 11),
+('DISPENSE_STATUS', 'MANUAL_INTERVENTION_REQUIRED', 1, 12, 12);
 
 -- Insert into tb_location_mtr
 INSERT INTO tb_location_mtr (loc_name, loc_status) VALUES
@@ -238,13 +286,13 @@ INSERT INTO tb_vm_refill (rfl_vm_mch_id, rfl_row_id, rfl_item_id, rfl_quantity, 
 (3, 22, 3, 15, 2, '2025-01-01 10:35:00', '2025-01-01 10:35:00', 1);
 
 -- Insert sample carts (session-based and user-associated)
-INSERT INTO tb_cart (crt_session_id, crt_vm_mch_id, crt_user_id, crt_total_pieces, crt_total_amount, crt_status) VALUES
-('session-guest-001', 1, NULL, 2, 70.00, 1),  -- Guest cart - ACTIVE
-('session-registered-001', 1, 2, 3, 105.00, 1),  -- User John Smith's cart - ACTIVE
-('session-registered-002', 2, 3, 1, 45.00, 1),  -- User Sarah Johnson's cart - ACTIVE
-('session-guest-002', 3, NULL, 0, 0.00, 1),  -- Empty guest cart - ACTIVE
-('session-guest-003', 1, NULL, 1, 35.00, 3),  -- Guest cart - CHECKED_OUT
-('session-registered-003', 2, 2, 2, 60.00, 3); -- User cart - CHECKED_OUT
+INSERT INTO tb_cart (crt_session_id, crt_vm_mch_id, crt_user_id, crt_cus_person_id, crt_total_pieces, crt_total_amount, crt_status) VALUES
+('session-guest-001', 1, NULL, NULL, 2, 70.00, 1),  -- Guest cart - ACTIVE
+('session-registered-001', 1, 2, 2, 3, 105.00, 1),  -- User John Smith's cart - ACTIVE
+('session-registered-002', 2, 3, 3, 1, 45.00, 1),  -- User Sarah Johnson's cart - ACTIVE
+('session-guest-002', 3, NULL, NULL, 0, 0.00, 1),  -- Empty guest cart - ACTIVE
+('session-guest-003', 1, NULL, NULL, 1, 35.00, 3),  -- Guest cart - CHECKED_OUT
+('session-registered-003', 2, 2, 2, 2, 60.00, 3); -- User cart - CHECKED_OUT
 
 -- Insert sample cart items
 INSERT INTO tb_cart_items (cit_cart_id, cit_item_id, cit_quantity, cit_unit_price, cit_tax_rate, cit_total_amount, cit_status) VALUES
@@ -266,9 +314,9 @@ INSERT INTO tb_cart_items (cit_cart_id, cit_item_id, cit_quantity, cit_unit_pric
 -- Insert sample orders (from checked-out carts)
 INSERT INTO tb_orders (ord_session_id, ord_vm_mch_id, ord_cart_id, ord_user_id, ord_paid_status, ord_total_quantity, ord_total_amount, ord_status, ord_payment_reference) VALUES
 -- Guest order (from cart_id: 5)
-('session-guest-003', 1, 5, NULL, 1, 1, 35.00, 2, 'GUEST-session-guest-003-1736587200000'),
+('session-guest-003', 1, 5, NULL, 3, 1, 35.00, 2, 'GUEST-session-guest-003-1736587200000'),
 -- Registered user order (from cart_id: 6)
-('session-registered-003', 2, 6, 2, 2, 2, 115.00, 1, 'USER-2-1736587260000');
+('session-registered-003', 2, 6, 2, 1, 2, 115.00, 1, 'USER-2-1736587260000');
 
 -- Insert sample order items
 INSERT INTO tb_order_items (oit_order_id, oit_item_id, oit_item_status, oit_unit_price, oit_total_quantity, oit_total_amount) VALUES

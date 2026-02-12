@@ -2,6 +2,7 @@ package com.vending.repository;
 
 import java.math.BigDecimal;
 import java.util.List;
+import java.util.Optional;
 
 import org.springframework.data.jpa.repository.JpaRepository;
 import org.springframework.data.jpa.repository.Query;
@@ -23,4 +24,6 @@ public interface RateCardRepository extends JpaRepository<RateCard, Integer> {
     List<BigDecimal> findActivePriceByItemId(
         @Param("itemId") Integer itemId
     );
+    
+    Optional<RateCard> findByRcmVmLocationIdAndRcmItemIdAndRcmStatus(Integer vmLocationId, Integer itemId, Integer status);
 }

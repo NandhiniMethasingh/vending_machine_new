@@ -18,6 +18,8 @@ public interface CartRepository extends JpaRepository<Cart, Integer> {
     
     List<Cart> findBySessionId(String sessionId);
     
+    boolean existsBySessionId(String sessionId);
+    
     @Query("SELECT c FROM Cart c WHERE c.sessionId = :sessionId AND c.vmMchId = :vmMchId AND c.status = 1")
     Optional<Cart> findActiveCartBySessionAndMachine(@Param("sessionId") String sessionId, @Param("vmMchId") Integer vmMchId);
     

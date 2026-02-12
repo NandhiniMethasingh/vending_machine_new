@@ -18,9 +18,24 @@ public class VendController {
 
     @PostMapping("/vend")
     public ResponseEntity<?> vend(
+            @RequestParam String machine_id,
             @RequestBody List<VendRequestDto> items
     ) {
-        vendService.sendToPi(items);
-        return ResponseEntity.ok("Vend command sent to machine");
+        System.out.println("=== VEND REQUEST RECEIVED ===");
+        System.out.println("Machine ID: " + machine_id);
+        System.out.println("Items: " + items);
+        for (VendRequestDto item : items) {
+            System.out.println("  - Slot: " + item.getSlotId() + ", Quantity: " + item.getQuantity());
+        }
+        System.out.println("==============================");
+        
+        boolean sent = vendService.sendToPi(machine_id, items);
+        if (sent) {
+            System.out.println("✅ Vend command sent successfully to machine: " + machine_id);
+            return ResponseEntity.ok("Vend command sent to machine: " + machine_id);
+        } else {
+            System.out.println("❌ Machine not connected: " + machine_id);
+            return ResponseEntity.badRequest().body("Machine not connected: " + machine_id);
+        }
     }
 }

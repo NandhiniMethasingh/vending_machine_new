@@ -22,12 +22,13 @@ public final class Constants {
 
     public static final int ORDER_STATUS_CREATED            = 1;
     public static final int ORDER_STATUS_PAID               = 2;
-    public static final int ORDER_STATUS_VEND_REQUESTED     = 3;
-    public static final int ORDER_STATUS_VENDING_IN_PROGRESS= 4;
-    public static final int ORDER_STATUS_VEND_SUCCESS       = 5;
-    public static final int ORDER_STATUS_PARTIAL_SUCCESS    = 6;
-    public static final int ORDER_STATUS_VEND_FAILED        = 7;
-    public static final int ORDER_STATUS_CANCELLED          = 8;
+    public static final int ORDER_STATUS_PROCESSING         = 3;
+    public static final int ORDER_STATUS_VEND_REQUESTED     = 4;
+    public static final int ORDER_STATUS_VENDING_IN_PROGRESS= 5;
+    public static final int ORDER_STATUS_VEND_SUCCESS       = 6;
+    public static final int ORDER_STATUS_PARTIAL_SUCCESS    = 7;
+    public static final int ORDER_STATUS_VEND_FAILED        = 8;
+    public static final int ORDER_STATUS_CANCELLED          = 9;
     
     
     /* ================= PAYMENT STATUS ================= */

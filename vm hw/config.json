@@ -25,9 +25,9 @@
   ],
 
   "server": {
-    "host": "192.168.1.100",
+    "host": "172.16.208.211",
     "port": 8080,
-    "device_id": "vm_pi_001",
+    "device_id": "1",
     "api_endpoints": {
       "register": "/api/device/register",
       "authenticate": "/api/device/auth",
@@ -41,6 +41,6 @@
   },
   "auth": {
     "token_file": "device_token.json",
-    "initial_token": "vending_device_initial_token_2024"
+    "initial_token": "vending_device_initial_token_2026"
   }
 }

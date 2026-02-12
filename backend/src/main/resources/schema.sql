@@ -2,7 +2,7 @@
     cl_id INT AUTO_INCREMENT PRIMARY KEY,
     cl_group VARCHAR(255),
     cl_label VARCHAR(255),
-    cl_status VARCHAR(50),
+    cl_status INT,
     cl_order INT NOT NULL,
     cl_value INT,
     cl_created_at DATETIME DEFAULT CURRENT_TIMESTAMP,
@@ -250,6 +250,7 @@
     crt_session_id VARCHAR(64) NOT NULL,
     crt_vm_mch_id INT NOT NULL,
     crt_user_id INT NULL,
+    crt_cus_person_id INT NULL,
     crt_total_pieces INT DEFAULT 0,
     crt_total_amount DECIMAL(10,2),
     crt_status INT,
@@ -258,6 +259,7 @@
     crt_timestamp TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
     FOREIGN KEY (crt_vm_mch_id) REFERENCES tb_vending_machines(vm_mch_id),
     FOREIGN KEY (crt_user_id) REFERENCES tb_user(user_id),
+    FOREIGN KEY (crt_cus_person_id) REFERENCES tb_person_mtr(person_id),
     FOREIGN KEY (crt_status) REFERENCES tb_code_list(cl_id),
     INDEX idx_cart_session_id (crt_session_id),
     INDEX idx_cart_session_machine (crt_session_id, crt_vm_mch_id),
@@ -300,6 +302,7 @@
     FOREIGN KEY (ord_user_id) REFERENCES tb_user(user_id),
     FOREIGN KEY (ord_paid_status) REFERENCES tb_code_list(cl_id),
     FOREIGN KEY (ord_status) REFERENCES tb_code_list(cl_id),
+    FOREIGN KEY (ord_session_id) REFERENCES tb_cart(crt_session_id),
     INDEX idx_orders_session_id (ord_session_id),
     INDEX idx_orders_user_id (ord_user_id)
   ) ENGINE=InnoDB;
@@ -364,6 +367,7 @@
     FOREIGN KEY (pay_order_id) REFERENCES tb_orders(ord_id),
     FOREIGN KEY (pay_status) REFERENCES tb_code_list(cl_id),
     FOREIGN KEY (pay_payment_mode) REFERENCES tb_code_list(cl_id),
+    FOREIGN KEY (pay_session_id) REFERENCES tb_cart(crt_session_id),
     
     -- Indexes for performance
     INDEX idx_pay_session_id (pay_session_id),

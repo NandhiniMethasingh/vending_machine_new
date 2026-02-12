@@ -1,2 +1,2 @@
-requests>=2.25.0
-lgpio>=0.2.2.0
+websocket-client==1.6.4
+lgpio

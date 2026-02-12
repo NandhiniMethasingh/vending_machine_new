@@ -27,13 +27,15 @@ public interface PaymentWriteRepository extends JpaRepository<Payment, Integer> 
     
     List<Payment> findByStatusAndNextRetryAtBefore(Integer status, LocalDateTime dateTime);
     
+    boolean existsByAttemptKey(String attemptKey);
+    
+    boolean existsBySessionId(String sessionId);
+    
     @Query("SELECT p FROM Payment p WHERE p.sessionId = :sessionId AND p.vmMchId = :vmMchId AND p.status = :status ORDER BY p.createdAt DESC")
     List<Payment> findPaymentsBySessionAndMachine(@Param("sessionId") String sessionId, @Param("vmMchId") Integer vmMchId, @Param("status") Integer status);
     
     @Query("SELECT p FROM Payment p WHERE p.status = :status AND p.retryCount < :maxRetries AND (p.nextRetryAt IS NULL OR p.nextRetryAt <= :now)")
     List<Payment> findRetryablePayments(@Param("status") Integer status, @Param("maxRetries") Integer maxRetries, @Param("now") LocalDateTime now);
-    
-    boolean existsByAttemptKey(String attemptKey);
     
     boolean existsByGatewayPaymentId(String gatewayPaymentId);
 }
