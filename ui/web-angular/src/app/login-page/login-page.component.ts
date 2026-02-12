@@ -65,18 +65,11 @@ isValidPassword(password: string): boolean {
       password: this.password
     };
 
-    this.cartService.login(payload).subscribe({
-      next: (res: any) => {
-        localStorage.setItem('isLoggedIn', 'true');
-        localStorage.setItem('JWT_TOKEN', res.data);
-        console.log('JWT TOKEN:', res.data);}
-
     this.authService.login(payload).subscribe({
       next: (res: any) => {
         localStorage.setItem('isLoggedIn', 'true');
         localStorage.setItem('JWT_TOKEN', res.data);
         console.log('Login successful, token stored in localStorage', res.data);
-
         localStorage.setItem('userName', this.email.split('@')[0]);
         localStorage.setItem('userEmail', this.email);
 
@@ -90,15 +83,13 @@ isValidPassword(password: string): boolean {
 
         this.router.navigate(['/home']);
       },
-      error: (err: any) => {
+      error: (err) => {
         alert(err.error?.message || 'Invalid email or password');
       }
     });
-  })
-}
+  }
 
   goToSignup(): void {
     this.router.navigate(['/create-account']);
   }
 }
-
