@@ -69,6 +69,7 @@ public class OrderWriteService {
     public OrderResponseDto createOrder(OrderCreateRequest request) {
         logger.info("Creating order for session ID: {} and machine ID: {}", 
                    request.getSessionId(), request.getVmMchId());
+        logger.info("💳 ORDER CREATE - Received sessionId from client: {}", request.getSessionId());
         
         try {
             // 1. Validate sessionId exists in tb_cart (foreign key constraint)

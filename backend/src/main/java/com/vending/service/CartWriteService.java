@@ -81,6 +81,9 @@ public class CartWriteService {
             logger.info("Successfully created cart {} for session ID: {} and machine ID: {}", 
                        cart.getCartId(), sessionId, request.getMachineId());
             
+            logger.info("🛒 CART CREATED - Sending sessionId to client: {}", sessionId);
+            logger.info("🛒 CART CREATED - Updated cart table with cartId: {}, sessionId: {}", cart.getCartId(), sessionId);
+            
             CartResponseDto response = new CartResponseDto();
             response.setCartId(cart.getCartId());
             response.setSessionId(cart.getSessionId());
@@ -208,6 +211,7 @@ public class CartWriteService {
 
     public ApiResponse<String> checkout(CheckoutRequest request) {
         logger.info("Processing checkout for session ID: {}", request.getSessionId());
+        logger.info("💳 CHECKOUT - Received sessionId from client: {}", request.getSessionId());
         
         try {
             // Find cart by session ID only

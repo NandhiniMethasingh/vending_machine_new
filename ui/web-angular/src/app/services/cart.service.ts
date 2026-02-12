@@ -131,6 +131,9 @@ export class CartService {
         this.cartId = res.data.cartId;
         this.cartCreated = true;
 
+        console.log('🛒 CART CREATED - SessionId received:', this.sessionId);
+        console.log('🛒 CART CREATED - CartId received:', this.cartId);
+
         if (this.isBrowser) {
           localStorage.setItem('CART_SESSION_ID', this.sessionId!);
         }

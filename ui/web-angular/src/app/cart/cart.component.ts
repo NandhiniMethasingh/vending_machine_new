@@ -90,13 +90,26 @@ export class CartComponent implements OnInit {
     return;
   }
 
-  let sid = localStorage.getItem('sessionId');
-
-  if (!sid) {
-    sid = crypto.randomUUID();
-    localStorage.setItem('sessionId', sid);
+  // ✅ Use CartService's sessionId instead of generating new one
+  const cartSnapshot = this.cartService.getCartSnapshot();
+  if (cartSnapshot && cartSnapshot.sessionId) {
+    this.sessionId = cartSnapshot.sessionId;
+    console.log('🔐 Using sessionId from CartService:', this.sessionId);
+    return;
   }
 
+  // Fallback: Check localStorage for CART_SESSION_ID (set by CartService)
+  let sid = localStorage.getItem('CART_SESSION_ID');
+  if (sid) {
+    this.sessionId = sid;
+    console.log('🔐 Using sessionId from localStorage (CART_SESSION_ID):', this.sessionId);
+    return;
+  }
+
+  // Last resort: Generate new session (shouldn't happen in normal flow)
+  console.warn('⚠️ No sessionId found in CartService or localStorage, generating new one');
+  sid = crypto.randomUUID();
+  localStorage.setItem('sessionId', sid);
   this.sessionId = sid;
 }
 
@@ -204,6 +217,9 @@ removeItem(slotId: string): void {
       alert('Cart is empty');
       return;
     }
+
+    console.log('💳 PROCEED TO CHECKOUT - Sending sessionId:', this.sessionId);
+    console.log('💳 PROCEED TO CHECKOUT - Cart snapshot:', cart);
 
     const orderPayload = {
       sessionId: this.sessionId,
