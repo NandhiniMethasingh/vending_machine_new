@@ -52,26 +52,6 @@ export class VendingService {
     return colors[index];
   }
 
-//  sendVendCommandToServer(
-//   items: { slot_id: number; quantity: number }[]
-// ) {
-//   return this.http.post(
-//     `${this.baseUrl1}`,
-//     items
-//   );
-// }
-
-// sendVendCommand(payload: { slot_id: number; quantity: number }[]) {
-//   return this.http.post(
-//     'http://172.16.109.147:8080/dispense',
-//     payload,
-//     {
-//       headers: { 'Content-Type': 'application/json' }
-//     }
-//   );
-// }
-
-
 // vending.service.ts
 sendVendCommand(payload: { slot_id: number; quantity: number }[]) {
   return this.http.post(

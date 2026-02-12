@@ -67,15 +67,6 @@ export class VendingDashboardComponent implements OnInit, OnDestroy {
     
     this.vm.products$.subscribe((products: any[]) => {
 
-      // this.loading = false;
-
-      // if (products?.length) {
-      //   // products.forEach(p => {
-      //   //   p.uiQuantity = 0;
-      //   });
-      // }
-
-      // this.cdr.detectChanges();
         this.loading = false;
 
   const cartItems = this.cartService.getCartItems(); // create this getter
@@ -87,7 +78,6 @@ export class VendingDashboardComponent implements OnInit, OnDestroy {
 
       if (cartItem) {
         p.uiQuantity = cartItem.quantity;
-        p.stock = p.stock - cartItem.quantity; // reduce stock correctly
       } else {
         p.uiQuantity = 0;
       }
@@ -98,7 +88,17 @@ export class VendingDashboardComponent implements OnInit, OnDestroy {
 
     });
 
-    this.cartSub = this.cartService.items$.subscribe(items => {
+this.cartSub = this.cartService.items$.subscribe(items => {
+        // 🔥 SYNC PRODUCT STOCK + UI QUANTITY WITH CART
+      this.vm.products?.forEach((product: any) => {
+
+          const cartItem = items.find(
+            (ci: any) => ci.product.productId === product.productId
+          );
+
+          product.uiQuantity = cartItem ? cartItem.quantity : 0;
+
+        });
 
       this.vm.selectedItems = items.map(item => ({
         product: {
@@ -249,46 +249,6 @@ export class VendingDashboardComponent implements OnInit, OnDestroy {
    }, 2000);
  }
 
-// addToCart(item: any) {
-
-//   if (!this.vm.machine) {
-//     console.error('❌ Machine not loaded yet');
-//     return;
-//   }
-
-//   const qty = item.uiQuantity && item.uiQuantity > 0 ? item.uiQuantity : 1;
-
-//   this.cartService.addToCart(
-//     {
-//       product: {
-//         slotId: item.slotId,
-//         productId: item.productId,
-//         name: item.name,
-//         price: Number(item.price),
-//         stock: item.stock,
-//         image: item.image,
-//         color: item.color,
-//         uiQuantity: item.uiQuantity
-//       },
-//       quantity: qty,
-//       slotId: item.slotId,
-//       price: item.price,
-//       name: item.name,
-//       image: item.image,
-//       color: item.color
-//     },
-//     +this.vm.machine.id   // ✅ now SAFE
-//   );
-
-//   item.uiQuantity = 1;
-//   item.quantity = 1;
-
-//   item.itemAdded = true;
-//   setTimeout(() => (item.itemAdded = false), 2000);
-// }
-
-
-
   goToCart() {
     this.router.navigate(['/cart']);
   }
@@ -330,110 +290,4 @@ goToProfile() {
   this.router.navigate(['/profile']);
 }
 
-
 }
-
-// import { Component, OnInit, OnDestroy, ChangeDetectorRef } from '@angular/core';
-// import { CommonModule } from '@angular/common';
-// import { Router, ActivatedRoute } from '@angular/router';
-// import { VendingDashboardViewModel } from '../../viewmodels/vending-dashboard.viewmodel';
-// import { CartService } from '../../services/cart.service';
-// import { FormsModule } from '@angular/forms';
-// import { Subscription } from 'rxjs';
-// import { Button } from 'primeng/button';
-// import { Card } from 'primeng/card';
-
-// @Component({
-//   selector: 'app-vending-dashboard',
-//   standalone: true,
-//   imports: [CommonModule, Button, Card, FormsModule],
-//   providers: [VendingDashboardViewModel],
-//   templateUrl: './vending-dashboard.component.html',
-//   styleUrls: ['./vending-dashboard.component.scss'],
-// })
-// export class VendingDashboardComponent implements OnInit, OnDestroy {
-
-//   loading = true;
-//   private cartSub!: Subscription;
-
-//   constructor(
-//     public vm: VendingDashboardViewModel,
-//     private cartService: CartService,
-//     private route: ActivatedRoute,
-//     private router: Router,
-//     private cdr: ChangeDetectorRef
-//   ) {}
-
-//   ngOnInit() {
-//     this.route.params.subscribe(params => {
-//       const machineId = params['machineId'] ? +params['machineId'] : 1;
-//       this.vm.load(machineId);
-//       this.cartService.setMachine(machineId);
-//       this.cartService.loadExistingCart(machineId);
-//     });
-
-//     this.vm.products$.subscribe(products => {
-//       this.loading = false;
-//       products.forEach(p => p.uiQuantity = 0);
-//       this.cdr.detectChanges();
-//     });
-
-//     this.cartSub = this.cartService.items$.subscribe(items => {
-
-//   // 🔁 Sync cart → dashboard UI
-//   this.vm.products.forEach(p => {
-//     const cartItem = items.find(i => i.slotId === p.slotId);
-//     p.uiQuantity = cartItem ? cartItem.quantity : 0;
-//   });
-
-//   this.cdr.detectChanges();
-// });
-
-//   }
-
-//   increaseQty(item: any) {
-//     item.uiQuantity = Math.min((item.uiQuantity || 0) + 1, item.stock);
-//   }
-
-//   decreaseQty(item: any) {
-//     item.uiQuantity = Math.max((item.uiQuantity || 0) - 1, 0);
-//   }
-
-//   addToCart(item: any) {
-//     const qty = item.uiQuantity > 0 ? item.uiQuantity : 1;
-
-//     this.cartService.addToCart({
-//       product: {
-//         slotId: item.slotId,
-//         productId: item.productId,
-//         name: item.name,
-//         price: Number(item.price),
-//         stock: item.stock,
-//         image: item.image,
-//         color: item.color,
-//         uiQuantity: item.uiQuantity
-//       },
-//       quantity: qty,
-//       slotId: item.slotId,
-//       price: item.price,
-//       name: item.name,
-//       image: item.image,
-//       color: item.color
-//     }, this.cartService.getMachine());
-
-//   //     // ✅ RESET UI STATE (IMPORTANT)
-//   // item.uiQuantity = 0;
-
-//   // feedback
-//   item.itemAdded = true;
-//   setTimeout(() => (item.itemAdded = false), 1500);
-//   }
-
-//   goToCart() {
-//     this.router.navigate(['/cart']);
-//   }
-
-//   ngOnDestroy() {
-//     if (this.cartSub) this.cartSub.unsubscribe();
-//   }
-// }

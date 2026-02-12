@@ -234,6 +234,13 @@ removeItem(slotId: string): void {
 
     this.orderService.createOrder(orderPayload).subscribe({
       next: (res) => {
+        // ✅ 1. CLEAR CART COMPLETELY
+        this.cartService.clear();
+
+        // ✅ 2. OPTIONAL: Clear dashboard total
+        this.subTotal = 0;
+        this.gstTotal = 0;
+        this.grandTotal = 0;
         setTimeout(() => {
           this.router.navigate(['/payment-success'], {
             state: { order: res }

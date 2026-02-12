@@ -30,14 +30,6 @@ tapToVend() {
     slot_id: Number(i.product.slotId),
     quantity: i.quantity
   }));
-
-// const vendPayload = [
-//   { slot_id: 1, quantity: 1 },
-//   { slot_id: 2, quantity: 2 },
-//   { slot_id: 3, quantity: 3 },
-//   { slot_id: 4, quantity: 4 }
-// ];
-
   
   this.vendingService.sendVendCommand(vendPayload)
     .subscribe({

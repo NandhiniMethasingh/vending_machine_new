@@ -60,34 +60,34 @@ isValidPassword(password: string): boolean {
       return;
     }
 
-    const payload = {
-      email: this.email,
-      password: this.password
-    };
+  const payload = {
+    email: this.email,
+    password: this.password
+  };
 
-    this.authService.login(payload).subscribe({
-      next: (res: any) => {
-        localStorage.setItem('isLoggedIn', 'true');
-        localStorage.setItem('JWT_TOKEN', res.data);
-        console.log('Login successful, token stored in localStorage', res.data);
-        localStorage.setItem('userName', this.email.split('@')[0]);
-        localStorage.setItem('userEmail', this.email);
+  this.authService.login(payload).subscribe({
+    next: (res: any) => {
+      localStorage.setItem('isLoggedIn', 'true');
+      localStorage.setItem('JWT_TOKEN', res.data);
+      console.log('Login successful, token stored in localStorage', res.data);
+      localStorage.setItem('userName', this.email.split('@')[0]);
+      localStorage.setItem('userEmail', this.email);
 
-        // Profile data for profile page
-        const profile = {
-          username: this.email.split('@')[0],
-          email: this.email,
-          mobile: ''
-        };
-        localStorage.setItem('userProfile', JSON.stringify(profile));
+      // Profile data for profile page
+      const profile = {
+        username: this.email.split('@')[0],
+        email: this.email,
+        mobile: ''
+      };
+      localStorage.setItem('userProfile', JSON.stringify(profile));
 
-        this.router.navigate(['/home']);
-      },
-      error: (err) => {
-        alert(err.error?.message || 'Invalid email or password');
-      }
-    });
-  }
+      this.router.navigate(['/home']);
+    },
+    error: (err) => {
+      alert(err.error?.message || 'Invalid email or password');
+    }
+  });
+}
 
   goToSignup(): void {
     this.router.navigate(['/create-account']);
