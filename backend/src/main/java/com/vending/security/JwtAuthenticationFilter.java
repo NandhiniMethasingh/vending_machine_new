@@ -53,10 +53,28 @@ public class JwtAuthenticationFilter extends OncePerRequestFilter {
         
     //     filterChain.doFilter(request, response);
     // }
-   @Override
-protected boolean shouldNotFilter(HttpServletRequest request) {
-    return request.getRequestURI().startsWith("/guest");
-}
+    @Override
+    protected boolean shouldNotFilter(HttpServletRequest request) {
+
+        String uri = request.getRequestURI();
+        System.out.println("🔥 JWT FILTER CHECK URI = " + uri);
+
+        if (uri.contains("/api/v1/ws/")) {
+            return true;
+        }
+
+        if (uri.contains("/api/v1/guest")) {
+            return true;
+        }
+
+        if (uri.contains("/api/v1/auth")) {
+            return true;
+        }
+
+        return false;
+    }
+
+
 
 
     

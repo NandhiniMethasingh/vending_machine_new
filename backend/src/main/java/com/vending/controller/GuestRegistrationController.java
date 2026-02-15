@@ -57,7 +57,7 @@ import jakarta.validation.Valid;
     }
 }*/
 @RestController
-@RequestMapping("/guest")
+@RequestMapping("/api/v1/guest")
 @Tag(name = "Guest Customer", description = "Guest customer APIs")
 public class GuestRegistrationController {
 

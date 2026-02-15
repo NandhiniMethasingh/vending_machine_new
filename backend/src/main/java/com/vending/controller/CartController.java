@@ -30,7 +30,7 @@ import io.swagger.v3.oas.annotations.tags.Tag;
 
 @RestController
 @CrossOrigin(origins = "http://localhost:4200")
-@RequestMapping("/cart")
+@RequestMapping("/api/v1/cart")
 @Tag(name = "Cart Management", description = "Cart management endpoints")
 public class CartController {
 

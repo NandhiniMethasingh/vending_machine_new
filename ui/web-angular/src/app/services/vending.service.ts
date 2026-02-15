@@ -3,10 +3,11 @@ import { HttpClient } from '@angular/common/http';
 import { Observable, map } from 'rxjs';
 import { VendingDashboardDto } from '../models/product.model';
 import { ApiResponse, VendingDashboardResponse, VendingDashboardItem } from '../models/api-response.model';
+import { environment } from '../../environment.development';
 
 @Injectable({ providedIn: 'root' })
 export class VendingService {
-  private readonly baseUrl = 'http://localhost:8080/api/v1';
+  private readonly baseUrl = environment.API_BASE_URL;
   private readonly baseUrl1 = 'http://localhost:8080/dispense';
 
   constructor(private http: HttpClient) {}
@@ -55,7 +56,7 @@ export class VendingService {
 // vending.service.ts
 sendVendCommand(payload: { slot_id: number; quantity: number }[], machineId: string) {
   return this.http.post(
-    'http://localhost:8080/api/v1/vend',
+    `${this.baseUrl}/vend`,
     payload,
     { params: { machine_id: machineId } }
   );

@@ -30,15 +30,15 @@ public class WebSocketConfig implements WebSocketMessageBrokerConfigurer, WebSoc
 
     @Override
     public void registerStompEndpoints(StompEndpointRegistry registry) {
-        registry.addEndpoint("/ws/vending")
+        registry.addEndpoint("/api/v1/ws/vending")
                 .setAllowedOriginPatterns("*")
-                .withSockJS();
+                ;
     }
 
     @Override
     public void registerWebSocketHandlers(WebSocketHandlerRegistry registry) {
         // Raw WebSocket endpoint for vending machines (Python client)
-        registry.addHandler(rawWebSocketHandler, "/ws/vending-raw")
+        registry.addHandler(rawWebSocketHandler, "/api/v1/ws/vending-raw")
                 .setAllowedOrigins("*");
     }
 }

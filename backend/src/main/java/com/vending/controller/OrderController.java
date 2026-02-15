@@ -17,7 +17,7 @@ import jakarta.validation.constraints.NotNull;
 import java.util.List;
 
 @RestController
-@RequestMapping("/orders")
+@RequestMapping("/api/v1/orders")
 @Validated
 @Tag(name = "Order Management", description = "Order management endpoints")
 public class OrderController {

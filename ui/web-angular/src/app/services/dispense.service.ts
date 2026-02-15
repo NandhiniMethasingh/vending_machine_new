@@ -1,10 +1,11 @@
 import { Injectable } from '@angular/core';
 import { HttpClient } from '@angular/common/http';
 import { Observable } from 'rxjs';
+import { environment } from '../../environment.development';
 
 @Injectable({ providedIn: 'root' })
 export class DispenseService {
-  private readonly baseUrl = 'http://localhost:8080/api/v1';
+  private readonly baseUrl = environment.API_BASE_URL;
 
   constructor(private http: HttpClient) {}
 

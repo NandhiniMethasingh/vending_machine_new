@@ -3,6 +3,7 @@ import { HttpClient } from '@angular/common/http';
 import { BehaviorSubject } from 'rxjs';
 import { isPlatformBrowser } from '@angular/common';
 import { SelectedItem } from '../models/product.model';
+import { environment } from '../../environment.development';
 
 @Injectable({ providedIn: 'root' })
 export class CartService {
@@ -11,7 +12,7 @@ export class CartService {
   }
 
   // 🔑 Backend base URL
-  private readonly BASE_URL = 'http://localhost:8080/api/v1';
+  private readonly BASE_URL = environment.API_BASE_URL;
 
   cartItems: SelectedItem[] = [];
   items$ = new BehaviorSubject<SelectedItem[]>([]);

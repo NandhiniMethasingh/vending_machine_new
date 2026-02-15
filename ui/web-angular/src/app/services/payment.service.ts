@@ -4,11 +4,12 @@ import { isPlatformBrowser } from '@angular/common';
 import { Observable, interval, of } from 'rxjs';
 import { switchMap, takeWhile, map } from 'rxjs/operators';
 import { OrderService, OrderCreateRequest } from './order.service';
+import { environment } from '../../environment.development';
 
 @Injectable({ providedIn: 'root' })
 export class PaymentService {
 
-  private readonly BASE_URL = 'http://localhost:8080/api/v1';
+  private readonly BASE_URL = environment.API_BASE_URL;
   private isBrowser = false;
 
   constructor(

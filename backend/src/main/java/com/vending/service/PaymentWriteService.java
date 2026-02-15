@@ -16,13 +16,11 @@ import org.springframework.web.client.RestTemplate;
 
 import com.vending.dto.PaymentCreateRequest;
 import com.vending.dto.PaymentResponseDto;
-import com.vending.entity.Payment;
 import com.vending.entity.Order;
-import com.vending.entity.Cart;
-import com.vending.repository.PaymentWriteRepository;
-import com.vending.repository.OrderWriteRepository;
+import com.vending.entity.Payment;
 import com.vending.repository.CartRepository;
-import com.vending.service.FulfillmentService;
+import com.vending.repository.OrderWriteRepository;
+import com.vending.repository.PaymentWriteRepository;
 import com.vending.utils.Constants;
 
 @Service
@@ -37,7 +35,7 @@ public class PaymentWriteService {
     private final FulfillmentService fulfillmentService;
     private final RestTemplate restTemplate;
     
-    @Value("${payment.gateway.url:http://localhost:8081}")
+    @Value("${payment.gateway.url:http://localhost:8082}")
     private String paymentGatewayUrl;
     
     @Value("${payment.gateway.process-endpoint:/api/v1/payment/process}")

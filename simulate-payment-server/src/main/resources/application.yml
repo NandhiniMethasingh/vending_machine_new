@@ -4,7 +4,7 @@ spring:
     
   # Server Configuration
   server:
-    port: ${PAYMENT_SIMULATOR_PORT:8081}
+    port: ${PAYMENT_SIMULATOR_PORT:8082}
     host: ${PAYMENT_SIMULATOR_HOST:localhost}
     
   # Logging Configuration

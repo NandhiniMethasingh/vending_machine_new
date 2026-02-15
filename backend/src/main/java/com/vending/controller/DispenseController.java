@@ -16,7 +16,7 @@ import org.springframework.web.bind.annotation.*;
 import jakarta.validation.Valid;
 
 @RestController
-@RequestMapping("/dispense")
+@RequestMapping("/api/v1/dispense")
 @Validated
 @Tag(name = "Item Dispensing", description = "Item dispensing endpoints for vending machines")
 public class DispenseController {

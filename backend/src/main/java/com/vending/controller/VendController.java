@@ -16,7 +16,7 @@ public class VendController {
         this.vendService = vendService;
     }
 
-    @PostMapping("/vend")
+    @PostMapping("/api/v1/vend")
     public ResponseEntity<?> vend(
             @RequestParam String machine_id,
             @RequestBody List<VendRequestDto> items

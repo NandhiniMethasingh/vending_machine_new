@@ -1,10 +1,12 @@
 import { Injectable } from '@angular/core';
 import { HttpClient } from '@angular/common/http';
+import { environment } from '../../environment.development';
 
 @Injectable({ providedIn: 'root' })
 export class AuthService {
 
-  private readonly BASE_URL = 'http://localhost:8080/api/v1';
+
+  private readonly BASE_URL = environment.API_BASE_URL;
 
   constructor(private http: HttpClient) {}
 

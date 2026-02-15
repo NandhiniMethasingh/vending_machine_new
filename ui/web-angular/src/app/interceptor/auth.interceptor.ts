@@ -1,9 +1,11 @@
 import { HttpInterceptorFn } from '@angular/common/http';
+import { environment } from '../../environment.development';
 
 export const authInterceptor: HttpInterceptorFn = (req, next) => {
 
+  const GUEST_API_PREFIX = `${environment.API_BASE_URL}/guest`;
   // 🚫 NEVER attach token to guest APIs
-  if (req.url.startsWith('http://localhost:8080/api/v1/guest')) {
+  if (req.url.startsWith(GUEST_API_PREFIX)) {
     return next(req);
   }
 

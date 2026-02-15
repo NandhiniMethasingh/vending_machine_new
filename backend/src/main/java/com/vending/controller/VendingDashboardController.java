@@ -18,7 +18,7 @@ import org.springframework.validation.annotation.Validated;
 import org.springframework.web.bind.annotation.*;
 
 @RestController
-@RequestMapping("/dashboard")
+@RequestMapping("/api/v1/dashboard")
 @Validated
 @Tag(name = "Vending Dashboard", description = "APIs for vending machine dashboard operations")
 //@SecurityRequirement(name = "bearerAuth")

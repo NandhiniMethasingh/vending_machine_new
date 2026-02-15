@@ -18,7 +18,7 @@ import jakarta.validation.constraints.NotNull;
 import java.util.List;
 
 @RestController
-@RequestMapping("/payments")
+@RequestMapping("/api/v1/payments")
 @Validated
 @Tag(name = "Payment Management", description = "Payment management endpoints")
 public class PaymentController {
