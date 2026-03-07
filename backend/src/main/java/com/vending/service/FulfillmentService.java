@@ -83,8 +83,8 @@ public class FulfillmentService {
             logger.info("📦 FULFILLMENT ITEM - Creating fulfillment item for order {} item {}", 
                        fulfillment.getOrderId(), orderItem.getItemId());
             
-            // Find the vending machine row item for this order item
-            VmRowItem vmRowItem = vmRowItemRepository.findByVmiVmMchIdAndVmiItemId(
+            //// Find the vending machine row item for this order item
+            VmRowItem vmRowItem = vmRowItemRepository.findByVmiVmMchIdAndVmiRowId(
                 fulfillment.getVmMchId(), orderItem.getItemId())
                 .orElseThrow(() -> new RuntimeException(
                     "Item " + orderItem.getItemId() + " not found in machine " + fulfillment.getVmMchId()));

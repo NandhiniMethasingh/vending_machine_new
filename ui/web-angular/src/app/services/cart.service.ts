@@ -7,6 +7,9 @@ import { environment } from '../../environment.development';
 
 @Injectable({ providedIn: 'root' })
 export class CartService {
+  reduceStockAfterVendFromOrder(orderItems: any) {
+    throw new Error('Method not implemented.');
+  }
   login(payload: { email: string; password: string; }) {
     throw new Error('Method not implemented.');
   }

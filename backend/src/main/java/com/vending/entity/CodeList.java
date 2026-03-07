@@ -4,12 +4,14 @@ import jakarta.persistence.*;
 
 @Entity
 @Table(name = "tb_code_list")
+@IdClass(CodeListId.class)
 public class CodeList {
 
     @Id
     @Column(name = "cl_id")
     private Integer clId;
 
+    @Id
     @Column(name = "cl_group")
     private String clGroup;
 
@@ -24,8 +26,6 @@ public class CodeList {
 
     @Column(name = "cl_value")
     private Integer clValue;
-
-    // ---------- Getters ----------
 
     public Integer getClId() {
         return clId;

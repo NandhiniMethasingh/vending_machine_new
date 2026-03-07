@@ -30,51 +30,29 @@ public class JwtAuthenticationFilter extends OncePerRequestFilter {
     @Autowired
     private UserDetailsService userDetailsService;
     
-    // @Override
-    // protected void doFilterInternal(HttpServletRequest request, HttpServletResponse response, 
-    //                               FilterChain filterChain) throws ServletException, IOException {
-        
-    //     try {
-    //         String jwt = getJwtFromRequest(request);
-            
-    //         if (jwt != null && tokenProvider.validateToken(jwt)) {
-    //             String username = tokenProvider.getUsernameFromJWT(jwt);
-                
-    //             UserDetails userDetails = userDetailsService.loadUserByUsername(username);
-    //             UsernamePasswordAuthenticationToken authentication = 
-    //                 new UsernamePasswordAuthenticationToken(userDetails, null, userDetails.getAuthorities());
-    //             authentication.setDetails(new WebAuthenticationDetailsSource().buildDetails(request));
-                
-    //             SecurityContextHolder.getContext().setAuthentication(authentication);
-    //         }
-    //     } catch (Exception ex) {
-    //         logger.error("Could not set user authentication in security context", ex);
-    //     }
-        
-    //     filterChain.doFilter(request, response);
-    // }
-    @Override
-    protected boolean shouldNotFilter(HttpServletRequest request) {
+    
+@Override
+protected boolean shouldNotFilter(HttpServletRequest request) {
 
-        String uri = request.getRequestURI();
-        System.out.println("🔥 JWT FILTER CHECK URI = " + uri);
+    String uri = request.getRequestURI();
 
-        if (uri.contains("/api/v1/ws/")) {
-            return true;
-        }
-
-        if (uri.contains("/api/v1/guest")) {
-            return true;
-        }
-
-        if (uri.contains("/api/v1/auth")) {
-            return true;
-        }
-
-        return false;
+    // Skip WebSocket
+    if (uri.contains("/api/v1/ws/")) {
+        return true;
     }
 
+    // Skip guest endpoints
+    if (uri.contains("/api/v1/guest")) {
+        return true;
+    }
 
+    // Skip ONLY login
+    if (uri.equals("/api/v1/auth/login")) {
+        return true;
+    }
+
+    return false;
+}
 
 
     

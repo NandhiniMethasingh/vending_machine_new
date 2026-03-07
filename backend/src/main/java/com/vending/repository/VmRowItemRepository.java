@@ -1,5 +1,6 @@
 package com.vending.repository;
 
+import com.vending.entity.Order;
 import com.vending.entity.VmRowItem;
 import org.springframework.data.jpa.repository.JpaRepository;
 import org.springframework.data.jpa.repository.Query;
@@ -16,6 +17,9 @@ public interface VmRowItemRepository extends JpaRepository<VmRowItem, Integer> {
     
     @Query("SELECT vmi FROM VmRowItem vmi WHERE vmi.vmiVmMchId = :vmMchId AND vmi.vmiStatus = 1")
     List<VmRowItem> findActiveItemsByMachineId(@Param("vmMchId") Integer vmMchId);
-    
-    Optional<VmRowItem> findByVmiVmMchIdAndVmiItemId(Integer vmMchId, Integer itemId);
+
+    Optional<VmRowItem> findByVmiVmMchIdAndVmiRowId(
+            Integer vmMchId,
+            Integer rowId
+    );
 }

@@ -6,27 +6,31 @@ import java.time.LocalDateTime;
 @Entity
 @Table(name = "tb_vending_machine_row")
 public class VendingMachineRow {
-    
+
     @Id
     @GeneratedValue(strategy = GenerationType.IDENTITY)
     @Column(name = "vm_row_id")
     private Integer vmRowId;
-    
+
     @Column(name = "vm_row_vm_mch_id")
     private Integer vmRowVmMchId;
-    
+
     @Column(name = "vm_row_number")
     private Integer vmRowNumber;
-    
+
+   
+    @Column(name = "vm_row_max_capacity")
+    private Integer vmRowMaxCapacity;
+
     @Column(name = "vm_row_status")
     private Integer vmRowStatus;
-    
+
     @Column(name = "vm_row_created_at", updatable = false)
     private LocalDateTime vmRowCreatedAt;
-    
+
     @Column(name = "vm_row_updated_on")
     private LocalDateTime vmRowUpdatedOn;
-    
+
     @Column(name = "vm_row_timestamp")
     private LocalDateTime vmRowTimestamp;
 
@@ -52,6 +56,14 @@ public class VendingMachineRow {
 
     public void setVmRowNumber(Integer vmRowNumber) {
         this.vmRowNumber = vmRowNumber;
+    }
+
+    public Integer getVmRowMaxCapacity() {
+        return vmRowMaxCapacity;
+    }
+
+    public void setVmRowMaxCapacity(Integer vmRowMaxCapacity) {
+        this.vmRowMaxCapacity = vmRowMaxCapacity;
     }
 
     public Integer getVmRowStatus() {

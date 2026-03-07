@@ -1,135 +1,104 @@
-import { Component } from '@angular/core';
+import { Component, OnInit } from '@angular/core';
 import { Router } from '@angular/router';
 import { CartService } from '../../services/cart.service';
-import { PaymentService } from '../../services/payment.service';
-import { OrderService, OrderCreateRequest, OrderItemRequest } from '../../services/order.service';
+import { OrderService } from '../../services/order.service';
 
 @Component({
   selector: 'app-payment',
   templateUrl: './payment.component.html',
   styleUrls: ['./payment.component.scss']
 })
-export class PaymentComponent {
+export class PaymentComponent implements OnInit {
+
+  orderId: string = '';
+  totalAmount: number = 0;
+  phoneNumber: string = '';
 
   loading = false;
   error: string | null = null;
 
   constructor(
     private cartService: CartService,
-    private paymentService: PaymentService,
     private orderService: OrderService,
     private router: Router
   ) {}
 
-  // ✅ Expose total safely to template
-getTotal(): number {
-  return this.cartService.getTotal();
-}
 ngOnInit(): void {
-  this.loading = false; // FORCE RESET
-}
 
-payNow(): void {
-  this.loading = true;
-  this.error = null;
+    // 🔥 Get Order ID from service
+    this.orderId = this.orderService.getOrderId();
 
-  const amount = this.cartService.getTotal();
+  // ✅ GET TOTAL FROM CART
+  this.totalAmount = this.cartService.getTotal();
 
-  if (amount <= 0) {
+  if (this.totalAmount <= 0) {
     this.error = 'Cart is empty';
-    this.loading = false;
     return;
   }
 
-  // ✅ STEP 1: Go to loading page
-  this.router.navigate(['/payment-loading']); // or whatever your loading route is
-
-  // ✅ STEP 2: Call backend
-  this.paymentService.initiatePayment(amount).subscribe({
-    next: (res: any) => {
-      const paymentId = res?.data?.paymentId;
-
-      if (!paymentId) {
-        this.loading = false;
-        this.router.navigate(['/payment']); // back to payment
-        return;
-      }
-
-      this.confirmPayment(paymentId);
-    },
-    error: () => {
-      this.loading = false;
-      this.router.navigate(['/payment']);
-    }
-  });
-}
-private confirmPayment(paymentId: string): void {
-  this.paymentService.confirmPayment(paymentId).subscribe({
-    next: () => {
-      // Create order after successful payment
-      this.createOrderAfterPayment(paymentId);
-    },
-    error: () => {
-      this.loading = false;
-      this.router.navigate(['/payment']);
-    }
-  });
-}
-
-private createOrderAfterPayment(paymentId: string): void {
   const cart = this.cartService.getCartSnapshot();
   if (!cart) {
-    this.error = 'Cart information not found';
-    this.loading = false;
+    this.error = 'Cart not found';
     return;
   }
 
-  // Prepare order items
-  const orderItems: OrderItemRequest[] = cart.items.map(item => ({
-    itemId: parseInt(item.product.productId),
-    itemStatus: 1, // Active
-    unitPrice: Number(item.price),
-    totalQuantity: item.quantity,
-    totalAmount: Number(item.price) * item.quantity
-  }));
-
-  // Prepare order request
-  const orderRequest: OrderCreateRequest = {
+  // Prepare minimal order request (PENDING STATUS)
+  const orderRequest = {
     sessionId: cart.sessionId,
     vmMchId: cart.machineId,
-    cartId: cart.cartId || 0, // Provide default value if cartId is null
-    paidStatus: 3, // Paid
+    cartId: cart.cartId || 0,
+    paidStatus: 1, // 1 = Pending
     totalQuantity: cart.items.reduce((sum, item) => sum + item.quantity, 0),
-    totalAmount: this.cartService.getTotal(),
-    status: 2, // Paid
-    paymentReference: paymentId,
-    items: orderItems
+    totalAmount: this.totalAmount,
+    status: 1, // Pending
+    paymentReference: undefined,
+    items: cart.items.map(item => ({
+      itemId: parseInt(item.product.productId),
+      itemStatus: 1,
+      unitPrice: Number(item.price),
+      totalQuantity: item.quantity,
+      totalAmount: Number(item.price) * item.quantity
+    }))
   };
 
   this.orderService.createOrder(orderRequest).subscribe({
-    next: (response: any) => {
-      if (response?.data?.orderId) {
-
-        this.orderService.setOrderId(response.data.orderId);
-        // Store order information in cart service
-        this.cartService.setOrderInfo(response.data.orderId, paymentId);
-        
-        // Clear cart items but keep order info
-        this.cartService.clear(true);
-        
-        // Navigate to success page
-        this.router.navigate(['/payment-success']);
-      } else {
-        this.error = 'Failed to create order';
-        this.loading = false;
-      }
+    next: (res: any) => {
+      this.orderId = res?.data?.orderId;
     },
-    error: (err) => {
-      console.error('Order creation failed:', err);
+    error: () => {
       this.error = 'Failed to create order';
-      this.loading = false;
     }
   });
+
 }
+
+  // ✅ Restrict phone to 10 digits only
+  onPhoneInput(event: any): void {
+    let value = event.target.value.replace(/\D/g, '');
+    if (value.length > 10) {
+      value = value.slice(0, 10);
+    }
+    this.phoneNumber = value;
+  }
+
+  // ✅ Success Button
+  paymentSuccess(): void {
+    if (this.phoneNumber.length !== 10) {
+      this.error = 'Enter valid 10 digit phone number';
+    }
+
+    console.log('Payment Success for Order:', this.orderId);
+
+    // ✅ CLEAR CART HERE
+    this.cartService.clear();
+    localStorage.removeItem('CART_SESSION_ID');
+
+    this.totalAmount = this.cartService.getTotal();
+    this.router.navigateByUrl('/payment-success');
+  }
+
+  paymentFailure(): void {
+    this.router.navigateByUrl('/payment-failed');
+  }
 
 }

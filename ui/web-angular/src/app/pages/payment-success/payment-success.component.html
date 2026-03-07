@@ -1,11 +1,26 @@
 <div class="success-container">
-    
-  <h2>Payment Successful 🎉</h2>
 
-  <p>Your payment was completed successfully.</p>
+  <div class="success-card">
 
-  <button class="tap-btn" (click)="tapToVend()">
-    Tap to Vend
-  </button>
+    <h2>Payment Successful 🎉</h2>
+
+    <p>Your payment was completed successfully.</p>
+
+    <button class="vend-btn" (click)="tapToVend()">
+      Tap to Vend
+    </button>
+
+    <div *ngIf="isVendingStarted" class="vend-box">
+
+      <h3>Machine Dispense Status</h3>
+
+      <div *ngFor="let item of vendQueue" class="vend-item">
+        <input type="checkbox" [checked]="item.checked"/>
+        <span>{{item.name}} (x{{item.quantity}})</span>
+      </div>
+
+    </div>
+
+  </div>
 
 </div>

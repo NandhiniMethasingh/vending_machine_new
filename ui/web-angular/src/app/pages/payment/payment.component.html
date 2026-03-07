@@ -1,35 +1,40 @@
 <div class="payment-container">
 
   <div class="payment-card">
-    <h2 class="title">Confirm Payment</h2>
 
-    <!-- Amount -->
-    <div class="amount-box">
-      <span>Total Amount</span>
-      <strong>₹ {{ getTotal() }}</strong>
+    <div class="header">
+      <h3>Acme Corp</h3>
+      <div class="order-id">
+        Order ID: {{orderId}}
+      </div>
+      <h2>₹ {{ totalAmount }}</h2>
     </div>
 
-    <!-- Error Message -->
-    <div class="error" *ngIf="error">
-      {{ error }}
+    <div class="phone-section">
+      <label>Phone Number</label>
+      <input 
+        type="text"
+        [value]="phoneNumber"
+        (input)="onPhoneInput($event)"
+        maxlength="10"
+        placeholder="Enter 10 digit mobile number"
+      />
     </div>
 
-    <!-- Pay Button -->
-<button
-  class="pay-btn"
-  [disabled]="loading"
-  (click)="payNow()">
+    <div class="button-group">
+      <button class="success-btn" (click)="paymentSuccess()">
+        SUCCESS
+      </button>
 
-  <span *ngIf="!loading">Pay Now</span>
-  <span *ngIf="loading">Processing…</span>
+      <button class="failure-btn" (click)="paymentFailure()">
+        FAILURE
+      </button>
+    </div>
 
-</button>
+    <p class="secure-text">🔒 Your payment is secure</p>
 
+    <p *ngIf="error" class="error">{{ error }}</p>
 
-    <!-- Security Note -->
-    <p class="note">
-      🔒 Your payment is secure
-    </p>
   </div>
 
 </div>

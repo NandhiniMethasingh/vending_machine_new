@@ -244,30 +244,13 @@ private calculateTotals(): void {
       // Store globally
       this.orderService.setOrderId(orderId);
 
-      // Clear cart
-      this.cartService.clear();
-      localStorage.removeItem('CART_SESSION_ID');
-
       // Continue flow
-      this.router.navigate(['/payment-success']);
+      this.router.navigate(['/payment']);
 
     } else {
       console.error('OrderId missing in response');
     }
-        // Clear cart
-        this.cartService.clear();
-        localStorage.removeItem('CART_SESSION_ID');
-
-        // Reset totals
-        this.subTotal = 0;
-        this.gstTotal = 0;
-        this.grandTotal = 0;
-
-        setTimeout(() => {
-          this.router.navigate(['/payment-success'], {
-            state: { order: res }
-          });
-        }, 1500);
+       
       },
       error: (err) => {
         console.error('❌ Order failed', err);

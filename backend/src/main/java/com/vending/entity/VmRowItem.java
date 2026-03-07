@@ -108,4 +108,14 @@ public class VmRowItem {
         vmiUpdatedOn = LocalDateTime.now();
         vmiTimestamp = LocalDateTime.now();
     }
+
+    // public int getQuantity() {
+    //     // TODO Auto-generated method stub
+    //     throw new UnsupportedOperationException("Unimplemented method 'getQuantity'");
+    // }
+
+    // public void setQuantity(int newQty) {
+    //     // TODO Auto-generated method stub
+    //     throw new UnsupportedOperationException("Unimplemented method 'setQuantity'");
+    // }
 }

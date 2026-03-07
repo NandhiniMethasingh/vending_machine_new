@@ -8,7 +8,16 @@ import org.springframework.data.jpa.repository.Query;
 
 import com.vending.entity.CodeList;
 
-public interface CodeListRepository extends JpaRepository<CodeList, Integer> {
+
+
+
+import com.vending.entity.CodeListId;
+
+public interface CodeListRepository extends JpaRepository<CodeList, CodeListId> {
+
+
+
+
 
     List<CodeList> findByClGroupAndClStatusOrderByClOrder(
             String clGroup,

@@ -69,6 +69,9 @@ public class SecurityConfig {
             .authorizeHttpRequests(auth -> auth
             	    .requestMatchers("/api/v1/ws/**").permitAll()
             	    .requestMatchers("/api/v1/**").permitAll()
+                    .requestMatchers("/admin/machines/overview").permitAll()
+                    .requestMatchers("/admin/**").permitAll()
+                    
             	    .anyRequest().authenticated()
             	)
 

@@ -13,7 +13,7 @@
 
     <!-- STORE / BRAND NAME -->
     <div class="store-header">
-      <div class="store-name">Demo & Co.</div>
+      <div class="store-name">Acme Corp</div>
     </div>
 
     <hr />
@@ -38,6 +38,7 @@
           type="number"
           [value]="item.quantity"
           (input)="onQuantityInput(item.slotId, $event)"
+          [disabled]="item.quantity >= item.product.stock"
           (blur)="onQuantityBlur(item.slotId, $event)"
           min="1"
         />

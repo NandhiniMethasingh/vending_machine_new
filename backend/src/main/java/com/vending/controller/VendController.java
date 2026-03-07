@@ -6,11 +6,13 @@ import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
 
 import java.util.List;
+import java.util.Map;
 
 @RestController
 public class VendController {
 
     private final VendService vendService;
+    private Object result;
 
     public VendController(VendService vendService) {
         this.vendService = vendService;
@@ -19,6 +21,7 @@ public class VendController {
     @PostMapping("/api/v1/vend")
     public ResponseEntity<?> vend(
             @RequestParam String machine_id,
+            @RequestParam Integer orderId,
             @RequestBody List<VendRequestDto> items
     ) {
         System.out.println("=== VEND REQUEST RECEIVED ===");
@@ -29,10 +32,17 @@ public class VendController {
         }
         System.out.println("==============================");
         
-        boolean sent = vendService.sendToPi(machine_id, items);
+        boolean sent = vendService.sendToPi(machine_id,orderId, items);
         if (sent) {
             System.out.println("✅ Vend command sent successfully to machine: " + machine_id);
             return ResponseEntity.ok("Vend command sent to machine: " + machine_id);
+             //return ResponseEntity.ok(
+        //Map.of(
+    //         "success", result,
+    //         "message", "Vend + Fulfillment successful"
+    //     )
+    // );
+
         } else {
             System.out.println("❌ Machine not connected: " + machine_id);
             return ResponseEntity.badRequest().body("Machine not connected: " + machine_id);

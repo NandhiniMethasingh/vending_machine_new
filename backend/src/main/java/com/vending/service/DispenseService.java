@@ -129,8 +129,8 @@ public class DispenseService {
         dispenseItem.setItemId(orderItem.getItemId());
         dispenseItem.setQuantity(orderItem.getTotalQuantity());
         
-        // Find vm row item for this machine and item
-        VmRowItem vmRowItem = vmRowItemRepository.findByVmiVmMchIdAndVmiItemId(vmMchId, orderItem.getItemId())
+        //// Find vm row item for this machine and item
+        VmRowItem vmRowItem = vmRowItemRepository.findByVmiVmMchIdAndVmiRowId(vmMchId, orderItem.getItemId())
             .orElseThrow(() -> new IllegalArgumentException("Item " + orderItem.getItemId() + " not found in machine " + vmMchId));
         
         dispenseItem.setRowId(vmRowItem.getVmiRowId());

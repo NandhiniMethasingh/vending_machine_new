@@ -144,8 +144,8 @@ public class OrderWriteService {
     
     private void validateItemAvailability(Integer vmMchId, List<OrderCreateRequest.OrderItemRequest> items) {
         for (OrderCreateRequest.OrderItemRequest item : items) {
-            // Check if item exists in machine
-            VmRowItem vmItem = vmRowItemRepository.findByVmiVmMchIdAndVmiItemId(vmMchId, item.getItemId())
+            //// Check if item exists in machine
+            VmRowItem vmItem = vmRowItemRepository.findByVmiVmMchIdAndVmiRowId(vmMchId, item.getItemId())
                 .orElseThrow(() -> new IllegalArgumentException("Item " + item.getItemId() + " not available in machine"));
             
             // Check stock availability
