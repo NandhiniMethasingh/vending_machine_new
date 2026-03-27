@@ -59,6 +59,16 @@ AND cl.cl_group = 'MACHINE_STATUS';
 
 boolean existsBySerialNumber(String serialNumber);
 
+@Query(value = """
+SELECT
+    SUM(CASE WHEN vm_mch_status = 1 THEN 1 ELSE 0 END) AS active_count,
+    SUM(CASE WHEN vm_mch_status = 3 THEN 1 ELSE 0 END) AS maintenance_count,
+    SUM(CASE WHEN vm_mch_status = 2 THEN 1 ELSE 0 END) AS inactive_count,
+    COUNT(*) AS total_count
+FROM tb_vending_machines
+""", nativeQuery = true)
+List<Object[]> fetchMachineStatusDistribution();
+
 
 
 

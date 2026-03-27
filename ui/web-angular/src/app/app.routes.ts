@@ -89,24 +89,34 @@ export const routes: Routes = [
   {
     path: '',
     component: AppLayoutComponent,
-    children: [
-      {
-        path: 'dashboard',
-        loadComponent: () =>
-          import('./pages/vending-dashboard/vending-dashboard.component')
-            .then(m => m.VendingDashboardComponent)
-      },
-      {
-        path: 'dashboard/:machineId',
-        loadComponent: () =>
-          import('./pages/vending-dashboard/vending-dashboard.component')
-            .then(m => m.VendingDashboardComponent)
-      },
-      { path: 'products', component: ProductsComponent },
-      { path: 'profile', component: ProfileComponent },
-      { path: 'cart', component: CartComponent }
-    ]
+   children: [
+
+  {
+    path: 'dashboard',
+    loadComponent: () =>
+      import('./pages/vending-dashboard/vending-dashboard.component')
+        .then(m => m.VendingDashboardComponent)
   },
 
-  { path: '**', redirectTo: 'dashboard' }
-];
+  {
+    path: 'dashboard/:machineId',
+    loadComponent: () =>
+      import('./pages/vending-dashboard/vending-dashboard.component')
+        .then(m => m.VendingDashboardComponent)
+  },
+
+  {
+    path: 'machines',
+    loadComponent: () =>
+      import('./pages/vending-dashboard/vending-dashboard.component')
+        .then(m => m.VendingDashboardComponent)
+  },
+
+  {
+    path: 'machines/:machineId',
+    loadComponent: () =>
+      import('./pages/vending-dashboard/vending-dashboard.component')
+        .then(m => m.VendingDashboardComponent)
+  }
+
+] },  ]

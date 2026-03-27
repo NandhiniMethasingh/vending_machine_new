@@ -3,6 +3,7 @@ package com.vending.admin.service.impl.machineimpl;
 import com.vending.admin.dto.machinedto.CreateMachineDTO;
 import com.vending.admin.dto.machinedto.MachineDetailsDTO;
 import com.vending.admin.dto.machinedto.MachineOverviewDTO;
+import com.vending.admin.dto.machinedto.MachineStatusDistributionDTO;
 import com.vending.admin.repository.machinerepo.AdminMachineRepository;
 import com.vending.admin.service.machineservice.AdminMachineService;
 import com.vending.entity.VendingMachine;
@@ -92,5 +93,32 @@ public MachineDetailsDTO getMachineDetails(Integer machineId) {
     dto.setCreatedAt(machine.getCreatedAt());
 
     return dto;
+}
+
+@Override
+public MachineStatusDistributionDTO getMachineStatusDistribution() {
+
+    List<Object[]> rows = repository.fetchMachineStatusDistribution();
+
+    if (rows == null || rows.isEmpty()) {
+        return new MachineStatusDistributionDTO(0.0, 0.0, 0.0);
+    }
+
+    Object[] row = rows.get(0);
+
+    double active = row[0] != null ? ((Number) row[0]).doubleValue() : 0;
+    double maintenance = row[1] != null ? ((Number) row[1]).doubleValue() : 0;
+    double inactive = row[2] != null ? ((Number) row[2]).doubleValue() : 0;
+    double total = row[3] != null ? ((Number) row[3]).doubleValue() : 0;
+
+    if (total == 0) {
+        return new MachineStatusDistributionDTO(0.0, 0.0, 0.0);
+    }
+
+    return new MachineStatusDistributionDTO(
+            active,
+            maintenance,
+            inactive
+    );
 }
 }

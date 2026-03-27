@@ -138,3 +138,4 @@ GROUP BY o.ord_id
 ORDER BY o.ord_created_at DESC;
 """, nativeQuery = true)
 List<Object[]> getMachineActivity(@Param("machineId") Long machineId);}
+

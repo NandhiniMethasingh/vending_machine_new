@@ -10,12 +10,17 @@ import java.util.List;
 
 
 
+
+
 @RestController
-@RequestMapping("/admin/machines")
+@RequestMapping("/api/v1/admin/machines")
 public class MachineController {
 
     @Autowired
     private MachineService machineService;
+
+    @Autowired
+    private MachineListService machineListService;
 
     @GetMapping("/{machineId}/stock")
     public List<MachineStockDTO> getMachineStock(@PathVariable Long machineId) {
@@ -45,6 +50,11 @@ public class MachineController {
     @GetMapping("/{machineId}/activity")
 public List<MachineActivityDTO> getMachineActivity(@PathVariable Long machineId) {
     return machineService.getMachineActivity(machineId);
+}
+
+@GetMapping
+public List<MachineListDTO> getMachines() {
+    return machineListService.getMachineList();
 }
 
 
